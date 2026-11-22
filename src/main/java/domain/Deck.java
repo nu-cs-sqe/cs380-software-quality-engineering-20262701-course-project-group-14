@@ -99,7 +99,8 @@ public class Deck {
             throw new IllegalArgumentException("Count must not be negative");
         }
 
-        return List.copyOf(cards.subList(0, count));
+        int end = Math.min(count, cards.size());
+        return List.copyOf(cards.subList(0, end));
     }
 
     public void insertAt(Card card, int position) {
