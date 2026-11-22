@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DeckPeekTests {
     @Test
@@ -18,6 +19,22 @@ class DeckPeekTests {
         assertThrows(IllegalArgumentException.class,
                 () -> deck.peekTop(-1));
 
+        assertEquals(3, deck.size());
+        assertSame(skip, deck.drawCard());
+        assertSame(attack, deck.drawCard());
+        assertSame(defuse, deck.drawCard());
+    }
+
+    @Test
+    void returnsAnEmptyListForZeroCountWithoutChangingDeck() {
+        Card skip = new Card(CardType.SKIP);
+        Card attack = new Card(CardType.ATTACK);
+        Card defuse = new Card(CardType.DEFUSE);
+        Deck deck = Deck.fromTopToBottom(List.of(skip, attack, defuse));
+
+        List<Card> revealedCards = deck.peekTop(0);
+
+        assertTrue(revealedCards.isEmpty());
         assertEquals(3, deck.size());
         assertSame(skip, deck.drawCard());
         assertSame(attack, deck.drawCard());
