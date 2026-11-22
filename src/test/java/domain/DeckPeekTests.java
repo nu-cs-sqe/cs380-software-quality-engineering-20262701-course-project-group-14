@@ -40,4 +40,21 @@ class DeckPeekTests {
         assertSame(attack, deck.drawCard());
         assertSame(defuse, deck.drawCard());
     }
+
+    @Test
+    void returnsTheTopCardWithoutChangingDeck() {
+        Card skip = new Card(CardType.SKIP);
+        Card attack = new Card(CardType.ATTACK);
+        Card defuse = new Card(CardType.DEFUSE);
+        Deck deck = Deck.fromTopToBottom(List.of(skip, attack, defuse));
+
+        List<Card> revealedCards = deck.peekTop(1);
+
+        assertEquals(1, revealedCards.size());
+        assertSame(skip, revealedCards.get(0));
+        assertEquals(3, deck.size());
+        assertSame(skip, deck.drawCard());
+        assertSame(attack, deck.drawCard());
+        assertSame(defuse, deck.drawCard());
+    }
 }

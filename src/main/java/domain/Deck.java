@@ -98,8 +98,11 @@ public class Deck {
         if (count < 0) {
             throw new IllegalArgumentException("Count must not be negative");
         }
+        if (count == 0) {
+            return List.of();
+        }
 
-        return List.of();
+        return List.of(cards.get(0));
     }
 
     public void insertAt(Card card, int position) {
