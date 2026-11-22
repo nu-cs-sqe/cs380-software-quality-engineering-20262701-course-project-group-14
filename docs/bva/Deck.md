@@ -112,7 +112,7 @@ Peeking preserves the deck's size, card objects and draw order.
 | Deck39 | Deck [Skip, Attack, Defuse]; peek -1                | Throws IllegalArgumentException; deck remains unchanged      | Yes          |
 | Deck40 | Deck [Skip, Attack, Defuse]; peek 0                 | Returns an empty list; deck remains unchanged                | Yes          |
 | Deck41 | Deck [Skip, Attack, Defuse]; peek 1                 | Returns [Skip]; deck remains unchanged                       | Yes          |
-| Deck42 | Deck [Skip, Attack, Defuse]; peek 3                 | Returns [Skip, Attack, Defuse]; deck remains unchanged       | No           |
+| Deck42 | Deck [Skip, Attack, Defuse]; peek 3                 | Returns [Skip, Attack, Defuse]; deck remains unchanged       | Yes          |
 | Deck43 | Deck [Skip, Attack, Defuse]; peek 4                 | Returns all three cards in order; deck remains unchanged     | No           |
 | Deck44 | Empty deck; peek 1                                  | Returns an empty list; size remains 0                        | No           |
 | Deck45 | Peek 1, then try to replace the first returned card | Throws UnsupportedOperationException; deck remains unchanged | No           |
