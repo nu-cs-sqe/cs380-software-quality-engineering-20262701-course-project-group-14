@@ -94,6 +94,13 @@ public class Deck {
             Objects.requireNonNull(card, "Card must not be null");
         }
     }
+    public List<Card> peekTop(int count) {
+        if (count < 0) {
+            throw new IllegalArgumentException("Count must not be negative");
+        }
+
+        return List.of();
+    }
 
     public void insertAt(Card card, int position) {
         Objects.requireNonNull(card, "Card must not be null");

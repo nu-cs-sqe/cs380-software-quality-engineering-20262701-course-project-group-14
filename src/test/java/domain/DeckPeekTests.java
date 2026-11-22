@@ -1,0 +1,26 @@
+package domain;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class DeckPeekTests {
+    @Test
+    void rejectsNegativeCountWithoutChangingDeck() {
+        Card skip = new Card(CardType.SKIP);
+        Card attack = new Card(CardType.ATTACK);
+        Card defuse = new Card(CardType.DEFUSE);
+        Deck deck = Deck.fromTopToBottom(List.of(skip, attack, defuse));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> deck.peekTop(-1));
+
+        assertEquals(3, deck.size());
+        assertSame(skip, deck.drawCard());
+        assertSame(attack, deck.drawCard());
+        assertSame(defuse, deck.drawCard());
+    }
+}

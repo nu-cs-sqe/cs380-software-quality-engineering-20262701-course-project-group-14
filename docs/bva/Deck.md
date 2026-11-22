@@ -101,3 +101,19 @@ A failed insertion preserves the original cards and their draw order.
 | Deck36 | Build a deck from an empty list                                      | Creates an empty deck                                         | Yes          |
 | Deck37 | Build a deck from a null list                                        | Throws NullPointerException                                   | Yes          |
 | Deck38 | Build a deck from a list containing a null card                      | Throws NullPointerException                                   | Yes          |
+
+### Method under test: peekTop(int count)
+
+Returns up to count cards in draw order as an unmodifiable snapshot.
+Peeking preserves the deck's size, card objects and draw order.
+
+| ID     | State of the system / Input                         | Expected output                                              | Implemented? |
+|--------|-----------------------------------------------------|--------------------------------------------------------------|--------------|
+| Deck39 | Deck [Skip, Attack, Defuse]; peek -1                | Throws IllegalArgumentException; deck remains unchanged      | Yes          |
+| Deck40 | Deck [Skip, Attack, Defuse]; peek 0                 | Returns an empty list; deck remains unchanged                | No           |
+| Deck41 | Deck [Skip, Attack, Defuse]; peek 1                 | Returns [Skip]; deck remains unchanged                       | No           |
+| Deck42 | Deck [Skip, Attack, Defuse]; peek 3                 | Returns [Skip, Attack, Defuse]; deck remains unchanged       | No           |
+| Deck43 | Deck [Skip, Attack, Defuse]; peek 4                 | Returns all three cards in order; deck remains unchanged     | No           |
+| Deck44 | Empty deck; peek 1                                  | Returns an empty list; size remains 0                        | No           |
+| Deck45 | Peek 1, then try to replace the first returned card | Throws UnsupportedOperationException; deck remains unchanged | No           |
+| Deck46 | Peek 2, then draw the top card                      | Previously returned list still contains [Skip, Attack]       | No           |
