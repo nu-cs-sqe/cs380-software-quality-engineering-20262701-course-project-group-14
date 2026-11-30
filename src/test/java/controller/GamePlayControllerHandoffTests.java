@@ -86,6 +86,17 @@ public class GamePlayControllerHandoffTests {
         assertEquals(List.of("render:Ada", "render:Bo", "handoff:Bo"), view.events);
     }
 
+    @Test
+    public void HandleDraw_LastOpponentEliminated_ShowsNoHandoff() {
+        HandoffView view = new HandoffView();
+        GamePlayController controller = start(view, deckOf(CardType.EXPLODING_KITTEN),
+                player("Ada"), player("Bo"));
+
+        controller.handleDraw();
+
+        assertEquals(List.of("render:Ada", "render:Bo"), view.events);
+    }
+
     // ---- helpers ----
 
     private static GamePlayController start(HandoffView view, Deck deck, Player... players) {

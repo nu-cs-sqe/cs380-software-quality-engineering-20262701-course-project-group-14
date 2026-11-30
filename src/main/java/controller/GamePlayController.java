@@ -169,7 +169,8 @@ public final class GamePlayController {
     }
 
     private void showHandoffIfTurnPassed(int previousSeat, GameSnapshot snapshot) {
-        if (view instanceof HandoffViewPort && snapshot.getCurrentPlayerIndex() != previousSeat) {
+        if (view instanceof HandoffViewPort && snapshot.getPhase() != TurnPhase.GAME_OVER
+                && snapshot.getCurrentPlayerIndex() != previousSeat) {
             ((HandoffViewPort) view).showHandoff(snapshot.getCurrentPlayerName(), () -> { });
         }
     }
