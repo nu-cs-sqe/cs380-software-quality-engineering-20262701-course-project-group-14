@@ -26,6 +26,8 @@ public class ExplodingKittenResolver {
     }
 
     public DefuseResult defuse(Player player, Card kitten, Deck deck, int position) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        player.removeOne(CardType.DEFUSE).ifPresent(discardPile::discard);
+        deck.insertAt(kitten, position);
+        return DefuseResult.DEFUSED;
     }
 }
