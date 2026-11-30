@@ -132,4 +132,20 @@ public class ExplodingKittenResolverTests {
         assertFalse(player.isEliminated());
         assertEquals(0, discardPile.size());
     }
+
+    // EKR-09
+    @Test
+    public void Begin_NotAKitten_ThrowsAndChangesNothing() {
+        DiscardPile discardPile = new DiscardPile();
+        ExplodingKittenResolver resolver = new ExplodingKittenResolver(discardPile);
+        Player player = playerWith();
+        Card skip = new Card(CardType.SKIP);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> resolver.begin(player, skip)
+        );
+        assertFalse(player.isEliminated());
+        assertEquals(0, discardPile.size());
+    }
 }
