@@ -27,7 +27,7 @@
 | EKR-06: No Defuse, three cards | `[SKIP, ATTACK, TACOCAT]` | Kitten | `PLAYER_ELIMINATED`; hand empty; eliminated; discard size 4 | :white_check_mark: |
 | EKR-07: Null player | — | `player = null` | Throws `NullPointerException` | :white_check_mark: |
 | EKR-08: Null kitten | `[DEFUSE]` | `kitten = null` | Throws `NullPointerException`; state unchanged | :white_check_mark: |
-| EKR-09: Card is not a Kitten | `[]` | `SKIP` card | Throws `IllegalArgumentException`; not eliminated; discard size 0 | :x: |
+| EKR-09: Card is not a Kitten | `[]` | `SKIP` card | Throws `IllegalArgumentException`; not eliminated; discard size 0 | :white_check_mark: |
 
 ### Method under test: `defuse(Player player, Card kitten, Deck deck, int position)`
 

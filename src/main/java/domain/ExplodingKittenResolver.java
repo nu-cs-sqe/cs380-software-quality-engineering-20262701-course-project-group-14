@@ -13,6 +13,9 @@ public class ExplodingKittenResolver {
 
     public ExplosionOutcome begin(Player player, Card kitten) {
         Objects.requireNonNull(kitten, "Kitten must not be null");
+        if (kitten.getType() != CardType.EXPLODING_KITTEN) {
+            throw new IllegalArgumentException("Card must be an Exploding Kitten");
+        }
         if (player.hasCard(CardType.DEFUSE)) {
             return ExplosionOutcome.DEFUSE_POSITION_REQUIRED;
         }
