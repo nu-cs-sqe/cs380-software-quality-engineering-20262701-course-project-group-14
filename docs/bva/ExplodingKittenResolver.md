@@ -43,7 +43,7 @@
 | EKR-17: No Defuse in hand | `[SKIP]` / 3 cards | `0` | `DEFUSE_NOT_FOUND`; nothing changes | :white_check_mark: |
 | EKR-18: Two Defuses | `[DEFUSE, DEFUSE]` / 3 cards | `0` | `DEFUSED`; exactly one Defuse remains | :white_check_mark: |
 | EKR-19: Invalid position and no Defuse | `[]` / 3 cards | `-1` | `INVALID_POSITION` (position is checked first) | :white_check_mark: |
-| EKR-20: Null player | — | `0` | Throws `NullPointerException` | :x: |
+| EKR-20: Null player | — | `0` | Throws `NullPointerException` | :white_check_mark: |
 | EKR-21: Null kitten | `[DEFUSE]` / 3 cards | `0` | Throws `NullPointerException`; nothing changes | :x: |
 | EKR-22: Card is not a Kitten | `[DEFUSE]` / 3 cards | `0` | Throws `IllegalArgumentException`; nothing changes | :x: |
 | EKR-23: Null deck | `[DEFUSE]` | `0` | Throws `NullPointerException`; nothing changes | :x: |
