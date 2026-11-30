@@ -2,10 +2,22 @@ package domain;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ExplodingKittenResolverTests {
+
+    private static Player playerWith(CardType... types) {
+        Player player = new Player("Player");
+        for (CardType type : types) {
+            player.addCard(new Card(type));
+        }
+        return player;
+    }
 
     // EKR-01
     @Test
@@ -22,5 +34,22 @@ public class ExplodingKittenResolverTests {
                 NullPointerException.class,
                 () -> new ExplodingKittenResolver(null)
         );
+    }
+
+    // EKR-03
+    @Test
+    public void Begin_OneDefuse_RequiresPositionAndKeepsHand() {
+        DiscardPile discardPile = new DiscardPile();
+        ExplodingKittenResolver resolver = new ExplodingKittenResolver(discardPile);
+        Player player = playerWith(CardType.DEFUSE);
+        List<Card> handBefore = List.copyOf(player.getHand());
+        Card kitten = new Card(CardType.EXPLODING_KITTEN);
+
+        ExplosionOutcome outcome = resolver.begin(player, kitten);
+
+        assertEquals(ExplosionOutcome.DEFUSE_POSITION_REQUIRED, outcome);
+        assertEquals(handBefore, player.getHand());
+        assertFalse(player.isEliminated());
+        assertEquals(0, discardPile.size());
     }
 }

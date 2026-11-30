@@ -8,4 +8,8 @@ public class ExplodingKittenResolver {
         Objects.requireNonNull(
                 discardPile, "Discard pile must not be null");
     }
+
+    public ExplosionOutcome begin(Player player, Card kitten) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
 }
