@@ -134,7 +134,7 @@ seat changes and the game is not over. These cases use the real turn engine from
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | GPC-HO-01 | Two players; Ada is current; the deck top is Tacocat. | Draw. | Renders Bo's turn, then shows the handoff screen once for `Bo`. | :white_check_mark: |
-| GPC-HO-02 | Two players; Ada holds Skip. | Play Skip. | Shows the handoff screen once for `Bo` after rendering. | :x: |
+| GPC-HO-02 | Two players; Ada holds Skip. | Play Skip. | Shows the handoff screen once for `Bo` after rendering. | :white_check_mark: |
 | GPC-HO-03 | Two players; Ada holds Skip. | Play hand index `1` (equal to the hand size). | Rejects the play; Ada stays current; no handoff screen. | :x: |
 | GPC-HO-04 | Two players; Ada holds Attack; the deck holds two safe cards. | Play Attack, then Bo draws once. | One handoff screen for `Bo` after Attack; Bo's first draw keeps Bo current (one more turn), so no second handoff. | :x: |
 | GPC-HO-05 | Two players; Ada holds a Defuse; the deck top is an Exploding Kitten. | Draw, then choose position `0`. | No handoff while the position is requested (Ada is still current); after the Defuse, one handoff screen for `Bo`. | :x: |

@@ -28,6 +28,17 @@ public class GamePlayControllerHandoffTests {
         assertEquals(List.of("render:Ada", "render:Bo", "handoff:Bo"), view.events);
     }
 
+    @Test
+    public void HandlePlay_SkipPassesTurn_ShowsHandoffForNextPlayer() {
+        HandoffView view = new HandoffView();
+        GamePlayController controller = start(view, deckOf(CardType.TACOCAT),
+                player("Ada", CardType.SKIP), player("Bo"));
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "render:Bo", "handoff:Bo"), view.events);
+    }
+
     // ---- helpers ----
 
     private static GamePlayController start(HandoffView view, Deck deck, Player... players) {

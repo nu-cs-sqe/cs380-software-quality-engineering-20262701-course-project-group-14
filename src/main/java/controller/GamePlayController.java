@@ -83,7 +83,7 @@ public final class GamePlayController {
             presentSniffResult(result);
             return;
         }
-        presentPlayResult(result);
+        presentPlayResult(before.getCurrentPlayerIndex(), result);
     }
 
     private void presentSniffResult(PlayResult result) {
@@ -102,10 +102,12 @@ public final class GamePlayController {
                 && hand.get(handIndex) == CardType.SNIFF_TEST;
     }
 
-    private void presentPlayResult(PlayResult result) {
+    private void presentPlayResult(int previousSeat, PlayResult result) {
         showRevealedCards(result);
         showPlayFailure(result.getFailure());
-        view.render(actions.getSnapshot());
+        GameSnapshot snapshot = actions.getSnapshot();
+        view.render(snapshot);
+        showHandoffIfTurnPassed(previousSeat, snapshot);
     }
 
     private boolean requestCatPair(int handIndex) {
@@ -145,7 +147,7 @@ public final class GamePlayController {
         }
         CommandPlayActions commandActions = (CommandPlayActions) actions;
         PlayCommand command = PlayCommand.pair(firstIndex, secondIndex, target.getAsInt());
-        presentPlayResult(commandActions.playCard(command));
+        presentPlayResult(snapshot.getCurrentPlayerIndex(), commandActions.playCard(command));
     }
 
     private static boolean includesSeat(List<PlayerSummary> targets, int seat) {
