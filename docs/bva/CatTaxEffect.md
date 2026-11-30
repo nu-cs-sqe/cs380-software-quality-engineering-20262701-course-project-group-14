@@ -32,7 +32,7 @@ hands listed for `play` do not include it. The draw pile never changes.
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
-| CT-12 | A holds `[SKIP]`; B holds `[ATTACK, DEFUSE, NOPE]`; C holds `[FAVOR, SHUFFLE]`; the deck has one card. | Random index `1` | A holds `[SKIP, DEFUSE]`; B holds `[ATTACK, NOPE]`; C and the deck are unchanged. The outcome does not end the turn and reveals no cards. | :x: |
+| CT-12 | A holds `[SKIP]`; B holds `[ATTACK, DEFUSE, NOPE]`; C holds `[FAVOR, SHUFFLE]`; the deck has one card. | Random index `1` | A holds `[SKIP, DEFUSE]`; B holds `[ATTACK, NOPE]`; C and the deck are unchanged. The outcome does not end the turn and reveals no cards. | :white_check_mark: |
 | CT-13 | A, B, and C hold one, two, and three cards. | Random index `0` | C pays because C has the most cards; B is unchanged. | :x: |
 | CT-14 | A, B, C, and D hold one, two, four, and four cards. | Random index `0` | Only C pays: C comes before D in turn order. | :x: |
 | CT-15 | B is the current player. A, B, C, and D hold three, one, one, and three cards. | Random index `0` | Only D pays: D comes before A in turn order after B. | :x: |

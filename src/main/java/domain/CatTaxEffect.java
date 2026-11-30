@@ -2,14 +2,16 @@ package domain;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 public final class CatTaxEffect implements CardEffect {
     private final List<Player> players;
+    private final RandomSource random;
 
     public CatTaxEffect(List<Player> players, RandomSource random) {
         this.players = List.copyOf(
                 Objects.requireNonNull(players, "Players must not be null."));
-        Objects.requireNonNull(random, "Random source must not be null.");
+        this.random = Objects.requireNonNull(random, "Random source must not be null.");
     }
 
     @Override
@@ -34,6 +36,22 @@ public final class CatTaxEffect implements CardEffect {
 
     @Override
     public EffectOutcome play(Player player, Deck deck) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        findPayer(player).ifPresent(payer -> takeRandomCard(payer, player));
+        return new EffectOutcome(false, List.of());
+    }
+
+    private Optional<Player> findPayer(Player player) {
+        for (Player other : players) {
+            if (other.getHand().size() > player.getHand().size()) {
+                return Optional.of(other);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private void takeRandomCard(Player payer, Player player) {
+        List<Card> hand = payer.getHand();
+        CardType type = hand.get(random.nextInt(hand.size())).getType();
+        payer.removeOne(type).ifPresent(player::addCard);
     }
 }
