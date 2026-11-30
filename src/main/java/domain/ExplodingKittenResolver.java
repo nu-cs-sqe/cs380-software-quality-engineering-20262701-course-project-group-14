@@ -10,6 +10,6 @@ public class ExplodingKittenResolver {
     }
 
     public ExplosionOutcome begin(Player player, Card kitten) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return ExplosionOutcome.DEFUSE_POSITION_REQUIRED;
     }
 }
