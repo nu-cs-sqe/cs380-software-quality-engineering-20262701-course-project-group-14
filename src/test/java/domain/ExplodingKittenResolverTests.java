@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ExplodingKittenResolverTests {
 
@@ -68,5 +69,20 @@ public class ExplodingKittenResolverTests {
         assertEquals(handBefore, player.getHand());
         assertFalse(player.isEliminated());
         assertEquals(0, discardPile.size());
+    }
+
+    // EKR-05
+    @Test
+    public void Begin_EmptyHand_EliminatesPlayer() {
+        DiscardPile discardPile = new DiscardPile();
+        ExplodingKittenResolver resolver = new ExplodingKittenResolver(discardPile);
+        Player player = playerWith();
+        Card kitten = new Card(CardType.EXPLODING_KITTEN);
+
+        ExplosionOutcome outcome = resolver.begin(player, kitten);
+
+        assertEquals(ExplosionOutcome.PLAYER_ELIMINATED, outcome);
+        assertTrue(player.isEliminated());
+        assertEquals(1, discardPile.size());
     }
 }
