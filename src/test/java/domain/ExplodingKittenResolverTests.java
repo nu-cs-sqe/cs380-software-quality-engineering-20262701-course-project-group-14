@@ -329,4 +329,24 @@ public class ExplodingKittenResolverTests {
         assertEquals(1, discardPile.size());
         assertDeckOrder(List.of(kitten, skip, attack, favor), deck);
     }
+
+    // EKR-19
+    @Test
+    public void Defuse_InvalidPositionAndNoDefuse_ReportsInvalidPosition() {
+        DiscardPile discardPile = new DiscardPile();
+        ExplodingKittenResolver resolver = new ExplodingKittenResolver(discardPile);
+        Player player = playerWith();
+        Card skip = new Card(CardType.SKIP);
+        Card attack = new Card(CardType.ATTACK);
+        Card favor = new Card(CardType.FAVOR);
+        Deck deck = Deck.fromTopToBottom(List.of(skip, attack, favor));
+        Card kitten = new Card(CardType.EXPLODING_KITTEN);
+
+        DefuseResult result = resolver.defuse(player, kitten, deck, -1);
+
+        assertEquals(DefuseResult.INVALID_POSITION, result);
+        assertTrue(player.getHand().isEmpty());
+        assertEquals(0, discardPile.size());
+        assertDeckOrder(List.of(skip, attack, favor), deck);
+    }
 }
