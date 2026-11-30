@@ -50,3 +50,9 @@
 - State: The fixed session is initialized, and Player 1 holds Attack at index 3.
 - Input: Play Attack, then trigger the draw event twice.
 - Expected: Attack leaves Player 1's hand, and one card enters the discard pile. Player 2 stays current after the first draw and holds both drawn cards after the second. Player 1 then becomes current.
+
+## Methods under test: `showGameplay(Scene, GameState)` and `bindGameplayNavigation(Scene, GamePlayController)`
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| NAV-CAT-01 | A valid fixed game has a matching Cat Card pair and one eligible target. | Open gameplay. Cancel the inline selection and target prompt in separate attempts, then click two matching hand cards and confirm the target. | The first click highlights the matching hand cards. Cancellation preserves both hands. A confirmed pair transfers the selected card, updates the rendered hand, and keeps the current player. | :white_check_mark: |
