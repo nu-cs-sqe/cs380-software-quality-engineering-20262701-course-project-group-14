@@ -7,7 +7,6 @@ import domain.DefuseResult;
 import domain.Deck;
 import domain.DiscardPile;
 import domain.ExplodingKittenResolver;
-import domain.ExplosionOutcome;
 import domain.GameState;
 import domain.GameSnapshot;
 import domain.Player;
@@ -145,7 +144,7 @@ class EndGameScenarioTests {
     }
 
     private static TurnEngine engine(GameState state, DiscardPile discardPile) {
-        return new TurnEngine(state, discardPile, new RuleBookResolver(discardPile), Map.of(
+        return new TurnEngine(state, discardPile, new ExplodingKittenResolver(discardPile), Map.of(
                 CardType.ATTACK, new AttackEffect(),
                 CardType.SKIP, new SkipEffect(),
                 CardType.SNIFF_TEST, new SniffTestEffect()));
@@ -157,43 +156,5 @@ class EndGameScenarioTests {
         assertEquals(OptionalInt.of(seat), snapshot.getWinnerIndex());
         assertEquals(Optional.of(reason), snapshot.getWinReason());
         assertEquals(0, snapshot.getRemainingTurns());
-    }
-
-    /**
-     * Follows the Original Edition rules until the reviewed resolver replaces the temporary stub:
-     * a Defuse holder puts the Kitten back and discards the Defuse; anyone else is eliminated.
-     */
-    private static final class RuleBookResolver extends ExplodingKittenResolver {
-        private final DiscardPile discardPile;
-
-        private RuleBookResolver(DiscardPile discardPile) {
-            super(discardPile);
-            this.discardPile = discardPile;
-        }
-
-        @Override
-        public ExplosionOutcome begin(Player player, Card kitten) {
-            if (player.hasCard(CardType.DEFUSE)) {
-                return ExplosionOutcome.DEFUSE_POSITION_REQUIRED;
-            }
-            player.eliminate();
-            discardPile.discardAll(player.removeAllCards());
-            discardPile.discard(kitten);
-            return ExplosionOutcome.PLAYER_ELIMINATED;
-        }
-
-        @Override
-        public DefuseResult defuse(Player player, Card kitten, Deck deck, int position) {
-            if (position < 0 || position > deck.size()) {
-                return DefuseResult.INVALID_POSITION;
-            }
-            Optional<Card> defuse = player.removeOne(CardType.DEFUSE);
-            if (defuse.isEmpty()) {
-                return DefuseResult.DEFUSE_NOT_FOUND;
-            }
-            discardPile.discard(defuse.get());
-            deck.insertAt(kitten, position);
-            return DefuseResult.DEFUSED;
-        }
     }
 }

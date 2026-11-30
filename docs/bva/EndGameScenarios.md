@@ -3,11 +3,9 @@
 Integration tests in `src/test/java/integration/EndGameScenarioTests.java` play
 fixed games through `TurnEngine` from the first turn until a winner is declared.
 
-They use `RuleBookResolver`, a test resolver that follows the Original Edition
-rules: a player holding a Defuse chooses where the Kitten goes back and discards
-the Defuse; a player without one is eliminated and discards their hand. When the
-reviewed `ExplodingKittenResolver` replaces the temporary stub, these scenarios
-should run against it unchanged by building the engine with the real resolver.
+They use the real `ExplodingKittenResolver` (#59): a player holding a Defuse
+chooses where the Kitten goes back and discards the Defuse; a player without one
+is eliminated and discards their hand.
 
 | ID | Starting state | Play | Expected end | Implemented? |
 |---|---|---|---|---|
