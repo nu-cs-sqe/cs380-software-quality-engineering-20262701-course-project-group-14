@@ -12,7 +12,7 @@ public final class CatTaxEffect implements CardEffect {
 
     @Override
     public boolean canPlay(Player player, Deck deck) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return false;
     }
 
     @Override

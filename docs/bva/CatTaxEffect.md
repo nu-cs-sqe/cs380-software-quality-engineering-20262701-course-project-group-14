@@ -18,7 +18,7 @@ hands listed for `play` do not include it. The draw pile never changes.
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
-| CT-03 | A holds `[CAT_TAX, SKIP]`; B and C each hold one card. | A and a valid deck | Returns `false`: no one has more than the one card A would have left. | :x: |
+| CT-03 | A holds `[CAT_TAX, SKIP]`; B and C each hold one card. | A and a valid deck | Returns `false`: no one has more than the one card A would have left. | :white_check_mark: |
 | CT-04 | A holds `[CAT_TAX, SKIP]`; B holds two cards; C holds one card. | A and a valid deck | Returns `true`; all hands are unchanged. | :x: |
 | CT-05 | A holds only `[CAT_TAX]`; B has no cards. | A and a valid deck | Returns `false`. | :x: |
 | CT-06 | A holds only `[CAT_TAX]`; B holds one card. | A and a valid deck | Returns `true`. | :x: |
