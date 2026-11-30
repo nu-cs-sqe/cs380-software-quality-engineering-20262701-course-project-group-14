@@ -5,9 +5,22 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class CatTaxEffectTests {
+
+    private static Player playerWith(String name, CardType... types) {
+        Player player = new Player(name);
+        for (CardType type : types) {
+            player.addCard(new Card(type));
+        }
+        return player;
+    }
+
+    private static Deck emptyDeck() {
+        return Deck.fromTopToBottom(List.of());
+    }
 
     // CT-01
     @Test
@@ -27,5 +40,19 @@ public class CatTaxEffectTests {
                 () -> new CatTaxEffect(List.of(), null)
         );
         assertEquals("Random source must not be null.", exception.getMessage());
+    }
+
+    // CT-03
+    @Test
+    public void CanPlay_OthersHaveSameHandSizeAfterPlaying_ReturnsFalse() {
+        Player a = playerWith("A", CardType.CAT_TAX, CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK);
+        Player c = playerWith("C", CardType.FAVOR);
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b, c), bound -> 0);
+
+        boolean canPlay = effect.canPlay(a, emptyDeck());
+
+        assertFalse(canPlay);
     }
 }
