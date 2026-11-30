@@ -2,14 +2,24 @@ package domain;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CatTaxEffectTests {
+
+    private static List<CardType> typesOf(Player player) {
+        List<CardType> types = new ArrayList<>();
+        for (Card card : player.getHand()) {
+            types.add(card.getType());
+        }
+        return types;
+    }
 
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
@@ -171,5 +181,27 @@ public class CatTaxEffectTests {
                 () -> effect.canPlay(outsider, emptyDeck())
         );
         assertEquals("Player must be in the game.", exception.getMessage());
+    }
+
+    // CT-12
+    @Test
+    public void Play_OtherHasMostCards_TakesRandomCardAndContinuesTurn() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK, CardType.DEFUSE, CardType.NOPE);
+        Player c = playerWith("C", CardType.FAVOR, CardType.SHUFFLE);
+        Card topCard = new Card(CardType.TACOCAT);
+        Deck deck = Deck.fromTopToBottom(List.of(topCard));
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b, c), bound -> 1);
+
+        EffectOutcome outcome = effect.play(a, deck);
+
+        assertEquals(List.of(CardType.SKIP, CardType.DEFUSE), typesOf(a));
+        assertEquals(List.of(CardType.ATTACK, CardType.NOPE), typesOf(b));
+        assertEquals(List.of(CardType.FAVOR, CardType.SHUFFLE), typesOf(c));
+        assertEquals(1, deck.size());
+        assertSame(topCard, deck.drawCard());
+        assertFalse(outcome.endsTurn());
+        assertTrue(outcome.getRevealedCards().isEmpty());
     }
 }
