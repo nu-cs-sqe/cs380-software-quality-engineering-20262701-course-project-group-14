@@ -101,4 +101,18 @@ public class ExplodingKittenResolverTests {
         assertTrue(player.isEliminated());
         assertEquals(4, discardPile.size());
     }
+
+    // EKR-07
+    @Test
+    public void Begin_NullPlayer_Throws() {
+        DiscardPile discardPile = new DiscardPile();
+        ExplodingKittenResolver resolver = new ExplodingKittenResolver(discardPile);
+        Card kitten = new Card(CardType.EXPLODING_KITTEN);
+
+        assertThrows(
+                NullPointerException.class,
+                () -> resolver.begin(null, kitten)
+        );
+        assertEquals(0, discardPile.size());
+    }
 }
