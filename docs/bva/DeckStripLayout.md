@@ -29,3 +29,10 @@ All cases use a 680-pixel-wide row, 40-pixel cards, a 56-pixel gap and at most
 | DSL-05 | `3` cards; gap open at slot `1`. | `cardX(0, 1)`, `cardX(1, 1)`, `cardX(2, 1)`. | `262`, `348`, `378`: the card above the gap stays, the two below move right by 56. | :white_check_mark: |
 | DSL-06 | `1` card (no spacing needed). | `holeCenter(0)`, `holeCenter(1)`. | `320` (above the card) and `360` (below it). | :white_check_mark: |
 | DSL-07 | `40` cards (spacing shrinks to fit). | `cardX(0, 40)`, `holeCenter(40)`. | `0` and `652`: the row fills exactly the 680-pixel width. | :white_check_mark: |
+
+`DefusePositionDialog` uses this layout: the cards ease toward `cardX` for the
+current slot, a glowing gap follows `holeCenter`, and dragging the Kitten selects
+`nearestSlot` under the pointer; releasing it slips the Kitten in. The arrow keys,
+Home/End and the Top, Bottom and Random buttons choose a slot too.
+`DefusePositionDialogJavaFxSmokeTests` checks the arrow keys and Enter, both ends
+of the range, the Bottom button with Confirm, and that Esc returns no position.

@@ -482,3 +482,15 @@
     -fx-background-color: #160D09, #160D09, #2A1C16, #2A1C16, #7A604F, #7A604F;
 }
 
+
+.kitten-strip {
+    -fx-background-color: #160D09, #2A1C16;
+    -fx-background-insets: 0, 4;
+}
+
+.kitten-gap {
+    -fx-background-color: rgba(255, 184, 77, 0.35), rgba(255, 209, 102, 0.55);
+    -fx-background-insets: 0, 6;
+    -fx-background-radius: 4, 2;
+    -fx-effect: dropshadow(gaussian, #FFB84D, 18, 0.45, 0, 0);
+}
