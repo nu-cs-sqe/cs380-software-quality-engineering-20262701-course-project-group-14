@@ -22,7 +22,7 @@ hands listed for `play` do not include it. The draw pile never changes.
 | CT-04 | A holds `[CAT_TAX, SKIP]`; B holds two cards; C holds one card. | A and a valid deck | Returns `true`; all hands are unchanged. | :white_check_mark: |
 | CT-05 | A holds only `[CAT_TAX]`; B has no cards. | A and a valid deck | Returns `false`. | :white_check_mark: |
 | CT-06 | A holds only `[CAT_TAX]`; B holds one card. | A and a valid deck | Returns `true`. | :white_check_mark: |
-| CT-07 | A holds `[CAT_TAX, SKIP]`; B is eliminated with three cards; C holds one card. | A and a valid deck | Returns `false`: B is ignored. | :x: |
+| CT-07 | A holds `[CAT_TAX, SKIP]`; B is eliminated with three cards; C holds one card. | A and a valid deck | Returns `false`: B is ignored. | :white_check_mark: |
 | CT-08 | A and B have no cards. | A and a valid deck | Returns `false`: A does not hold Cat Tax. | :x: |
 | CT-09 | A game exists. | `player = null` | Throws `NullPointerException` with `"Player must not be null."` | :x: |
 | CT-10 | A holds `[CAT_TAX]`; B holds one card. | `deck = null` | Throws `NullPointerException` with `"Deck must not be null."` | :x: |

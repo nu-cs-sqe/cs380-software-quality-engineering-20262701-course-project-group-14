@@ -16,7 +16,7 @@ public final class CatTaxEffect implements CardEffect {
     public boolean canPlay(Player player, Deck deck) {
         int handSizeAfterPlaying = player.getHand().size() - 1;
         for (Player other : players) {
-            if (other != player
+            if (other != player && !other.isEliminated()
                     && other.getHand().size() > handSizeAfterPlaying) {
                 return true;
             }
