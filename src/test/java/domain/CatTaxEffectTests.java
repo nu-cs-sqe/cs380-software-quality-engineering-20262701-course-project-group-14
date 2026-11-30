@@ -156,4 +156,20 @@ public class CatTaxEffectTests {
         );
         assertEquals("Deck must not be null.", exception.getMessage());
     }
+
+    // CT-11
+    @Test
+    public void CanPlay_PlayerNotInGame_Throws() {
+        Player a = playerWith("A");
+        Player b = playerWith("B", CardType.SKIP);
+        Player outsider = playerWith("OUTSIDER", CardType.CAT_TAX);
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b), bound -> 0);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> effect.canPlay(outsider, emptyDeck())
+        );
+        assertEquals("Player must be in the game.", exception.getMessage());
+    }
 }
