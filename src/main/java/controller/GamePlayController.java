@@ -188,6 +188,7 @@ public final class GamePlayController {
     }
 
     private void requestDefusePosition(GameSnapshot snapshot) {
+        int previousSeat = snapshot.getCurrentPlayerIndex();
         OptionalInt position = view.requestDefusePosition(
                 0,
                 snapshot.getDeckSize()
@@ -197,7 +198,9 @@ public final class GamePlayController {
         }
         DefuseResult result = actions.resolveDefuse(position.getAsInt());
         view.showMessage(defuseMessageKey(result));
-        view.render(actions.getSnapshot());
+        GameSnapshot after = actions.getSnapshot();
+        view.render(after);
+        showHandoffIfTurnPassed(previousSeat, after);
     }
 
     private String drawMessageKey(DrawResult result) {

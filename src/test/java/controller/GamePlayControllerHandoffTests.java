@@ -62,6 +62,19 @@ public class GamePlayControllerHandoffTests {
         assertEquals(List.of("render:Ada", "render:Bo", "handoff:Bo", "render:Bo"), view.events);
     }
 
+    @Test
+    public void HandleDraw_DefusedKitten_ShowsHandoffAfterPositionChoice() {
+        HandoffView view = new HandoffView();
+        view.positionResponse = OptionalInt.of(0);
+        GamePlayController controller = start(view, deckOf(CardType.EXPLODING_KITTEN),
+                player("Ada", CardType.DEFUSE), player("Bo"));
+
+        controller.handleDraw();
+
+        assertEquals(List.of("render:Ada", "render:Ada", "position", "render:Bo", "handoff:Bo"),
+                view.events);
+    }
+
     // ---- helpers ----
 
     private static GamePlayController start(HandoffView view, Deck deck, Player... players) {
