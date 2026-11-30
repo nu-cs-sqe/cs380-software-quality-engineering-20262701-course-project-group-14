@@ -34,6 +34,13 @@
 2. [not started] Sifan Liu: Complete deterministic Deck support, fixed games, static analysis, instructor-requested Deck refactoring, and See the Future (#38).
 3. [not started] Qingyang Xu: Complete Kitten/Defuse resolution, elimination integration, instructor-requested dealer refactoring, and the integration testing plan (#37).
 
+# Week 9 (11/23/2026-11/29/2026)
+
+**Planning and Progress Tracking**:
+1. [done] Qingyang Xu: Merged DiscardPile, player elimination, and turn order (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/25).
+2. [in review] Qingyang Xu: Implemented ExplodingKittenResolver with BVA/TDD tests (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/59), refactored StartingHandDealer (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/61), added the proposal, core effect, and BVA/TDD tests for the original card Cat Tax (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/63), and drafted the Integration Testing Plan (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/issues/62).
+3. [not started] Qingyang Xu: Favor and integration tests. Favor is planned after the pending-action slot (W9-B) merges. The integration tests need the turn engine, real resolver, and Favor to be connected.
+
 # One section per week until the last week of class (the week before the Finals week)
 
 
