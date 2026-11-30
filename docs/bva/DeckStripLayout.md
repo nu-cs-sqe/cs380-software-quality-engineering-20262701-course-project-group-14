@@ -28,4 +28,4 @@ All cases use a 680-pixel-wide row, 40-pixel cards, a 56-pixel gap and at most
 | DSL-04 | `3` cards; gap centres 325 (slot 1) and 355 (slot 2). | `nearestSlot(340)` (exactly between), `nearestSlot(341)`. | `1` (the tie goes to the top), then `2`. | :white_check_mark: |
 | DSL-05 | `3` cards; gap open at slot `1`. | `cardX(0, 1)`, `cardX(1, 1)`, `cardX(2, 1)`. | `262`, `348`, `378`: the card above the gap stays, the two below move right by 56. | :white_check_mark: |
 | DSL-06 | `1` card (no spacing needed). | `holeCenter(0)`, `holeCenter(1)`. | `320` (above the card) and `360` (below it). | :white_check_mark: |
-| DSL-07 | `40` cards (spacing shrinks to fit). | `cardX(0, 40)`, `holeCenter(40)`. | `0` and `652`: the row fills exactly the 680-pixel width. | :x: |
+| DSL-07 | `40` cards (spacing shrinks to fit). | `cardX(0, 40)`, `holeCenter(40)`. | `0` and `652`: the row fills exactly the 680-pixel width. | :white_check_mark: |

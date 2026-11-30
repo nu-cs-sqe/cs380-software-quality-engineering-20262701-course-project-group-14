@@ -57,6 +57,14 @@ public class DeckStripLayoutTests {
         assertEquals(360.0, layout.holeCenter(1), DELTA);
     }
 
+    @Test
+    public void FortyCards_RowFillsWidth() {
+        DeckStripLayout layout = layout(40);
+
+        assertEquals(0.0, layout.cardX(0, 40), DELTA);
+        assertEquals(652.0, layout.holeCenter(40), DELTA);
+    }
+
     // ---- helpers ----
 
     private static DeckStripLayout layout(int cards) {
