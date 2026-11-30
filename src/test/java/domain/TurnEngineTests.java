@@ -833,13 +833,14 @@ public class TurnEngineTests {
     }
 
     @Test
-    public void GetSnapshot_SecondDefuse_ReportsDefuseMaster() {
+    public void GetSnapshot_FourthDefuse_ReportsDefuseMaster() {
         GameState state = new GameState(List.of(new Player("Player 1"), new Player("Player 2")),
-                deckOf(CardType.EXPLODING_KITTEN, CardType.TACOCAT, CardType.EXPLODING_KITTEN));
+                deckOf(
+                CardType.EXPLODING_KITTEN, CardType.TACOCAT, CardType.EXPLODING_KITTEN,
+                CardType.TACOCAT, CardType.EXPLODING_KITTEN, CardType.TACOCAT,
+                CardType.EXPLODING_KITTEN));
         TurnEngine engine = defuseMasterEngine(state);
-        engine.draw();
-        engine.resolveDefuse(0);
-        engine.draw();
+        defuseOnOwnTurns(engine, 3);
         engine.draw();
 
         engine.resolveDefuse(0);
@@ -865,6 +866,15 @@ public class TurnEngineTests {
             deck.addCards(List.of(new Card(type)));
         }
         return deck;
+    }
+
+    /** Player 1 draws and defuses a Kitten on each own turn; Player 2 draws a safe card. */
+    private static void defuseOnOwnTurns(TurnEngine engine, int defuses) {
+        for (int i = 0; i < defuses; i++) {
+            engine.draw();
+            engine.resolveDefuse(0);
+            engine.draw();
+        }
     }
 
     /** Resolver stub: every Kitten asks for a Defuse, and a Defuse moves it to the bottom. */
