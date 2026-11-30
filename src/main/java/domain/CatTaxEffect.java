@@ -14,6 +14,9 @@ public final class CatTaxEffect implements CardEffect {
 
     @Override
     public boolean canPlay(Player player, Deck deck) {
+        if (!player.hasCard(CardType.CAT_TAX)) {
+            return false;
+        }
         int handSizeAfterPlaying = player.getHand().size() - 1;
         for (Player other : players) {
             if (other != player && !other.isEliminated()
