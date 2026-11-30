@@ -38,7 +38,7 @@
 | EKR-12: Insert in the middle | `[DEFUSE]` / 3 cards | `1` | `DEFUSED`; Kitten is the second card | :white_check_mark: |
 | EKR-13: Empty deck, position 0 | `[DEFUSE]` / 0 cards | `0` | `DEFUSED`; deck size 1 | :white_check_mark: |
 | EKR-14: Position just below range | `[DEFUSE]` / 3 cards | `-1` | `INVALID_POSITION`; hand, deck, and discard unchanged | :white_check_mark: |
-| EKR-15: Position just above range | `[DEFUSE]` / 3 cards | `4` | `INVALID_POSITION`; nothing changes | :x: |
+| EKR-15: Position just above range | `[DEFUSE]` / 3 cards | `4` | `INVALID_POSITION`; nothing changes | :white_check_mark: |
 | EKR-16: Empty deck, position 1 | `[DEFUSE]` / 0 cards | `1` | `INVALID_POSITION`; nothing changes | :x: |
 | EKR-17: No Defuse in hand | `[SKIP]` / 3 cards | `0` | `DEFUSE_NOT_FOUND`; nothing changes | :x: |
 | EKR-18: Two Defuses | `[DEFUSE, DEFUSE]` / 3 cards | `0` | `DEFUSED`; exactly one Defuse remains | :x: |

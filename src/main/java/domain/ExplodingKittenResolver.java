@@ -26,7 +26,7 @@ public class ExplodingKittenResolver {
     }
 
     public DefuseResult defuse(Player player, Card kitten, Deck deck, int position) {
-        if (position < 0) {
+        if (position < 0 || position > deck.size()) {
             return DefuseResult.INVALID_POSITION;
         }
         player.removeOne(CardType.DEFUSE).ifPresent(discardPile::discard);
