@@ -30,6 +30,16 @@ public class DeckStripLayoutTests {
         assertEquals(3, layout.nearestSlot(5000));
     }
 
+    @Test
+    public void PointerBetweenTwoGaps_TieGoesToTop() {
+        DeckStripLayout layout = layout(3);
+
+        assertEquals(325.0, layout.holeCenter(1), DELTA);
+        assertEquals(355.0, layout.holeCenter(2), DELTA);
+        assertEquals(1, layout.nearestSlot(340));
+        assertEquals(2, layout.nearestSlot(341));
+    }
+
     // ---- helpers ----
 
     private static DeckStripLayout layout(int cards) {
