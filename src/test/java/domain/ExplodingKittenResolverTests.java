@@ -176,4 +176,22 @@ public class ExplodingKittenResolverTests {
         assertEquals(1, discardPile.size());
         assertDeckOrder(List.of(kitten, skip, attack, favor), deck);
     }
+
+    // EKR-11
+    @Test
+    public void Defuse_PositionAtDeckSize_InsertsKittenAtBottom() {
+        DiscardPile discardPile = new DiscardPile();
+        ExplodingKittenResolver resolver = new ExplodingKittenResolver(discardPile);
+        Player player = playerWith(CardType.DEFUSE);
+        Card skip = new Card(CardType.SKIP);
+        Card attack = new Card(CardType.ATTACK);
+        Card favor = new Card(CardType.FAVOR);
+        Deck deck = Deck.fromTopToBottom(List.of(skip, attack, favor));
+        Card kitten = new Card(CardType.EXPLODING_KITTEN);
+
+        DefuseResult result = resolver.defuse(player, kitten, deck, 3);
+
+        assertEquals(DefuseResult.DEFUSED, result);
+        assertDeckOrder(List.of(skip, attack, favor, kitten), deck);
+    }
 }

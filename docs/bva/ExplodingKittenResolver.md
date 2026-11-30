@@ -34,7 +34,7 @@
 | Test Case | State: hand / deck | Input: `position` | Expected output | Implemented? |
 |---|---|---|---|---|
 | EKR-10: Insert at top | `[DEFUSE]` / 3 cards | `0` | `DEFUSED`; hand empty; discard size 1; deck size 4; top card is Kitten | :white_check_mark: |
-| EKR-11: Insert at bottom | `[DEFUSE]` / 3 cards | `3` | `DEFUSED`; Kitten is the last card | :x: |
+| EKR-11: Insert at bottom | `[DEFUSE]` / 3 cards | `3` | `DEFUSED`; Kitten is the last card | :white_check_mark: |
 | EKR-12: Insert in the middle | `[DEFUSE]` / 3 cards | `1` | `DEFUSED`; Kitten is the second card | :x: |
 | EKR-13: Empty deck, position 0 | `[DEFUSE]` / 0 cards | `0` | `DEFUSED`; deck size 1 | :x: |
 | EKR-14: Position just below range | `[DEFUSE]` / 3 cards | `-1` | `INVALID_POSITION`; hand, deck, and discard unchanged | :x: |
