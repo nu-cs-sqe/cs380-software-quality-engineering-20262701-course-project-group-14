@@ -52,4 +52,21 @@ public class ExplodingKittenResolverTests {
         assertFalse(player.isEliminated());
         assertEquals(0, discardPile.size());
     }
+
+    // EKR-04
+    @Test
+    public void Begin_TwoDefuses_RequiresPositionAndKeepsBoth() {
+        DiscardPile discardPile = new DiscardPile();
+        ExplodingKittenResolver resolver = new ExplodingKittenResolver(discardPile);
+        Player player = playerWith(CardType.DEFUSE, CardType.DEFUSE);
+        List<Card> handBefore = List.copyOf(player.getHand());
+        Card kitten = new Card(CardType.EXPLODING_KITTEN);
+
+        ExplosionOutcome outcome = resolver.begin(player, kitten);
+
+        assertEquals(ExplosionOutcome.DEFUSE_POSITION_REQUIRED, outcome);
+        assertEquals(handBefore, player.getHand());
+        assertFalse(player.isEliminated());
+        assertEquals(0, discardPile.size());
+    }
 }
