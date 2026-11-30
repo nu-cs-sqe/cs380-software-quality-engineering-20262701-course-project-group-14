@@ -114,4 +114,17 @@ public class CatTaxEffectTests {
 
         assertFalse(canPlay);
     }
+
+    // CT-08
+    @Test
+    public void CanPlay_PlayerDoesNotHoldCatTax_ReturnsFalse() {
+        Player a = playerWith("A");
+        Player b = playerWith("B");
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b), bound -> 0);
+
+        boolean canPlay = effect.canPlay(a, emptyDeck());
+
+        assertFalse(canPlay);
+    }
 }
