@@ -7,6 +7,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CatTaxEffectTests {
 
@@ -54,5 +55,22 @@ public class CatTaxEffectTests {
         boolean canPlay = effect.canPlay(a, emptyDeck());
 
         assertFalse(canPlay);
+    }
+
+    // CT-04
+    @Test
+    public void CanPlay_OtherHasOneMoreCardAfterPlaying_ReturnsTrue() {
+        Player a = playerWith("A", CardType.CAT_TAX, CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK, CardType.NOPE);
+        Player c = playerWith("C", CardType.FAVOR);
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b, c), bound -> 0);
+
+        boolean canPlay = effect.canPlay(a, emptyDeck());
+
+        assertTrue(canPlay);
+        assertEquals(2, a.getHand().size());
+        assertEquals(2, b.getHand().size());
+        assertEquals(1, c.getHand().size());
     }
 }
