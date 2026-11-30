@@ -305,4 +305,18 @@ public class CatTaxEffectTests {
         assertEquals(List.of(CardType.SKIP, CardType.ATTACK), typesOf(a));
         assertEquals(List.of(CardType.DEFUSE, CardType.NOPE), typesOf(b));
     }
+
+    // CT-19
+    @Test
+    public void Play_LastRandomIndex_TakesLastCard() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK, CardType.DEFUSE, CardType.NOPE);
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b), bound -> bound - 1);
+
+        effect.play(a, emptyDeck());
+
+        assertEquals(List.of(CardType.SKIP, CardType.NOPE), typesOf(a));
+        assertEquals(List.of(CardType.ATTACK, CardType.DEFUSE), typesOf(b));
+    }
 }
