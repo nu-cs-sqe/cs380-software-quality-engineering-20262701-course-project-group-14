@@ -37,7 +37,7 @@ hands listed for `play` do not include it. The draw pile never changes.
 | CT-14 | A, B, C, and D hold one, two, four, and four cards. | Random index `0` | Only C pays: C comes before D in turn order. | :white_check_mark: |
 | CT-15 | B is the current player. A, B, C, and D hold three, one, one, and three cards. | Random index `0` | Only D pays: D comes before A in turn order after B. | :white_check_mark: |
 | CT-16 | D is the current player. A, B, C, and D hold three, three, one, and one cards. | Random index `0` | Only A pays: turn order wraps from D to A. | :white_check_mark: |
-| CT-17 | A holds one card; B is eliminated with three cards; C holds two cards. | Random index `0` | C pays; B is unchanged. | :x: |
+| CT-17 | A holds one card; B is eliminated with three cards; C holds two cards. | Random index `0` | C pays; B is unchanged. | :white_check_mark: |
 | CT-18 | A holds `[SKIP]`; B holds `[ATTACK, DEFUSE, NOPE]`. | First random index, `0` | A takes `ATTACK`; B holds `[DEFUSE, NOPE]`. | :x: |
 | CT-19 | A holds `[SKIP]`; B holds `[ATTACK, DEFUSE, NOPE]`. | Last random index, `bound - 1` | A takes `NOPE`; B holds `[ATTACK, DEFUSE]`. | :x: |
 | CT-20 | A has no cards; B holds `[SKIP, ATTACK, SKIP]`. | Random index `2` | A has one Skip; B has one Attack and one Skip. No card object is in both hands. | :x: |
