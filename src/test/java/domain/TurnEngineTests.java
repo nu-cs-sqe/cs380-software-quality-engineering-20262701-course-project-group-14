@@ -834,14 +834,16 @@ public class TurnEngineTests {
     }
 
     @Test
-    public void ResolveDefuse_FirstDefuseOfEachPlayer_KeepsGameGoing() {
+    public void ResolveDefuse_FourDefusesByDifferentPlayers_KeepsGameGoing() {
         Player first = new Player("Player 1");
         Player second = new Player("Player 2");
-        GameState state = new GameState(List.of(first, second),
-                deckOf(CardType.EXPLODING_KITTEN, CardType.EXPLODING_KITTEN));
+        GameState state = new GameState(List.of(first, second), deckOf(
+                CardType.EXPLODING_KITTEN, CardType.TACOCAT, CardType.EXPLODING_KITTEN,
+                CardType.TACOCAT, CardType.EXPLODING_KITTEN, CardType.TACOCAT,
+                CardType.TACOCAT, CardType.EXPLODING_KITTEN));
         TurnEngine engine = defuseMasterEngine(state);
+        defuseOnOwnTurns(engine, 3);
         engine.draw();
-        engine.resolveDefuse(0);
 
         engine.draw();
         DefuseResult result = engine.resolveDefuse(0);
