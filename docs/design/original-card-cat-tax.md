@@ -66,9 +66,11 @@ other active player has more cards by then, no card moves and the turn continues
 
 ## Implementation notes
 
-- The current `CardEffect` interface only receives the current player and the
-  deck. Cat Tax also needs the other players and `RandomSource`, so agree on the
-  design with the `TurnEngine` owner before coding.
+- `CatTaxEffect` implements `CardEffect`. Its constructor receives the players
+  in turn order and a `RandomSource`, so the interface does not change.
+- `canPlay` runs before Cat Tax leaves the hand, and `play` runs after it leaves.
+- Registration in `TurnEngineFactory`, the card face, and messages will be added
+  after the turn engine is on `main`. Nope support will follow the Nope window.
 - Add `CAT_TAX` to `Deck.ORIGINAL_CARDS` so the standard deck stays at 56 cards.
 - Use a fixed `RandomSource` in tests.
 
