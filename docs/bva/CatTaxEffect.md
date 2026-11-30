@@ -45,4 +45,4 @@ hands listed for `play` do not include it. The draw pile never changes.
 | CT-22 | A has no cards; B holds one card. | Random index `0` | A holds B's card; B has no cards. | :white_check_mark: |
 | CT-23 | A game exists. | `player = null` | Throws `NullPointerException` with `"Player must not be null."`; no card moves. | :white_check_mark: |
 | CT-24 | A has no cards; B holds one card. | `deck = null` | Throws `NullPointerException` with `"Deck must not be null."`; no card moves. | :white_check_mark: |
-| CT-25 | A and B are in the game and B holds one card; another player has no cards. | The other player and a valid deck | Throws `IllegalArgumentException` with `"Player must be in the game."`; no card moves. | :x: |
+| CT-25 | A and B are in the game and B holds one card; another player has no cards. | The other player and a valid deck | Throws `IllegalArgumentException` with `"Player must be in the game."`; no card moves. | :white_check_mark: |
