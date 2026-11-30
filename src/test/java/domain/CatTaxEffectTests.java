@@ -238,4 +238,22 @@ public class CatTaxEffectTests {
         assertEquals(3, c.getHand().size());
         assertEquals(4, d.getHand().size());
     }
+
+    // CT-15
+    @Test
+    public void Play_TieAcrossCurrentPlayer_NextTiedPlayerPays() {
+        Player a = playerWith("A", CardType.ATTACK, CardType.DEFUSE, CardType.NOPE);
+        Player b = playerWith("B", CardType.SKIP);
+        Player c = playerWith("C", CardType.FAVOR);
+        Player d = playerWith("D", CardType.ATTACK, CardType.DEFUSE, CardType.NOPE);
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b, c, d), bound -> 0);
+
+        effect.play(b, emptyDeck());
+
+        assertEquals(3, a.getHand().size());
+        assertEquals(2, b.getHand().size());
+        assertEquals(1, c.getHand().size());
+        assertEquals(2, d.getHand().size());
+    }
 }
