@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 public final class TurnEngine implements TurnActions, CommandPlayActions {
-    static final int DEFUSES_TO_WIN = 2;
+    static final int DEFUSES_TO_WIN = 4;
 
     private final GameState state;
     private final DiscardPile discardPile;
