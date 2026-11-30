@@ -67,6 +67,15 @@ public class DeckTests {
         assertEquals(56, deck.size());
     }
 
+    // Deck42
+    @Test
+    public void Create_NewDeck_ExcludesCatTax() {
+        Deck deck = new Deck();
+
+        assertEquals(0, deck.countOf(CardType.CAT_TAX));
+        assertEquals(56, deck.size());
+    }
+
     @Test
     public void RemoveCards_WithZero_ReturnsEmptyListAndKeepsDeckUnchanged() {
         Deck deck = new Deck();
