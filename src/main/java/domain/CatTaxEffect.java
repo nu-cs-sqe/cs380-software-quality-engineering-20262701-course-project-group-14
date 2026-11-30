@@ -16,38 +16,34 @@ public final class CatTaxEffect implements CardEffect {
 
     @Override
     public boolean canPlay(Player player, Deck deck) {
-        Objects.requireNonNull(player, "Player must not be null.");
-        Objects.requireNonNull(deck, "Deck must not be null.");
-        if (!players.contains(player)) {
-            throw new IllegalArgumentException("Player must be in the game.");
-        }
+        validate(player, deck);
         if (!player.hasCard(CardType.CAT_TAX)) {
             return false;
         }
         int handSizeAfterPlaying = player.getHand().size() - 1;
-        for (Player other : players) {
-            if (other != player && !other.isEliminated()
-                    && other.getHand().size() > handSizeAfterPlaying) {
-                return true;
-            }
-        }
-        return false;
+        return findPayer(player, handSizeAfterPlaying).isPresent();
     }
 
     @Override
     public EffectOutcome play(Player player, Deck deck) {
+        validate(player, deck);
+        findPayer(player, player.getHand().size())
+                .ifPresent(payer -> takeRandomCard(payer, player));
+        return new EffectOutcome(false, List.of());
+    }
+
+    private void validate(Player player, Deck deck) {
         Objects.requireNonNull(player, "Player must not be null.");
         Objects.requireNonNull(deck, "Deck must not be null.");
         if (!players.contains(player)) {
             throw new IllegalArgumentException("Player must be in the game.");
         }
-        findPayer(player).ifPresent(payer -> takeRandomCard(payer, player));
-        return new EffectOutcome(false, List.of());
     }
 
-    private Optional<Player> findPayer(Player player) {
+    // Checks players in turn order, so the first tied player pays.
+    private Optional<Player> findPayer(Player player, int handSize) {
         Player payer = null;
-        int mostCards = player.getHand().size();
+        int mostCards = handSize;
         int playerIndex = players.indexOf(player);
         for (int offset = 1; offset < players.size(); offset++) {
             Player other = players.get((playerIndex + offset) % players.size());
