@@ -24,6 +24,11 @@ final class DeckStripLayout {
         this.left = (width - span) / 2;
     }
 
+    /** Left edge of {@code card} while the gap is open at {@code slot}. */
+    double cardX(int card, int slot) {
+        return left + card * step + (card >= slot ? gapWidth : 0);
+    }
+
     /** Horizontal centre of the gap when it is open at {@code slot}. */
     double holeCenter(int slot) {
         double start = slot == 0 ? left : left + (slot - 1) * step + cardWidth;

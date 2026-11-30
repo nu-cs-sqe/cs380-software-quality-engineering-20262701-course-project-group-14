@@ -40,6 +40,15 @@ public class DeckStripLayoutTests {
         assertEquals(2, layout.nearestSlot(341));
     }
 
+    @Test
+    public void GapAtSlotOne_ShiftsOnlyCardsBelowIt() {
+        DeckStripLayout layout = layout(3);
+
+        assertEquals(262.0, layout.cardX(0, 1), DELTA);
+        assertEquals(348.0, layout.cardX(1, 1), DELTA);
+        assertEquals(378.0, layout.cardX(2, 1), DELTA);
+    }
+
     // ---- helpers ----
 
     private static DeckStripLayout layout(int cards) {
