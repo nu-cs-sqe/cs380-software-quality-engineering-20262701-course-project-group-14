@@ -411,4 +411,21 @@ public class ExplodingKittenResolverTests {
         assertEquals(0, discardPile.size());
         assertDeckOrder(List.of(skip, attack, favor), deck);
     }
+
+    // EKR-23
+    @Test
+    public void Defuse_NullDeck_ThrowsAndChangesNothing() {
+        DiscardPile discardPile = new DiscardPile();
+        ExplodingKittenResolver resolver = new ExplodingKittenResolver(discardPile);
+        Player player = playerWith(CardType.DEFUSE);
+        List<Card> handBefore = List.copyOf(player.getHand());
+        Card kitten = new Card(CardType.EXPLODING_KITTEN);
+
+        assertThrows(
+                NullPointerException.class,
+                () -> resolver.defuse(player, kitten, null, 0)
+        );
+        assertEquals(handBefore, player.getHand());
+        assertEquals(0, discardPile.size());
+    }
 }
