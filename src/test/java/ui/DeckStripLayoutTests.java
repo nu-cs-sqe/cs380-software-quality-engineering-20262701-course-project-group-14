@@ -22,6 +22,14 @@ public class DeckStripLayoutTests {
         assertEquals(0, layout.nearestSlot(680));
     }
 
+    @Test
+    public void PointerOutsideRow_SnapsToTopOrBottom() {
+        DeckStripLayout layout = layout(3);
+
+        assertEquals(0, layout.nearestSlot(-1000));
+        assertEquals(3, layout.nearestSlot(5000));
+    }
+
     // ---- helpers ----
 
     private static DeckStripLayout layout(int cards) {
