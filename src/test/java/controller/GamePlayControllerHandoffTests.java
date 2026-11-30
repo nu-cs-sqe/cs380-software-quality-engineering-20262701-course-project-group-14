@@ -50,6 +50,18 @@ public class GamePlayControllerHandoffTests {
         assertEquals(List.of("render:Ada", "render:Ada"), view.events);
     }
 
+    @Test
+    public void HandleDraw_SecondAttackTurnForSamePlayer_ShowsNoSecondHandoff() {
+        HandoffView view = new HandoffView();
+        GamePlayController controller = start(view, deckOf(CardType.TACOCAT, CardType.BEARD_CAT),
+                player("Ada", CardType.ATTACK), player("Bo"));
+        controller.handlePlayCard(0);
+
+        controller.handleDraw();
+
+        assertEquals(List.of("render:Ada", "render:Bo", "handoff:Bo", "render:Bo"), view.events);
+    }
+
     // ---- helpers ----
 
     private static GamePlayController start(HandoffView view, Deck deck, Player... players) {
