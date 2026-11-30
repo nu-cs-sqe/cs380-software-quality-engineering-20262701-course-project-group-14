@@ -256,4 +256,22 @@ public class CatTaxEffectTests {
         assertEquals(1, c.getHand().size());
         assertEquals(2, d.getHand().size());
     }
+
+    // CT-16
+    @Test
+    public void Play_LastPlayerIsCurrent_TurnOrderWrapsToFirstPlayer() {
+        Player a = playerWith("A", CardType.ATTACK, CardType.DEFUSE, CardType.NOPE);
+        Player b = playerWith("B", CardType.ATTACK, CardType.DEFUSE, CardType.NOPE);
+        Player c = playerWith("C", CardType.FAVOR);
+        Player d = playerWith("D", CardType.SKIP);
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b, c, d), bound -> 0);
+
+        effect.play(d, emptyDeck());
+
+        assertEquals(2, a.getHand().size());
+        assertEquals(3, b.getHand().size());
+        assertEquals(1, c.getHand().size());
+        assertEquals(2, d.getHand().size());
+    }
 }
