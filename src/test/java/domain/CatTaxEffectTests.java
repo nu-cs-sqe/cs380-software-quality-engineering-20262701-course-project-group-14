@@ -367,4 +367,21 @@ public class CatTaxEffectTests {
         assertEquals(List.of(CardType.SKIP), typesOf(a));
         assertTrue(b.getHand().isEmpty());
     }
+
+    // CT-23
+    @Test
+    public void Play_NullPlayer_ThrowsAndChangesNothing() {
+        Player a = playerWith("A");
+        Player b = playerWith("B", CardType.SKIP);
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b), bound -> 0);
+
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> effect.play(null, emptyDeck())
+        );
+        assertEquals("Player must not be null.", exception.getMessage());
+        assertTrue(a.getHand().isEmpty());
+        assertEquals(List.of(CardType.SKIP), typesOf(b));
+    }
 }
