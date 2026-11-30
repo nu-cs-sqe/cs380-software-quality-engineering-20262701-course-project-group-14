@@ -13,10 +13,7 @@ public class ExplodingKittenResolver {
     }
 
     public ExplosionOutcome begin(Player player, Card kitten) {
-        Objects.requireNonNull(kitten, "Kitten must not be null");
-        if (kitten.getType() != CardType.EXPLODING_KITTEN) {
-            throw new IllegalArgumentException("Card must be an Exploding Kitten");
-        }
+        validateKitten(kitten);
         if (player.hasCard(CardType.DEFUSE)) {
             return ExplosionOutcome.DEFUSE_POSITION_REQUIRED;
         }
@@ -27,10 +24,7 @@ public class ExplodingKittenResolver {
     }
 
     public DefuseResult defuse(Player player, Card kitten, Deck deck, int position) {
-        Objects.requireNonNull(kitten, "Kitten must not be null");
-        if (kitten.getType() != CardType.EXPLODING_KITTEN) {
-            throw new IllegalArgumentException("Card must be an Exploding Kitten");
-        }
+        validateKitten(kitten);
         if (position < 0 || position > deck.size()) {
             return DefuseResult.INVALID_POSITION;
         }
@@ -41,5 +35,12 @@ public class ExplodingKittenResolver {
         discardPile.discard(defuse.get());
         deck.insertAt(kitten, position);
         return DefuseResult.DEFUSED;
+    }
+
+    private static void validateKitten(Card kitten) {
+        Objects.requireNonNull(kitten, "Kitten must not be null");
+        if (kitten.getType() != CardType.EXPLODING_KITTEN) {
+            throw new IllegalArgumentException("Card must be an Exploding Kitten");
+        }
     }
 }
