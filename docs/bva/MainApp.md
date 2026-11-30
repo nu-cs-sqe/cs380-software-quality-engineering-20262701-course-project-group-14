@@ -7,6 +7,13 @@
 | NAV-01 | The setup screen is open and no game has started. | `"2"` | Sends the initialized two-player game to the gameplay screen. | :white_check_mark: |
 | NAV-02 | The setup screen is open and no game has started. | `"1"` | Reports the player-count error and leaves the setup screen active. | :white_check_mark: |
 
+## Methods under test: `showGameplay(Scene, GameState)` and `bindGameplayNavigation(Scene, GamePlayController)`
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| NAV-CAT-01 | A valid fixed game has a matching Cat Card pair and exactly one eligible target. | Open gameplay and click one of the two matching hand cards once. | The pair is played at once with the only eligible target: the target's card moves to the current hand, both Tacocats show on the discard pile, and the current player keeps the turn. No chooser opens. | :white_check_mark: |
+| NAV-CAT-02 | A valid fixed game has a matching Cat Card pair and two eligible targets. | Click a matching card and press Escape; click one again and press the draw pile; click one again and press the second target's seat. | While choosing, both target seats are marked targetable and both pair cards are lifted. Escape and a click away cancel without changing any hand or drawing. Pressing a seat steals from that player only, and the current player keeps the turn. | :white_check_mark: |
+
 ## Method under test: startGameplay(GameState, GamePlayViewPort)
 
 ### NAV-03 — Initialize a gameplay session
@@ -50,9 +57,3 @@
 - State: The fixed session is initialized, and Player 1 holds Attack at index 3.
 - Input: Play Attack, then trigger the draw event twice.
 - Expected: Attack leaves Player 1's hand, and one card enters the discard pile. Player 2 stays current after the first draw and holds both drawn cards after the second. Player 1 then becomes current.
-
-## Methods under test: `showGameplay(Scene, GameState)` and `bindGameplayNavigation(Scene, GamePlayController)`
-
-| ID | State of the system | Input | Expected output | Implemented? |
-|---|---|---|---|---|
-| NAV-CAT-01 | A valid fixed game has a matching Cat Card pair and one eligible target. | Open gameplay. Cancel the inline selection and target prompt in separate attempts, then click two matching hand cards and confirm the target. | The first click highlights the matching hand cards. Cancellation preserves both hands. A confirmed pair transfers the selected card, updates the rendered hand, and keeps the current player. | :white_check_mark: |
