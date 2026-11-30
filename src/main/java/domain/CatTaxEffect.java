@@ -6,7 +6,7 @@ import java.util.Objects;
 public final class CatTaxEffect implements CardEffect {
 
     public CatTaxEffect(List<Player> players, RandomSource random) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        Objects.requireNonNull(players, "Players must not be null.");
     }
 
     @Override
