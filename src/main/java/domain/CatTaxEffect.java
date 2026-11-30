@@ -7,6 +7,7 @@ public final class CatTaxEffect implements CardEffect {
 
     public CatTaxEffect(List<Player> players, RandomSource random) {
         Objects.requireNonNull(players, "Players must not be null.");
+        Objects.requireNonNull(random, "Random source must not be null.");
     }
 
     @Override

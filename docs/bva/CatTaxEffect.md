@@ -12,7 +12,7 @@ hands listed for `play` do not include it. The draw pile never changes.
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | CT-01 | No effect exists. | `players = null` | Throws `NullPointerException` with `"Players must not be null."` | :white_check_mark: |
-| CT-02 | No effect exists. | `random = null` | Throws `NullPointerException` with `"Random source must not be null."` | :x: |
+| CT-02 | No effect exists. | `random = null` | Throws `NullPointerException` with `"Random source must not be null."` | :white_check_mark: |
 
 ## Method under test: `canPlay(Player, Deck)`
 
