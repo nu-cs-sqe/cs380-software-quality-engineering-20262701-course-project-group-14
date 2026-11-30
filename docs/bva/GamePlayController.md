@@ -140,3 +140,7 @@ seat changes and the game is not over. These cases use the real turn engine from
 | GPC-HO-05 | Two players; Ada holds a Defuse; the deck top is an Exploding Kitten. | Draw, then choose position `0`. | No handoff while the position is requested (Ada is still current); after the Defuse, one handoff screen for `Bo`. | :white_check_mark: |
 | GPC-HO-06 | Three players; Ada holds no Defuse; the deck top is an Exploding Kitten. | Draw. | Ada is eliminated; one handoff screen for `Bo`, the next living player. | :white_check_mark: |
 | GPC-HO-07 | Two players; Ada holds no Defuse; the deck top is an Exploding Kitten. | Draw. | The game is over (Bo wins); no handoff screen. | :white_check_mark: |
+
+`HandoffJavaFxSmokeTests` checks the real view: after a draw passes the turn, the
+handoff screen covers the table and the next player's table stays hidden until
+the ready button is pressed.
