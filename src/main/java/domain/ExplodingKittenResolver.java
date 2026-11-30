@@ -28,6 +28,9 @@ public class ExplodingKittenResolver {
 
     public DefuseResult defuse(Player player, Card kitten, Deck deck, int position) {
         Objects.requireNonNull(kitten, "Kitten must not be null");
+        if (kitten.getType() != CardType.EXPLODING_KITTEN) {
+            throw new IllegalArgumentException("Card must be an Exploding Kitten");
+        }
         if (position < 0 || position > deck.size()) {
             return DefuseResult.INVALID_POSITION;
         }
