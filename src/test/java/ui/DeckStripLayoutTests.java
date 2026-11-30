@@ -49,6 +49,14 @@ public class DeckStripLayoutTests {
         assertEquals(378.0, layout.cardX(2, 1), DELTA);
     }
 
+    @Test
+    public void OneCard_GapsAboveAndBelow() {
+        DeckStripLayout layout = layout(1);
+
+        assertEquals(320.0, layout.holeCenter(0), DELTA);
+        assertEquals(360.0, layout.holeCenter(1), DELTA);
+    }
+
     // ---- helpers ----
 
     private static DeckStripLayout layout(int cards) {
