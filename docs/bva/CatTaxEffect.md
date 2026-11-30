@@ -42,7 +42,7 @@ hands listed for `play` do not include it. The draw pile never changes.
 | CT-19 | A holds `[SKIP]`; B holds `[ATTACK, DEFUSE, NOPE]`. | Last random index, `bound - 1` | A takes `NOPE`; B holds `[ATTACK, DEFUSE]`. | :white_check_mark: |
 | CT-20 | A has no cards; B holds `[SKIP, ATTACK, SKIP]`. | Random index `2` | A has one Skip; B has one Attack and one Skip. No card object is in both hands. | :white_check_mark: |
 | CT-21 | A and B each hold one card. | A and a valid deck | No card moves and the random source is not used. The outcome does not end the turn and reveals no cards. | :white_check_mark: |
-| CT-22 | A has no cards; B holds one card. | Random index `0` | A holds B's card; B has no cards. | :x: |
+| CT-22 | A has no cards; B holds one card. | Random index `0` | A holds B's card; B has no cards. | :white_check_mark: |
 | CT-23 | A game exists. | `player = null` | Throws `NullPointerException` with `"Player must not be null."`; no card moves. | :x: |
 | CT-24 | A has no cards; B holds one card. | `deck = null` | Throws `NullPointerException` with `"Deck must not be null."`; no card moves. | :x: |
 | CT-25 | A and B are in the game and B holds one card; another player has no cards. | The other player and a valid deck | Throws `IllegalArgumentException` with `"Player must be in the game."`; no card moves. | :x: |

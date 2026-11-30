@@ -353,4 +353,18 @@ public class CatTaxEffectTests {
         assertFalse(outcome.endsTurn());
         assertTrue(outcome.getRevealedCards().isEmpty());
     }
+
+    // CT-22
+    @Test
+    public void Play_EmptyHandAndOtherHasOneCard_TakesThatCard() {
+        Player a = playerWith("A");
+        Player b = playerWith("B", CardType.SKIP);
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b), bound -> 0);
+
+        effect.play(a, emptyDeck());
+
+        assertEquals(List.of(CardType.SKIP), typesOf(a));
+        assertTrue(b.getHand().isEmpty());
+    }
 }
