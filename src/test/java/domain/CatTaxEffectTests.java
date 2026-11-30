@@ -336,4 +336,21 @@ public class CatTaxEffectTests {
         assertTrue(b.hasCard(CardType.SKIP));
         assertFalse(b.getHand().contains(a.getHand().get(0)));
     }
+
+    // CT-21
+    @Test
+    public void Play_NoOneHasMoreCards_MovesNothingAndContinuesTurn() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK);
+        CatTaxEffect effect = new CatTaxEffect(List.of(a, b), bound -> {
+            throw new AssertionError("Random source must not be used.");
+        });
+
+        EffectOutcome outcome = effect.play(a, emptyDeck());
+
+        assertEquals(List.of(CardType.SKIP), typesOf(a));
+        assertEquals(List.of(CardType.ATTACK), typesOf(b));
+        assertFalse(outcome.endsTurn());
+        assertTrue(outcome.getRevealedCards().isEmpty());
+    }
 }
