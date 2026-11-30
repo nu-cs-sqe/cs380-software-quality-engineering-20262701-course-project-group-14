@@ -73,4 +73,17 @@ public class CatTaxEffectTests {
         assertEquals(2, b.getHand().size());
         assertEquals(1, c.getHand().size());
     }
+
+    // CT-05
+    @Test
+    public void CanPlay_OnlyCatTaxAndOtherHandEmpty_ReturnsFalse() {
+        Player a = playerWith("A", CardType.CAT_TAX);
+        Player b = playerWith("B");
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b), bound -> 0);
+
+        boolean canPlay = effect.canPlay(a, emptyDeck());
+
+        assertFalse(canPlay);
+    }
 }
