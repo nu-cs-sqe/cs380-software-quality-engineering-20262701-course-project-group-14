@@ -33,8 +33,8 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
 ## Cards
 | Card | Effect | Status |
 |---|---|---|
-| Exploding Kitten | Eliminates the player who draws it, unless they defuse it. | Engine flow done; the reviewed resolver is pending, a temporary stub is used until then |
-| Defuse | Saves you from an Exploding Kitten; you put the Kitten back anywhere in the draw pile. | Engine flow done; waits for the resolver |
+| Exploding Kitten | Eliminates the player who draws it, unless they defuse it. | Done |
+| Defuse | Saves you from an Exploding Kitten; you put the Kitten back anywhere in the draw pile. | Done |
 | Attack | Ends your turn without drawing; the next player takes two turns. | Done |
 | Skip | Ends your turn without drawing. | Done |
 | Cat Cards (5 kinds) | Play two matching Cat Cards to take a random card from another player. | Done |
