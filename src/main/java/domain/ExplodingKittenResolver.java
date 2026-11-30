@@ -1,6 +1,7 @@
 package domain;
 
 import java.util.Objects;
+import java.util.Optional;
 
 public class ExplodingKittenResolver {
 
@@ -29,7 +30,11 @@ public class ExplodingKittenResolver {
         if (position < 0 || position > deck.size()) {
             return DefuseResult.INVALID_POSITION;
         }
-        player.removeOne(CardType.DEFUSE).ifPresent(discardPile::discard);
+        Optional<Card> defuse = player.removeOne(CardType.DEFUSE);
+        if (defuse.isEmpty()) {
+            return DefuseResult.DEFUSE_NOT_FOUND;
+        }
+        discardPile.discard(defuse.get());
         deck.insertAt(kitten, position);
         return DefuseResult.DEFUSED;
     }
