@@ -115,4 +115,21 @@ public class ExplodingKittenResolverTests {
         );
         assertEquals(0, discardPile.size());
     }
+
+    // EKR-08
+    @Test
+    public void Begin_NullKitten_ThrowsAndChangesNothing() {
+        DiscardPile discardPile = new DiscardPile();
+        ExplodingKittenResolver resolver = new ExplodingKittenResolver(discardPile);
+        Player player = playerWith(CardType.DEFUSE);
+        List<Card> handBefore = List.copyOf(player.getHand());
+
+        assertThrows(
+                NullPointerException.class,
+                () -> resolver.begin(player, null)
+        );
+        assertEquals(handBefore, player.getHand());
+        assertFalse(player.isEliminated());
+        assertEquals(0, discardPile.size());
+    }
 }
