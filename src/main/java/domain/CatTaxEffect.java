@@ -41,12 +41,15 @@ public final class CatTaxEffect implements CardEffect {
     }
 
     private Optional<Player> findPayer(Player player) {
+        Player payer = null;
+        int mostCards = player.getHand().size();
         for (Player other : players) {
-            if (other.getHand().size() > player.getHand().size()) {
-                return Optional.of(other);
+            if (other.getHand().size() > mostCards) {
+                payer = other;
+                mostCards = other.getHand().size();
             }
         }
-        return Optional.empty();
+        return Optional.ofNullable(payer);
     }
 
     private void takeRandomCard(Player payer, Player player) {
