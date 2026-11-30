@@ -16,6 +16,7 @@ public class ExplodingKittenResolver {
             return ExplosionOutcome.DEFUSE_POSITION_REQUIRED;
         }
         player.eliminate();
+        discardPile.discardAll(player.removeAllCards());
         discardPile.discard(kitten);
         return ExplosionOutcome.PLAYER_ELIMINATED;
     }
