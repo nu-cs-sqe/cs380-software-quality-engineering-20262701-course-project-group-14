@@ -44,7 +44,7 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
 ## Win Conditions
 - **Last cat standing** (Original Edition): the last player who has not
   exploded wins.
-- **Defuse Master** (our additional rule): the first player to complete two
+- **Defuse Master** (our additional rule): the first player to complete four
   successful Defuses wins immediately.
 
 Whichever condition is met first ends the game. The rules are in
