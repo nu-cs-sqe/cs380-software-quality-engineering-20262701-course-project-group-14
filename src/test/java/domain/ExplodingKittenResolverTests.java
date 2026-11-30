@@ -389,4 +389,26 @@ public class ExplodingKittenResolverTests {
         assertEquals(0, discardPile.size());
         assertDeckOrder(List.of(skip, attack, favor), deck);
     }
+
+    // EKR-22
+    @Test
+    public void Defuse_NotAKitten_ThrowsAndChangesNothing() {
+        DiscardPile discardPile = new DiscardPile();
+        ExplodingKittenResolver resolver = new ExplodingKittenResolver(discardPile);
+        Player player = playerWith(CardType.DEFUSE);
+        List<Card> handBefore = List.copyOf(player.getHand());
+        Card skip = new Card(CardType.SKIP);
+        Card attack = new Card(CardType.ATTACK);
+        Card favor = new Card(CardType.FAVOR);
+        Deck deck = Deck.fromTopToBottom(List.of(skip, attack, favor));
+        Card tacocat = new Card(CardType.TACOCAT);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> resolver.defuse(player, tacocat, deck, 0)
+        );
+        assertEquals(handBefore, player.getHand());
+        assertEquals(0, discardPile.size());
+        assertDeckOrder(List.of(skip, attack, favor), deck);
+    }
 }
