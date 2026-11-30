@@ -17,9 +17,19 @@
 - `ui` package: JavaFX views are not unit tested. They are exercised by
   the opt-in smoke tests (`CS380_RUN_JAVAFX_SMOKE=1 ./gradlew test`) and
   checked by hand; controller logic is tested through view ports.
-- `GamePlayController`: the `default` branches of the three message-key
-  switches are unreachable, because every enum value has its own case.
-  They throw `IllegalStateException` as a guard for new enum values.
+- `GamePlayController`: the `default` branch of the Defuse result switch
+  is unreachable, because every `DefuseResult` value has its own case. It
+  throws `IllegalStateException` as a guard for new enum values.
+- `GamePlayController`: the draw status and play failure switches do not
+  handle every enum value yet. The values added with the Week 9 card
+  action contracts (#45) have no case: `DrawStatus.REJECTED_PENDING_ACTION`
+  and `GAME_OVER`, and the `PlayFailure` values for game over, Cat Card
+  targets, pending actions and Nope. For these values the `default` branch
+  is reachable and throws `IllegalStateException`. No code on `main`
+  returns them yet, so the tests do not cover these branches. The
+  turn-engine pull requests (#33 and the ones stacked on it) add the
+  game-over and Cat Card cases; the pending-action and Nope values get
+  cases when Nope is implemented.
 - `NopeDecision` and `ExplosionOutcome`: contracts for Nope and the
   Exploding Kitten resolver, which are not on `main` yet. They are covered
   once those features merge.
