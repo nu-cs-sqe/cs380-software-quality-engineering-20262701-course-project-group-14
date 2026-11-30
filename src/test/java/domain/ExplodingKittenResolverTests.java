@@ -85,4 +85,20 @@ public class ExplodingKittenResolverTests {
         assertTrue(player.isEliminated());
         assertEquals(1, discardPile.size());
     }
+
+    // EKR-06
+    @Test
+    public void Begin_NoDefuse_EliminatesPlayerAndDiscardsHand() {
+        DiscardPile discardPile = new DiscardPile();
+        ExplodingKittenResolver resolver = new ExplodingKittenResolver(discardPile);
+        Player player = playerWith(CardType.SKIP, CardType.ATTACK, CardType.TACOCAT);
+        Card kitten = new Card(CardType.EXPLODING_KITTEN);
+
+        ExplosionOutcome outcome = resolver.begin(player, kitten);
+
+        assertEquals(ExplosionOutcome.PLAYER_ELIMINATED, outcome);
+        assertTrue(player.getHand().isEmpty());
+        assertTrue(player.isEliminated());
+        assertEquals(4, discardPile.size());
+    }
 }
