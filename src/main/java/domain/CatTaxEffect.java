@@ -36,6 +36,7 @@ public final class CatTaxEffect implements CardEffect {
 
     @Override
     public EffectOutcome play(Player player, Deck deck) {
+        Objects.requireNonNull(player, "Player must not be null.");
         findPayer(player).ifPresent(payer -> takeRandomCard(payer, player));
         return new EffectOutcome(false, List.of());
     }
