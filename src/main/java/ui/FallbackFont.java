@@ -35,7 +35,7 @@ final class FallbackFont {
     private FallbackFont() {
     }
 
-    static Font font() {
+    static synchronized Font font() {
         if (font == null) {
             font = loadFont();
         }
