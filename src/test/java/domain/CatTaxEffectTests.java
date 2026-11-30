@@ -274,4 +274,21 @@ public class CatTaxEffectTests {
         assertEquals(1, c.getHand().size());
         assertEquals(2, d.getHand().size());
     }
+
+    // CT-17
+    @Test
+    public void Play_EliminatedPlayerHasMostCards_ActivePlayerPays() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK, CardType.DEFUSE, CardType.NOPE);
+        b.eliminate();
+        Player c = playerWith("C", CardType.FAVOR, CardType.SHUFFLE);
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b, c), bound -> 0);
+
+        effect.play(a, emptyDeck());
+
+        assertEquals(2, a.getHand().size());
+        assertEquals(3, b.getHand().size());
+        assertEquals(1, c.getHand().size());
+    }
 }
