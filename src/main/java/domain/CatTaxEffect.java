@@ -4,14 +4,23 @@ import java.util.List;
 import java.util.Objects;
 
 public final class CatTaxEffect implements CardEffect {
+    private final List<Player> players;
 
     public CatTaxEffect(List<Player> players, RandomSource random) {
-        Objects.requireNonNull(players, "Players must not be null.");
+        this.players = List.copyOf(
+                Objects.requireNonNull(players, "Players must not be null."));
         Objects.requireNonNull(random, "Random source must not be null.");
     }
 
     @Override
     public boolean canPlay(Player player, Deck deck) {
+        int handSizeAfterPlaying = player.getHand().size() - 1;
+        for (Player other : players) {
+            if (other != player
+                    && other.getHand().size() > handSizeAfterPlaying) {
+                return true;
+            }
+        }
         return false;
     }
 
