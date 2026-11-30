@@ -1,5 +1,6 @@
 package ui;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
@@ -10,6 +11,15 @@ public class DeckStripLayoutTests {
     @Test
     public void Create_NegativeCards_Throws() {
         assertThrows(IllegalArgumentException.class, () -> layout(-1));
+    }
+
+    @Test
+    public void EmptyPile_OneCentredSlot() {
+        DeckStripLayout layout = layout(0);
+
+        assertEquals(340.0, layout.holeCenter(0), DELTA);
+        assertEquals(0, layout.nearestSlot(0));
+        assertEquals(0, layout.nearestSlot(680));
     }
 
     // ---- helpers ----
