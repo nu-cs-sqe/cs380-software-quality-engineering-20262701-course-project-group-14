@@ -7,10 +7,18 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ExplodingKittenResolverTests {
+
+    private static void assertDeckOrder(List<Card> expected, Deck deck) {
+        assertEquals(expected.size(), deck.size());
+        for (Card card : expected) {
+            assertSame(card, deck.drawCard());
+        }
+    }
 
     private static Player playerWith(CardType... types) {
         Player player = new Player("Player");
@@ -147,5 +155,25 @@ public class ExplodingKittenResolverTests {
         );
         assertFalse(player.isEliminated());
         assertEquals(0, discardPile.size());
+    }
+
+    // EKR-10
+    @Test
+    public void Defuse_PositionZero_InsertsKittenOnTop() {
+        DiscardPile discardPile = new DiscardPile();
+        ExplodingKittenResolver resolver = new ExplodingKittenResolver(discardPile);
+        Player player = playerWith(CardType.DEFUSE);
+        Card skip = new Card(CardType.SKIP);
+        Card attack = new Card(CardType.ATTACK);
+        Card favor = new Card(CardType.FAVOR);
+        Deck deck = Deck.fromTopToBottom(List.of(skip, attack, favor));
+        Card kitten = new Card(CardType.EXPLODING_KITTEN);
+
+        DefuseResult result = resolver.defuse(player, kitten, deck, 0);
+
+        assertEquals(DefuseResult.DEFUSED, result);
+        assertTrue(player.getHand().isEmpty());
+        assertEquals(1, discardPile.size());
+        assertDeckOrder(List.of(kitten, skip, attack, favor), deck);
     }
 }

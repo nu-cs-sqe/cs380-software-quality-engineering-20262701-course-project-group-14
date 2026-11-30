@@ -24,4 +24,8 @@ public class ExplodingKittenResolver {
         discardPile.discard(kitten);
         return ExplosionOutcome.PLAYER_ELIMINATED;
     }
+
+    public DefuseResult defuse(Player player, Card kitten, Deck deck, int position) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
 }
