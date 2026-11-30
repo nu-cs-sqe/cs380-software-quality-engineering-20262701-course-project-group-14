@@ -4,12 +4,19 @@ import java.util.Objects;
 
 public class ExplodingKittenResolver {
 
+    private final DiscardPile discardPile;
+
     public ExplodingKittenResolver(DiscardPile discardPile) {
-        Objects.requireNonNull(
+        this.discardPile = Objects.requireNonNull(
                 discardPile, "Discard pile must not be null");
     }
 
     public ExplosionOutcome begin(Player player, Card kitten) {
-        return ExplosionOutcome.DEFUSE_POSITION_REQUIRED;
+        if (player.hasCard(CardType.DEFUSE)) {
+            return ExplosionOutcome.DEFUSE_POSITION_REQUIRED;
+        }
+        player.eliminate();
+        discardPile.discard(kitten);
+        return ExplosionOutcome.PLAYER_ELIMINATED;
     }
 }

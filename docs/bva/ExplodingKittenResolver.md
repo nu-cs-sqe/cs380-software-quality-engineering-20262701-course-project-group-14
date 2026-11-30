@@ -23,7 +23,7 @@
 |---|---|---|---|---|
 | EKR-03: Player has one Defuse | `[DEFUSE]` | Kitten | `DEFUSE_POSITION_REQUIRED`; hand unchanged; not eliminated; discard size 0 | :white_check_mark: |
 | EKR-04: Player has two Defuses | `[DEFUSE, DEFUSE]` | Kitten | `DEFUSE_POSITION_REQUIRED`; no Defuse used | :white_check_mark: |
-| EKR-05: No Defuse, empty hand | `[]` | Kitten | `PLAYER_ELIMINATED`; eliminated; discard size 1 | :x: |
+| EKR-05: No Defuse, empty hand | `[]` | Kitten | `PLAYER_ELIMINATED`; eliminated; discard size 1 | :white_check_mark: |
 | EKR-06: No Defuse, three cards | `[SKIP, ATTACK, TACOCAT]` | Kitten | `PLAYER_ELIMINATED`; hand empty; eliminated; discard size 4 | :x: |
 | EKR-07: Null player | — | `player = null` | Throws `NullPointerException` | :x: |
 | EKR-08: Null kitten | `[DEFUSE]` | `kitten = null` | Throws `NullPointerException`; state unchanged | :x: |
