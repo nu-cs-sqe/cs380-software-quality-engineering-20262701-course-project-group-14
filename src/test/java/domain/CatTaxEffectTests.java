@@ -99,4 +99,19 @@ public class CatTaxEffectTests {
 
         assertTrue(canPlay);
     }
+
+    // CT-07
+    @Test
+    public void CanPlay_OnlyEliminatedPlayerHasMoreCards_ReturnsFalse() {
+        Player a = playerWith("A", CardType.CAT_TAX, CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK, CardType.DEFUSE, CardType.NOPE);
+        b.eliminate();
+        Player c = playerWith("C", CardType.FAVOR);
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b, c), bound -> 0);
+
+        boolean canPlay = effect.canPlay(a, emptyDeck());
+
+        assertFalse(canPlay);
+    }
 }
