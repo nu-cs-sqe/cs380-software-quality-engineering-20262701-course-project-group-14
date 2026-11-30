@@ -62,6 +62,10 @@ tasks.test {
     useJUnitPlatform()
 }
 
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+}
+
 tasks.withType<Checkstyle>().configureEach {
     reports {
         xml.required.set(true)
