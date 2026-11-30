@@ -86,4 +86,17 @@ public class CatTaxEffectTests {
 
         assertFalse(canPlay);
     }
+
+    // CT-06
+    @Test
+    public void CanPlay_OnlyCatTaxAndOtherHasOneCard_ReturnsTrue() {
+        Player a = playerWith("A", CardType.CAT_TAX);
+        Player b = playerWith("B", CardType.SKIP);
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b), bound -> 0);
+
+        boolean canPlay = effect.canPlay(a, emptyDeck());
+
+        assertTrue(canPlay);
+    }
 }
