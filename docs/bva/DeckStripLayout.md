@@ -22,7 +22,7 @@ All cases use a 680-pixel-wide row, 40-pixel cards, a 56-pixel gap and at most
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
-| DSL-01 | Layout with `-1` cards. | Construct. | Throws `IllegalArgumentException`. | :x: |
+| DSL-01 | Layout with `-1` cards. | Construct. | Throws `IllegalArgumentException`. | :white_check_mark: |
 | DSL-02 | Empty draw pile (`0` cards). | `holeCenter(0)`, `nearestSlot(0)`, `nearestSlot(680)`. | `340.0`; the only slot `0` both times. | :x: |
 | DSL-03 | `3` cards (spacing capped at 30, row centred at x = 262). | `nearestSlot(-1000)`, `nearestSlot(5000)`. | `0` (top) and `3` (bottom). | :x: |
 | DSL-04 | `3` cards; gap centres 325 (slot 1) and 355 (slot 2). | `nearestSlot(340)` (exactly between), `nearestSlot(341)`. | `1` (the tie goes to the top), then `2`. | :x: |
