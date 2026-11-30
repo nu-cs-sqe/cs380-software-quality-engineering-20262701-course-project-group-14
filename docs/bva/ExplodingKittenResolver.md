@@ -41,7 +41,7 @@
 | EKR-15: Position just above range | `[DEFUSE]` / 3 cards | `4` | `INVALID_POSITION`; nothing changes | :white_check_mark: |
 | EKR-16: Empty deck, position 1 | `[DEFUSE]` / 0 cards | `1` | `INVALID_POSITION`; nothing changes | :white_check_mark: |
 | EKR-17: No Defuse in hand | `[SKIP]` / 3 cards | `0` | `DEFUSE_NOT_FOUND`; nothing changes | :white_check_mark: |
-| EKR-18: Two Defuses | `[DEFUSE, DEFUSE]` / 3 cards | `0` | `DEFUSED`; exactly one Defuse remains | :x: |
+| EKR-18: Two Defuses | `[DEFUSE, DEFUSE]` / 3 cards | `0` | `DEFUSED`; exactly one Defuse remains | :white_check_mark: |
 | EKR-19: Invalid position and no Defuse | `[]` / 3 cards | `-1` | `INVALID_POSITION` (position is checked first) | :x: |
 | EKR-20: Null player | — | `0` | Throws `NullPointerException` | :x: |
 | EKR-21: Null kitten | `[DEFUSE]` / 3 cards | `0` | Throws `NullPointerException`; nothing changes | :x: |
