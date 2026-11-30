@@ -58,10 +58,12 @@ public final class GamePlayController {
     }
 
     public void handleDraw() {
+        int previousSeat = actions.getSnapshot().getCurrentPlayerIndex();
         DrawResult result = actions.draw();
         view.showMessage(drawMessageKey(result));
         GameSnapshot snapshot = actions.getSnapshot();
         view.render(snapshot);
+        showHandoffIfTurnPassed(previousSeat, snapshot);
         if (result.getStatus() == DrawStatus.DEFUSE_POSITION_REQUIRED) {
             requestDefusePosition(snapshot);
         }
@@ -162,6 +164,12 @@ public final class GamePlayController {
         return IntStream.range(0, hand.size())
                 .filter(index -> index != selectedIndex && hand.get(index) == selected)
                 .boxed().collect(Collectors.toUnmodifiableList());
+    }
+
+    private void showHandoffIfTurnPassed(int previousSeat, GameSnapshot snapshot) {
+        if (view instanceof HandoffViewPort && snapshot.getCurrentPlayerIndex() != previousSeat) {
+            ((HandoffViewPort) view).showHandoff(snapshot.getCurrentPlayerName(), () -> { });
+        }
     }
 
     private void showRevealedCards(PlayResult result) {
