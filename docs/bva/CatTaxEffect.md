@@ -26,7 +26,7 @@ hands listed for `play` do not include it. The draw pile never changes.
 | CT-08 | A and B have no cards. | A and a valid deck | Returns `false`: A does not hold Cat Tax. | :white_check_mark: |
 | CT-09 | A game exists. | `player = null` | Throws `NullPointerException` with `"Player must not be null."` | :white_check_mark: |
 | CT-10 | A holds `[CAT_TAX]`; B holds one card. | `deck = null` | Throws `NullPointerException` with `"Deck must not be null."` | :white_check_mark: |
-| CT-11 | A and B are in the game; another player holds `[CAT_TAX]`. | The other player and a valid deck | Throws `IllegalArgumentException` with `"Player must be in the game."` | :x: |
+| CT-11 | A and B are in the game; another player holds `[CAT_TAX]`. | The other player and a valid deck | Throws `IllegalArgumentException` with `"Player must be in the game."` | :white_check_mark: |
 
 ## Method under test: `play(Player, Deck)`
 
