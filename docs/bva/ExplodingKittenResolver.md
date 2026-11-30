@@ -14,7 +14,7 @@
 
 | Test Case | Input | Expected output | Implemented? |
 |---|---|---|---|
-| EKR-01: Valid discard pile | empty `DiscardPile` | Resolver is created | :x: |
+| EKR-01: Valid discard pile | empty `DiscardPile` | Resolver is created | :white_check_mark: |
 | EKR-02: Null discard pile | `null` | Throws `NullPointerException` | :x: |
 
 ### Method under test: `begin(Player player, Card kitten)`
