@@ -319,4 +319,21 @@ public class CatTaxEffectTests {
         assertEquals(List.of(CardType.SKIP, CardType.NOPE), typesOf(a));
         assertEquals(List.of(CardType.ATTACK, CardType.DEFUSE), typesOf(b));
     }
+
+    // CT-20
+    @Test
+    public void Play_DuplicateCardTypes_MovesExactlyOneCard() {
+        Player a = playerWith("A");
+        Player b = playerWith("B", CardType.SKIP, CardType.ATTACK, CardType.SKIP);
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b), bound -> 2);
+
+        effect.play(a, emptyDeck());
+
+        assertEquals(List.of(CardType.SKIP), typesOf(a));
+        assertEquals(2, b.getHand().size());
+        assertTrue(b.hasCard(CardType.ATTACK));
+        assertTrue(b.hasCard(CardType.SKIP));
+        assertFalse(b.getHand().contains(a.getHand().get(0)));
+    }
 }
