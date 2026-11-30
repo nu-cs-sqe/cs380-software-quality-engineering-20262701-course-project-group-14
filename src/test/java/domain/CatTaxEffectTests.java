@@ -141,4 +141,19 @@ public class CatTaxEffectTests {
         );
         assertEquals("Player must not be null.", exception.getMessage());
     }
+
+    // CT-10
+    @Test
+    public void CanPlay_NullDeck_Throws() {
+        Player a = playerWith("A", CardType.CAT_TAX);
+        Player b = playerWith("B", CardType.SKIP);
+        CatTaxEffect effect = new CatTaxEffect(
+                List.of(a, b), bound -> 0);
+
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> effect.canPlay(a, null)
+        );
+        assertEquals("Deck must not be null.", exception.getMessage());
+    }
 }
