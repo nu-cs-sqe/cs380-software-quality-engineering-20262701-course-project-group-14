@@ -75,6 +75,17 @@ public class GamePlayControllerHandoffTests {
                 view.events);
     }
 
+    @Test
+    public void HandleDraw_EliminationWithThreePlayers_ShowsHandoffForNextLivingPlayer() {
+        HandoffView view = new HandoffView();
+        GamePlayController controller = start(view, deckOf(CardType.EXPLODING_KITTEN, CardType.TACOCAT),
+                player("Ada"), player("Bo"), player("Cy"));
+
+        controller.handleDraw();
+
+        assertEquals(List.of("render:Ada", "render:Bo", "handoff:Bo"), view.events);
+    }
+
     // ---- helpers ----
 
     private static GamePlayController start(HandoffView view, Deck deck, Player... players) {

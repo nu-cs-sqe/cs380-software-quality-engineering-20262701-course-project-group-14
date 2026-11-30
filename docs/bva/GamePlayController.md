@@ -138,5 +138,5 @@ seat changes and the game is not over. These cases use the real turn engine from
 | GPC-HO-03 | Two players; Ada holds Skip. | Play hand index `1` (equal to the hand size). | Rejects the play; Ada stays current; no handoff screen. | :white_check_mark: |
 | GPC-HO-04 | Two players; Ada holds Attack; the deck holds two safe cards. | Play Attack, then Bo draws once. | One handoff screen for `Bo` after Attack; Bo's first draw keeps Bo current (one more turn), so no second handoff. | :white_check_mark: |
 | GPC-HO-05 | Two players; Ada holds a Defuse; the deck top is an Exploding Kitten. | Draw, then choose position `0`. | No handoff while the position is requested (Ada is still current); after the Defuse, one handoff screen for `Bo`. | :white_check_mark: |
-| GPC-HO-06 | Three players; Ada holds no Defuse; the deck top is an Exploding Kitten. | Draw. | Ada is eliminated; one handoff screen for `Bo`, the next living player. | :x: |
+| GPC-HO-06 | Three players; Ada holds no Defuse; the deck top is an Exploding Kitten. | Draw. | Ada is eliminated; one handoff screen for `Bo`, the next living player. | :white_check_mark: |
 | GPC-HO-07 | Two players; Ada holds no Defuse; the deck top is an Exploding Kitten. | Draw. | The game is over (Bo wins); no handoff screen. | :x: |
