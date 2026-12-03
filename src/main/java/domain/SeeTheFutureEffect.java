@@ -15,6 +15,8 @@ public final class SeeTheFutureEffect implements CardEffect {
 
     @Override
     public EffectOutcome play(Player player, Deck deck) {
+        Objects.requireNonNull(player, "Player must not be null.");
+
         List<CardType> revealedCards = new ArrayList<>();
         for (Card card : deck.peekTop(3)) {
             revealedCards.add(card.getType());

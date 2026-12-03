@@ -21,5 +21,5 @@ Future does not end the turn.
 | STF-07 | Deck is `[SKIP, ATTACK]`; player holds See the Future.                | Valid player and deck | Reveals both card types in order; does not end the turn; deck and hand are unchanged.      | Yes          |
 | STF-08 | Deck is `[SKIP]`; player holds See the Future.                        | Valid player and deck | Reveals `[SKIP]`; does not end the turn; deck and hand are unchanged.                      | Yes          |
 | STF-09 | Deck is empty; player holds See the Future.                           | Valid player and deck | Reveals an empty list; does not end the turn; deck and hand are unchanged.                 | Yes          |
-| STF-10 | Deck is `[SKIP, ATTACK, DEFUSE]`.                                     | `player = null`       | Throws `NullPointerException` with `"Player must not be null."`; deck is unchanged.        | No           |
+| STF-10 | Deck is `[SKIP, ATTACK, DEFUSE]`.                                     | `player = null`       | Throws `NullPointerException` with `"Player must not be null."`; deck is unchanged.        | Yes          |
 | STF-11 | A player holds See the Future.                                        | `deck = null`         | Throws `NullPointerException` with `"Deck must not be null."`; hand is unchanged.          | No           |
