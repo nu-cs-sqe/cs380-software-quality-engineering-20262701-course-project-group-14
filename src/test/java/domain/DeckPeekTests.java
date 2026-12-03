@@ -98,4 +98,22 @@ class DeckPeekTests {
         assertTrue(revealedCards.isEmpty());
         assertEquals(0, deck.size());
     }
+    @Test
+    void returnsAnUnmodifiableListWithoutChangingDeck() {
+        Card skip = new Card(CardType.SKIP);
+        Card attack = new Card(CardType.ATTACK);
+        Card defuse = new Card(CardType.DEFUSE);
+        Deck deck = Deck.fromTopToBottom(List.of(skip, attack, defuse));
+
+        List<Card> revealedCards = deck.peekTop(1);
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> revealedCards.set(0, defuse));
+
+        assertEquals(List.of(skip), revealedCards);
+        assertEquals(3, deck.size());
+        assertSame(skip, deck.drawCard());
+        assertSame(attack, deck.drawCard());
+        assertSame(defuse, deck.drawCard());
+    }
 }
