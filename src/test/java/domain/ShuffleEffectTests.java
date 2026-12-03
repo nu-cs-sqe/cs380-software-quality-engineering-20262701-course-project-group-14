@@ -121,6 +121,22 @@ public class ShuffleEffectTests {
         assertSame(attack, deck.peekTop(2).get(1));
     }
 
+    @Test
+    public void Play_WithNullPlayer_ThrowsWithoutChangingDeck() {
+        Card attack = new Card(CardType.ATTACK);
+        Card skip = new Card(CardType.SKIP);
+        Deck deck = orderedDeckWithZeroRandom(attack, skip);
+        List<Card> originalDeck = deck.peekTop(deck.size());
+
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new ShuffleEffect().play(null, deck)
+        );
+
+        assertEquals("Player must not be null.", exception.getMessage());
+        assertEquals(originalDeck, deck.peekTop(deck.size()));
+    }
+
     private static Player playerHolding(Card... cards) {
         Player player = new Player("Player 1");
         for (Card card : cards) {
