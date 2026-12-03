@@ -4,6 +4,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -69,6 +70,20 @@ public class ShuffleEffectTests {
 
         assertEquals("Deck must not be null.", exception.getMessage());
         assertEquals(originalHand, player.getHand());
+    }
+
+    @Test
+    public void Play_WithEmptyDeck_CompletesWithoutMutation() {
+        Deck deck = Deck.fromTopToBottom(List.of());
+        Player player = playerHolding(new Card(CardType.SHUFFLE));
+        List<Card> originalHand = List.copyOf(player.getHand());
+
+        EffectOutcome outcome = new ShuffleEffect().play(player, deck);
+
+        assertFalse(outcome.endsTurn());
+        assertTrue(outcome.getRevealedCards().isEmpty());
+        assertEquals(originalHand, player.getHand());
+        assertEquals(0, deck.size());
     }
 
     private static Player playerHolding(Card... cards) {

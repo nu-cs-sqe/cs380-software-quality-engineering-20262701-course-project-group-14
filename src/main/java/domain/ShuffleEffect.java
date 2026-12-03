@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.List;
 import java.util.Objects;
 
 public final class ShuffleEffect implements CardEffect {
@@ -13,6 +14,7 @@ public final class ShuffleEffect implements CardEffect {
 
     @Override
     public EffectOutcome play(Player player, Deck deck) {
-        throw new UnsupportedOperationException("Not implemented.");
+        deck.shuffle();
+        return new EffectOutcome(false, List.of());
     }
 }
