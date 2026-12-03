@@ -95,6 +95,15 @@ public class Deck {
         }
     }
 
+    public List<Card> peekTop(int count) {
+        if (count < 0) {
+            throw new IllegalArgumentException("Count must not be negative");
+        }
+
+        int end = Math.min(count, cards.size());
+        return List.copyOf(cards.subList(0, end));
+    }
+
     public void insertAt(Card card, int position) {
         Objects.requireNonNull(card, "Card must not be null");
         if (position < 0 || position > cards.size()) {
