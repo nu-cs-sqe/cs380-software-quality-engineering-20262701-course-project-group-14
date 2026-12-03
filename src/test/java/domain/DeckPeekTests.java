@@ -89,4 +89,13 @@ class DeckPeekTests {
         assertSame(attack, deck.drawCard());
         assertSame(defuse, deck.drawCard());
     }
+    @Test
+    void returnsAnEmptyListWhenDeckIsEmpty() {
+        Deck deck = Deck.fromTopToBottom(List.of());
+
+        List<Card> revealedCards = deck.peekTop(1);
+
+        assertTrue(revealedCards.isEmpty());
+        assertEquals(0, deck.size());
+    }
 }
