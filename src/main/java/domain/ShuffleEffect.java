@@ -15,6 +15,7 @@ public final class ShuffleEffect implements CardEffect {
     @Override
     public EffectOutcome play(Player player, Deck deck) {
         Objects.requireNonNull(player, "Player must not be null.");
+        Objects.requireNonNull(deck, "Deck must not be null.");
         deck.shuffle();
         return new EffectOutcome(false, List.of());
     }
