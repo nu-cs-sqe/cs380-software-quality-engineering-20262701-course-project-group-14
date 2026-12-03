@@ -86,6 +86,22 @@ public class ShuffleEffectTests {
         assertEquals(0, deck.size());
     }
 
+    @Test
+    public void Play_WithOneCard_PreservesTheSameCard() {
+        Card attack = new Card(CardType.ATTACK);
+        Deck deck = Deck.fromTopToBottom(List.of(attack));
+        Player player = playerHolding(new Card(CardType.SHUFFLE));
+        List<Card> originalHand = List.copyOf(player.getHand());
+
+        EffectOutcome outcome = new ShuffleEffect().play(player, deck);
+
+        assertFalse(outcome.endsTurn());
+        assertTrue(outcome.getRevealedCards().isEmpty());
+        assertEquals(originalHand, player.getHand());
+        assertEquals(1, deck.size());
+        assertSame(attack, deck.peekTop(1).get(0));
+    }
+
     private static Player playerHolding(Card... cards) {
         Player player = new Player("Player 1");
         for (Card card : cards) {
