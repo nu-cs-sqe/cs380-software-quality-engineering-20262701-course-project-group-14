@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SeeTheFutureEffectTests {
@@ -24,14 +25,6 @@ public class SeeTheFutureEffectTests {
         assertSame(skip, deck.peekTop(1).get(0));
     }
 
-    private static Player playerHolding(Card... cards) {
-        Player player = new Player("Player 1");
-        for (Card card : cards) {
-            player.addCard(card);
-        }
-        return player;
-    }
-
     @Test
     public void CanPlay_WithEmptyDeck_ReturnsTrueWithoutMutation() {
         Deck deck = Deck.fromTopToBottom(List.of());
@@ -43,5 +36,28 @@ public class SeeTheFutureEffectTests {
         assertTrue(canPlay);
         assertEquals(originalHand, player.getHand());
         assertEquals(0, deck.size());
+    }
+
+    @Test
+    public void CanPlay_WithNullPlayer_ThrowsWithoutChangingDeck() {
+        Card skip = new Card(CardType.SKIP);
+        Deck deck = Deck.fromTopToBottom(List.of(skip));
+
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new SeeTheFutureEffect().canPlay(null, deck)
+        );
+
+        assertEquals("Player must not be null.", exception.getMessage());
+        assertEquals(1, deck.size());
+        assertSame(skip, deck.peekTop(1).get(0));
+    }
+
+    private static Player playerHolding(Card... cards) {
+        Player player = new Player("Player 1");
+        for (Card card : cards) {
+            player.addCard(card);
+        }
+        return player;
     }
 }
