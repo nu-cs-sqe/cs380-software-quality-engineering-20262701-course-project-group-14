@@ -31,4 +31,17 @@ public class SeeTheFutureEffectTests {
         }
         return player;
     }
+
+    @Test
+    public void CanPlay_WithEmptyDeck_ReturnsTrueWithoutMutation() {
+        Deck deck = Deck.fromTopToBottom(List.of());
+        Player player = playerHolding(new Card(CardType.SEE_THE_FUTURE));
+        List<Card> originalHand = List.copyOf(player.getHand());
+
+        boolean canPlay = new SeeTheFutureEffect().canPlay(player, deck);
+
+        assertTrue(canPlay);
+        assertEquals(originalHand, player.getHand());
+        assertEquals(0, deck.size());
+    }
 }
