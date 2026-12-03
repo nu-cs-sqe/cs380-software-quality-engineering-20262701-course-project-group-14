@@ -152,6 +152,20 @@ public class SeeTheFutureEffectTests {
         assertEquals(originalDeck, deck.peekTop(deck.size()));
     }
 
+    @Test
+    public void Play_WithEmptyDeck_RevealsNothingWithoutMutation() {
+        Deck deck = Deck.fromTopToBottom(List.of());
+        Player player = playerHolding(new Card(CardType.SEE_THE_FUTURE));
+        List<Card> originalHand = List.copyOf(player.getHand());
+
+        EffectOutcome outcome = new SeeTheFutureEffect().play(player, deck);
+
+        assertFalse(outcome.endsTurn());
+        assertTrue(outcome.getRevealedCards().isEmpty());
+        assertEquals(originalHand, player.getHand());
+        assertEquals(0, deck.size());
+    }
+
     private static Player playerHolding(Card... cards) {
         Player player = new Player("Player 1");
         for (Card card : cards) {
