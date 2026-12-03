@@ -27,6 +27,19 @@ public class ShuffleEffectTests {
         assertSame(skip, deck.peekTop(2).get(1));
     }
 
+    @Test
+    public void CanPlay_WithEmptyDeck_ReturnsTrueWithoutMutation() {
+        Deck deck = Deck.fromTopToBottom(List.of());
+        Player player = playerHolding(new Card(CardType.SHUFFLE));
+        List<Card> originalHand = List.copyOf(player.getHand());
+
+        boolean canPlay = new ShuffleEffect().canPlay(player, deck);
+
+        assertTrue(canPlay);
+        assertEquals(originalHand, player.getHand());
+        assertEquals(0, deck.size());
+    }
+
     private static Player playerHolding(Card... cards) {
         Player player = new Player("Player 1");
         for (Card card : cards) {
