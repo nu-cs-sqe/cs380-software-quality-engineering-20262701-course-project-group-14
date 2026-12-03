@@ -10,7 +10,7 @@ Future does not end the turn.
 | STF-01 | Deck is `[SKIP]`; player holds See the Future. | Valid player and deck | Returns `true`; deck and hand are unchanged.                                        | Yes          |
 | STF-02 | Deck is empty; player holds See the Future.    | Valid player and deck | Returns `true`; deck and hand are unchanged.                                        | Yes          |
 | STF-03 | Deck is `[SKIP]`.                              | `player = null`       | Throws `NullPointerException` with `"Player must not be null."`; deck is unchanged. | Yes          |
-| STF-04 | A player holds See the Future.                 | `deck = null`         | Throws `NullPointerException` with `"Deck must not be null."`; hand is unchanged.   | No           |
+| STF-04 | A player holds See the Future.                 | `deck = null`         | Throws `NullPointerException` with `"Deck must not be null."`; hand is unchanged.   | Yes          |
 
 ## Method under test: `play(Player, Deck)`
 

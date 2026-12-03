@@ -53,6 +53,20 @@ public class SeeTheFutureEffectTests {
         assertSame(skip, deck.peekTop(1).get(0));
     }
 
+    @Test
+    public void CanPlay_WithNullDeck_ThrowsWithoutChangingPlayer() {
+        Player player = playerHolding(new Card(CardType.SEE_THE_FUTURE));
+        List<Card> originalHand = List.copyOf(player.getHand());
+
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new SeeTheFutureEffect().canPlay(player, null)
+        );
+
+        assertEquals("Deck must not be null.", exception.getMessage());
+        assertEquals(originalHand, player.getHand());
+    }
+
     private static Player playerHolding(Card... cards) {
         Player player = new Player("Player 1");
         for (Card card : cards) {
