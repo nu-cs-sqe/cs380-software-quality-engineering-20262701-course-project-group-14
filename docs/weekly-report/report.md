@@ -34,6 +34,16 @@
 2. [not started] Sifan Liu: Complete deterministic Deck support, fixed games, static analysis, instructor-requested Deck refactoring, and See the Future (#38).
 3. [not started] Qingyang Xu: Complete Kitten/Defuse resolution, elimination integration, instructor-requested dealer refactoring, and the integration testing plan (#37).
 
+# Week 9 (11/23/2026-11/29/2026)
+
+**Planning and Progress Tracking**:
+1. [done] Qingyang Xu: Merged DiscardPile, player elimination, and turn order (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/25).
+2. [in review] Qingyang Xu: Implemented ExplodingKittenResolver with BVA/TDD tests (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/59), refactored StartingHandDealer (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/61), added the proposal, core effect, and BVA/TDD tests for the original card Cat Tax (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/63), and drafted the Integration Testing Plan (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/issues/62).
+3. [not started] Qingyang Xu: Favor and integration tests. Favor is planned after the pending-action slot (W9-B) merges. The integration tests need the turn engine, real resolver, and Favor to be connected.
+4. [done] Xiaoyi Wang: Merged the Week 9 card action contracts (#45), the original card Sniff Test with its proposal and BVA/TDD tests (#49), and Checkstyle and SpotBugs in the build with the team coding standard (#41).
+5. [in review] Xiaoyi Wang: Finished the turn-engine stack: Attack registration (#46, merged into the stack), gameplay entry on the real turn engine (#33, #35), Cat Card pairs (#47), the pending-action slot W9-B (#48), Sniff Test in the turn engine (#50), gameplay table polish (#51), English and Simplified Chinese with a language menu (#52), the new win condition Defuse Master (#53), a Checkstyle/SpotBugs cleanup of the stack (#55), player names and cat faces at setup (#56), end-of-game scenario tests (#57) and the README (#58). Also covered the remaining PIT survivors and documented the test exceptions (#54). The stack reaches `main` after the real ExplodingKittenResolver (#59) is merged.
+6. [to be discussed] Xiaoyi Wang: Add Sniff Test to the game during setup. Proposal: 4 copies added after the starting hands are dealt, so the draw pile grows by 4 (docs/design/original-card-sniff-test.md).
+
 # One section per week until the last week of class (the week before the Finals week)
 
 
