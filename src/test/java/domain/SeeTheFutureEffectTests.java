@@ -4,6 +4,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -65,6 +66,30 @@ public class SeeTheFutureEffectTests {
 
         assertEquals("Deck must not be null.", exception.getMessage());
         assertEquals(originalHand, player.getHand());
+    }
+
+    @Test
+    public void Play_WithMoreThanThreeCards_RevealsTopThreeWithoutMutation() {
+        Card skip = new Card(CardType.SKIP);
+        Card attack = new Card(CardType.ATTACK);
+        Card defuse = new Card(CardType.DEFUSE);
+        Card favor = new Card(CardType.FAVOR);
+        Deck deck = Deck.fromTopToBottom(
+                List.of(skip, attack, defuse, favor)
+        );
+        Player player = playerHolding(new Card(CardType.SEE_THE_FUTURE));
+        List<Card> originalHand = List.copyOf(player.getHand());
+        List<Card> originalDeck = deck.peekTop(deck.size());
+
+        EffectOutcome outcome = new SeeTheFutureEffect().play(player, deck);
+
+        assertFalse(outcome.endsTurn());
+        assertEquals(
+                List.of(CardType.SKIP, CardType.ATTACK, CardType.DEFUSE),
+                outcome.getRevealedCards()
+        );
+        assertEquals(originalHand, player.getHand());
+        assertEquals(originalDeck, deck.peekTop(deck.size()));
     }
 
     private static Player playerHolding(Card... cards) {
