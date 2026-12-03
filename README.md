@@ -21,18 +21,15 @@
   is unreachable, because every `DefuseResult` value has its own case. It
   throws `IllegalStateException` as a guard for new enum values.
 - `GamePlayController`: the draw status and play failure switches do not
-  handle every enum value yet. The values added with the Week 9 card
-  action contracts (#45) have no case: `DrawStatus.REJECTED_PENDING_ACTION`
-  and `GAME_OVER`, and the `PlayFailure` values for game over, Cat Card
-  targets, pending actions and Nope. For these values the `default` branch
-  is reachable and throws `IllegalStateException`. No code on `main`
-  returns them yet, so the tests do not cover these branches. The
-  turn-engine pull requests (#33 and the ones stacked on it) add the
-  game-over and Cat Card cases; the pending-action and Nope values get
-  cases when Nope is implemented.
-- `NopeDecision` and `ExplosionOutcome`: contracts for Nope and the
-  Exploding Kitten resolver, which are not on `main` yet. They are covered
-  once those features merge.
+  handle the values for actions that wait for a Nope response yet:
+  `DrawStatus.REJECTED_PENDING_ACTION` and the `PlayFailure` values
+  `ACTION_PENDING`, `NO_PENDING_ACTION`, `INVALID_RESPONDER` and
+  `NOPE_NOT_FOUND`. For these values the `default` branch is reachable and
+  throws `IllegalStateException`. No code on `main` returns them yet, so
+  the tests do not cover these branches. They get cases when Nope is
+  implemented.
+- `NopeDecision`: the contract for Nope, which is not implemented yet. It
+  is covered once Nope is implemented.
 ### Mutation Testing
 - PIT targets `domain` and `controller`; enums without behavior are excluded
   (see `build.gradle.kts`).
