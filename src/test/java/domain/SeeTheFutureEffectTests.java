@@ -113,6 +113,26 @@ public class SeeTheFutureEffectTests {
         assertEquals(originalDeck, deck.peekTop(deck.size()));
     }
 
+    @Test
+    public void Play_WithTwoCards_RevealsBothWithoutMutation() {
+        Card skip = new Card(CardType.SKIP);
+        Card attack = new Card(CardType.ATTACK);
+        Deck deck = Deck.fromTopToBottom(List.of(skip, attack));
+        Player player = playerHolding(new Card(CardType.SEE_THE_FUTURE));
+        List<Card> originalHand = List.copyOf(player.getHand());
+        List<Card> originalDeck = deck.peekTop(deck.size());
+
+        EffectOutcome outcome = new SeeTheFutureEffect().play(player, deck);
+
+        assertFalse(outcome.endsTurn());
+        assertEquals(
+                List.of(CardType.SKIP, CardType.ATTACK),
+                outcome.getRevealedCards()
+        );
+        assertEquals(originalHand, player.getHand());
+        assertEquals(originalDeck, deck.peekTop(deck.size()));
+    }
+
     private static Player playerHolding(Card... cards) {
         Player player = new Player("Player 1");
         for (Card card : cards) {
