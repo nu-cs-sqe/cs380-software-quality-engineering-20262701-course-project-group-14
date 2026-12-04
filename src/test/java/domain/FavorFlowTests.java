@@ -7,6 +7,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FavorFlowTests {
 
@@ -157,5 +158,17 @@ public class FavorFlowTests {
         assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), choices);
         assertEquals(List.of(CardType.SKIP), typesOf(a));
         assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(b));
+    }
+
+    // FF-11
+    @Test
+    public void GetChoices_ByRequester_ReturnsEmptyList() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK, CardType.TACOCAT);
+        FavorFlow flow = new FavorFlow(a, b, 1);
+
+        List<CardType> choices = flow.getChoices(0);
+
+        assertTrue(choices.isEmpty());
     }
 }
