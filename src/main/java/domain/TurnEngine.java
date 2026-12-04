@@ -327,6 +327,9 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
 
     @Override
     public PlayResult submitFavorGift(int respondingPlayerIndex, int giftHandIndex) {
+        if (gameOver) {
+            return PlayResult.rejected(PlayFailure.GAME_OVER);
+        }
         if (getPhase() != TurnPhase.AWAITING_FAVOR_GIFT) {
             return PlayResult.rejected(PlayFailure.NO_PENDING_ACTION);
         }

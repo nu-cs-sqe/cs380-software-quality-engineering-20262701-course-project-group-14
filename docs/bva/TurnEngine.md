@@ -186,5 +186,5 @@ changes" means hands, deck, discard pile, phase and current player stay the same
 | TE-FV-17 | A's Favor on B is pending. | `submitFavorGift(1, 2)` (B's hand size) | Returns `REJECTED` with `INVALID_HAND_INDEX`; the Favor stays pending. | :white_check_mark: |
 | TE-FV-18 | Phase is `ACTIONS_ALLOWED`; no Favor is pending. | `submitFavorGift(1, 0)` | Returns `REJECTED` with `NO_PENDING_ACTION`; nothing changes. | :white_check_mark: |
 | TE-FV-19 | A holds `[DEFUSE, FAVOR]` and drew a Kitten; a Defuse position is pending. | `submitFavorGift(1, 0)` | Returns `REJECTED` with `NO_PENDING_ACTION`; the Defuse stays pending and B's hand is unchanged. | :white_check_mark: |
-| TE-FV-20 | A drew a Kitten without a Defuse; the game is over. | `submitFavorGift(1, 0)` | Returns `REJECTED` with `GAME_OVER`; B's hand is unchanged. | :x: |
+| TE-FV-20 | A drew a Kitten without a Defuse; the game is over. | `submitFavorGift(1, 0)` | Returns `REJECTED` with `GAME_OVER`; B's hand is unchanged. | :white_check_mark: |
 | TE-FV-21 | A played Attack, so B is current with two turns; B holds `[FAVOR]`; C holds `[TACOCAT]`. | B plays `targeted(0, 2)`, then C calls `submitFavorGift(2, 0)` | While pending and after the gift, B stays current with two turns left; B holds `[TACOCAT]`. | :x: |
