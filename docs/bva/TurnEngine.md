@@ -180,7 +180,7 @@ changes" means hands, deck, discard pile, phase and current player stay the same
 | TE-FV-11 | A's Favor on B is pending. | `resolveDefuse(0)` | Returns `NOT_AWAITING_DEFUSE`; the Favor stays pending. | :white_check_mark: |
 | TE-FV-12 | A's Favor on B is pending. | `getFavorChoices(1)` (B) | Returns `[ATTACK, TACOCAT]`; the Favor stays pending. | :white_check_mark: |
 | TE-FV-13 | A's Favor on B is pending. | `getFavorChoices(0)` (A) | Returns an empty list. | :white_check_mark: |
-| TE-FV-14 | Phase is `ACTIONS_ALLOWED`; no Favor is pending. | `getFavorChoices(1)` | Returns an empty list; nothing changes. | :x: |
+| TE-FV-14 | Phase is `ACTIONS_ALLOWED`; no Favor is pending. | `getFavorChoices(1)` | Returns an empty list; nothing changes. | :white_check_mark: |
 | TE-FV-15 | A's Favor on B is pending. | `submitFavorGift(1, 1)`, then `draw()` | Returns `CONTINUE_TURN`; A holds `[SKIP, TACOCAT]`; B holds `[ATTACK]`; phase is `ACTIONS_ALLOWED` with no pending target; A stays current with one turn left and can then draw, which passes the turn to B. | :x: |
 | TE-FV-16 | A's Favor on B is pending. | `submitFavorGift(0, 0)` (A) | Returns `REJECTED` with `INVALID_RESPONDER`; the Favor stays pending. | :x: |
 | TE-FV-17 | A's Favor on B is pending. | `submitFavorGift(1, 2)` (B's hand size) | Returns `REJECTED` with `INVALID_HAND_INDEX`; the Favor stays pending. | :x: |

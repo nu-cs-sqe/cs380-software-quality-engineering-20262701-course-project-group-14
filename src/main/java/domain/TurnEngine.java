@@ -319,6 +319,9 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
 
     @Override
     public List<CardType> getFavorChoices(int respondingPlayerIndex) {
+        if (getPhase() != TurnPhase.AWAITING_FAVOR_GIFT) {
+            return List.of();
+        }
         return ((FavorFlow) pendingAction).getChoices(respondingPlayerIndex);
     }
 
