@@ -10,6 +10,7 @@ import domain.GameSnapshot;
 import domain.PlayCommand;
 import domain.PlayFailure;
 import domain.PlayResult;
+import domain.PlayStatus;
 import domain.PlayerSummary;
 import domain.TurnActions;
 import domain.TurnPhase;
@@ -133,8 +134,43 @@ public final class GamePlayController {
             showPlayFailure(PlayFailure.TARGET_HAND_EMPTY);
             return true;
         }
-        ((FavorViewPort) view).requestTargetPlayer(targets);
+        OptionalInt target = ((FavorViewPort) view).requestTargetPlayer(targets);
+        if (target.isPresent() && includesSeat(targets, target.getAsInt())) {
+            playFavor(snapshot, handIndex, target.getAsInt());
+        }
         return true;
+    }
+
+    private void playFavor(GameSnapshot before, int handIndex, int seat) {
+        CommandPlayActions commandActions = (CommandPlayActions) actions;
+        PlayResult result = commandActions.playCard(PlayCommand.targeted(handIndex, seat));
+        if (result.getStatus() != PlayStatus.AWAITING_FAVOR_GIFT) {
+            presentPlayResult(before.getCurrentPlayerIndex(), result);
+            return;
+        }
+        GameSnapshot waiting = actions.getSnapshot();
+        view.render(waiting);
+        requestFavorGift(waiting);
+    }
+
+    private void requestFavorGift(GameSnapshot snapshot) {
+        PlayerSummary giver = snapshot.getPlayers().get(
+                snapshot.getPendingFavorTargetIndex().orElseThrow());
+        handOffTo(giver.getName(), () -> askForGift(giver));
+    }
+
+    private void handOffTo(String playerName, Runnable onReady) {
+        if (view instanceof HandoffViewPort) {
+            ((HandoffViewPort) view).showHandoff(playerName, onReady);
+        } else {
+            onReady.run();
+        }
+    }
+
+    private void askForGift(PlayerSummary giver) {
+        FavorActions favorActions = (FavorActions) actions;
+        ((FavorViewPort) view).requestFavorGift(
+                giver, favorActions.getFavorChoices(giver.getPlayerIndex()));
     }
 
     private boolean requestCatPair(int handIndex) {
