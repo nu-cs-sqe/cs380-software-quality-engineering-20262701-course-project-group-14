@@ -182,7 +182,7 @@ current. GPC-FV-10 to GPC-FV-12 use a stub that returns the given result.
 | GPC-FV-12 | `playCard` rejects with `INVALID_RESPONDER`. | Click hand index `0`. | Shows `play.card-not-playable` and renders the latest snapshot. | :white_check_mark: |
 | GPC-FV-13 | Same as GPC-FV-01; no Favor is pending. | Draw. | Draws normally: shows `draw.normal-card`, renders Bo's turn and shows the handoff screen for `Bo`; no gift picker opens. | :white_check_mark: |
 | GPC-FV-14 | Same hands as GPC-FV-01; the view has the Favor chooser, but the turn actions accept no play commands. | Click hand index `0`. | Opens no target chooser; submits the single-card play and shows `play.card-not-playable`. | :white_check_mark: |
-| GPC-FV-15 | Same hands as GPC-FV-01; the turn actions accept play commands but not Favor gifts. | Click hand index `0`. | Opens no target chooser; submits the single-card play and shows `play.card-not-playable`. | :x: |
+| GPC-FV-15 | Same hands as GPC-FV-01; the turn actions accept play commands but not Favor gifts. | Click hand index `0`. | Opens no target chooser; submits the single-card play and shows `play.card-not-playable`. | :white_check_mark: |
 | GPC-FV-16 | Ada drew a Kitten without a Defuse, so the game is over; Bo holds `[FAVOR]`. | Click hand index `0`. | Opens no target chooser; shows `game.over` and renders the final snapshot. | :x: |
 | GPC-FV-17 | Same as GPC-FV-01. | Click hand index `-1`. | Opens no target chooser; shows `play.invalid-hand-index` and renders. Nothing changes. | :x: |
 | GPC-FV-18 | Same as GPC-FV-01. | Click hand index `2` (Ada's hand size). | Opens no target chooser; shows `play.invalid-hand-index` and renders. Nothing changes. | :x: |

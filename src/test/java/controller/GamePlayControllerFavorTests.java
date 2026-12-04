@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import domain.Card;
 import domain.CardType;
+import domain.CommandPlayActions;
 import domain.Deck;
 import domain.DefuseResult;
 import domain.DrawResult;
@@ -217,6 +218,19 @@ public class GamePlayControllerFavorTests {
         assertEquals(List.of(CardType.FAVOR, CardType.SKIP), typesOf(table.ada));
     }
 
+    // GPC-FV-15
+    @Test
+    public void PlayFavor_ActionsWithoutFavorGifts_PlaysSingleCard() {
+        FavorTable table = new FavorTable();
+        FavorView view = new FavorView();
+
+        new GamePlayController(new CommandOnlyActions(table.engine()), view).handlePlayCard(0);
+
+        assertEquals(List.of("message:play.card-not-playable", "render:Ada:ACTIONS_ALLOWED"),
+                view.events);
+        assertEquals(List.of(CardType.FAVOR, CardType.SKIP), typesOf(table.ada));
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
@@ -392,6 +406,19 @@ public class GamePlayControllerFavorTests {
         @Override
         public GameSnapshot getSnapshot() {
             return engine.getSnapshot();
+        }
+    }
+
+    /** Accepts play commands but cannot take Favor gifts. */
+    private static final class CommandOnlyActions extends TurnOnlyActions
+            implements CommandPlayActions {
+        private CommandOnlyActions(TurnEngine engine) {
+            super(engine);
+        }
+
+        @Override
+        public PlayResult playCard(PlayCommand command) {
+            return engine.playCard(command);
         }
     }
 }
