@@ -41,6 +41,15 @@ public class GameSnapshotTests {
     }
 
     @Test
+    public void Create_WithGameOverPhase_ReportsNoRemainingTurns() {
+        GameSnapshot snapshot = GameSnapshot.create(
+                "Player 1", List.of(CardType.SKIP), 10, 0, 1, TurnPhase.GAME_OVER);
+
+        assertEquals(0, snapshot.getRemainingTurns());
+        assertEquals(-1, snapshot.getWinnerIndex().orElse(-1));
+    }
+
+    @Test
     public void Create_WithEmptyDeck_ReturnsZeroDeckSize() {
         GameSnapshot snapshot = GameSnapshot.create(
                 "Player 1",
