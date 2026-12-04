@@ -184,7 +184,7 @@ changes" means hands, deck, discard pile, phase and current player stay the same
 | TE-FV-15 | A's Favor on B is pending. | `submitFavorGift(1, 1)`, then `draw()` | Returns `CONTINUE_TURN`; A holds `[SKIP, TACOCAT]`; B holds `[ATTACK]`; phase is `ACTIONS_ALLOWED` with no pending target; A stays current with one turn left and can then draw, which passes the turn to B. | :white_check_mark: |
 | TE-FV-16 | A's Favor on B is pending. | `submitFavorGift(0, 0)` (A) | Returns `REJECTED` with `INVALID_RESPONDER`; the Favor stays pending. | :white_check_mark: |
 | TE-FV-17 | A's Favor on B is pending. | `submitFavorGift(1, 2)` (B's hand size) | Returns `REJECTED` with `INVALID_HAND_INDEX`; the Favor stays pending. | :white_check_mark: |
-| TE-FV-18 | Phase is `ACTIONS_ALLOWED`; no Favor is pending. | `submitFavorGift(1, 0)` | Returns `REJECTED` with `NO_PENDING_ACTION`; nothing changes. | :x: |
+| TE-FV-18 | Phase is `ACTIONS_ALLOWED`; no Favor is pending. | `submitFavorGift(1, 0)` | Returns `REJECTED` with `NO_PENDING_ACTION`; nothing changes. | :white_check_mark: |
 | TE-FV-19 | A holds `[DEFUSE, FAVOR]` and drew a Kitten; a Defuse position is pending. | `submitFavorGift(1, 0)` | Returns `REJECTED` with `NO_PENDING_ACTION`; the Defuse stays pending and B's hand is unchanged. | :x: |
 | TE-FV-20 | A drew a Kitten without a Defuse; the game is over. | `submitFavorGift(1, 0)` | Returns `REJECTED` with `GAME_OVER`; B's hand is unchanged. | :x: |
 | TE-FV-21 | A played Attack, so B is current with two turns; B holds `[FAVOR]`; C holds `[TACOCAT]`. | B plays `targeted(0, 2)`, then C calls `submitFavorGift(2, 0)` | While pending and after the gift, B stays current with two turns left; B holds `[TACOCAT]`. | :x: |
