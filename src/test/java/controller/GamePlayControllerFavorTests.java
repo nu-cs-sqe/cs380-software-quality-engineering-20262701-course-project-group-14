@@ -64,6 +64,19 @@ public class GamePlayControllerFavorTests {
         assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(table.bo));
     }
 
+    // GPC-FV-04
+    @Test
+    public void PlayFavor_ChooserReturnsUnofferedSeat_PlaysNothing() {
+        FavorTable table = new FavorTable();
+        table.view.targetResponse = OptionalInt.of(0);
+
+        table.controller.handlePlayCard(0);
+
+        assertEquals(List.of("targets:[1]"), table.view.events);
+        assertEquals(List.of(CardType.FAVOR, CardType.SKIP), typesOf(table.ada));
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, table.actions.getPhase());
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
