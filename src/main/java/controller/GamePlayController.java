@@ -76,7 +76,7 @@ public final class GamePlayController {
     }
 
     public void handlePlayCard(int handIndex) {
-        if (requestFavor(handIndex) || requestCatPair(handIndex)) {
+        if (resumeFavorGift() || requestFavor(handIndex) || requestCatPair(handIndex)) {
             return;
         }
         GameSnapshot before = actions.getSnapshot();
@@ -110,6 +110,18 @@ public final class GamePlayController {
         GameSnapshot snapshot = actions.getSnapshot();
         view.render(snapshot);
         showHandoffIfTurnPassed(previousSeat, snapshot);
+    }
+
+    private boolean resumeFavorGift() {
+        if (!supportsFavor()) {
+            return false;
+        }
+        GameSnapshot snapshot = actions.getSnapshot();
+        if (snapshot.getPhase() != TurnPhase.AWAITING_FAVOR_GIFT) {
+            return false;
+        }
+        requestFavorGift(snapshot);
+        return true;
     }
 
     private boolean supportsFavor() {
