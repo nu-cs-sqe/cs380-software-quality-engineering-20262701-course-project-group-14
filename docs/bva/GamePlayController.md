@@ -90,20 +90,68 @@ the public controller entry. Each cancellation case starts with a fresh fixture.
 | GPC-CAT-07 | The legacy play entry rejects a single Cat Card with `INVALID_SELECTION`. | Click hand index `0` before the pair chooser is connected. | Shows the existing `play.card-not-playable` message and renders the latest snapshot. | :white_check_mark: |
 | GPC-CAT-08 | The selected target's hand empties before submission and the engine returns `TARGET_HAND_EMPTY`. | Confirm the original choices. | Shows the existing rejection feedback, renders the latest snapshot, and submits once. | :white_check_mark: |
 | GPC-CAT-09 | A second Cat Card matches and all other active players are empty-handed. | Choose the second card. | Shows the existing rejection feedback without opening a target chooser or submitting a play. | :white_check_mark: |
+| GPC-CAT-10 | The current hand is `[TACOCAT, SKIP, TACOCAT, BEARD_CAT]` and the pair chooser is connected. | Click hand index `4` (one past the last card). | Does not open the pair chooser; submits the single-card play with index `4` and shows `play.invalid-hand-index`. | :white_check_mark: |
+| GPC-CAT-11 | The current hand is `[TACOCAT, SKIP, TACOCAT, BEARD_CAT]` and the pair chooser is connected. | Click hand index `3` (`BEARD_CAT` has no match). | Does not open the pair chooser; submits the single-card play, which the engine rejects with `INVALID_SELECTION`, and shows `play.card-not-playable`. | :white_check_mark: |
+| GPC-CAT-12 | Seat `0` is current and seat `1` is the only eligible target. | Choose the second card, then return seat `0` from the target chooser. | Submits no play command and renders nothing, because seat `0` was not offered. | :white_check_mark: |
+| GPC-CAT-13 | The pair chooser is connected, but the turn actions do not accept play commands. | Click hand index `0` (`TACOCAT` with a match). | Does not open the pair chooser; submits the single-card play and shows `play.card-not-playable`. | :white_check_mark: |
+| GPC-CAT-14 | The current hand is `[TACOCAT, SKIP, TACOCAT, BEARD_CAT]` and the pair chooser is connected. | Click hand index `-1`. | Does not open the pair chooser; submits the single-card play with index `-1` and shows `play.invalid-hand-index`. | :white_check_mark: |
+| GPC-CAT-15 | The current hand is `[TACOCAT, SKIP, TACOCAT, BEARD_CAT]` and the pair chooser is connected. | Click hand index `1` (`SKIP`). | Does not open the pair chooser; submits the single-card play with index `1`. | :white_check_mark: |
+| GPC-CAT-16 | The current hand is `[TACOCAT, SKIP, TACOCAT, BEARD_CAT]`; only index `2` matches. | Click index `0`, then return index `1` from the second-card selection. | Opens no target chooser and submits no play, because index `1` was not offered. | :white_check_mark: |
 
 Use the same interaction for all five Cat Card types. Cover the production
 assembly and all five types in [W9-IT05](../testing/cat-pair-integration.md).
 
+## Method under test: `handlePlayCard(int handIndex)` for Sniff Test
+
+The controller reads the clicked card type from the snapshot taken before the
+play. Sniff Test reveals one card, but a Kitten that was sniffed has already
+moved to the bottom, so the "top of the deck" preview must not show it.
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GPC-SN-01 | The current hand is `[SNIFF_TEST]`; `playCard` returns `CONTINUE_TURN` revealing `[EXPLODING_KITTEN]`. | Click hand index `0`. | Shows `sniff.kitten-moved`, does not show the top-card preview, and renders the latest snapshot. | :white_check_mark: |
+| GPC-SN-02 | The current hand is `[SNIFF_TEST]`; `playCard` returns `CONTINUE_TURN` revealing `[SKIP]`. | Click hand index `0`. | Shows the top-card preview `[SKIP]` and `sniff.safe`, and renders the latest snapshot. | :white_check_mark: |
+| GPC-SN-03 | The current hand is `[SNIFF_TEST]`; `playCard` rejects with `PRECONDITION_NOT_MET`. | Click hand index `0`. | Shows only `play.precondition-not-met`, no preview, and renders. | :white_check_mark: |
+| GPC-SN-04 | The current hand is `[SEE_THE_FUTURE]`; one card is left and `playCard` returns `CONTINUE_TURN` revealing `[EXPLODING_KITTEN]`. | Click hand index `0`. | Shows the preview `[EXPLODING_KITTEN]` as before and no Sniff Test message. | :white_check_mark: |
+| GPC-SN-05 | The current hand is `[SNIFF_TEST]` (size `1`); `playCard` rejects with `INVALID_HAND_INDEX`. | Click hand index `1`, equal to the hand size. | Does not read past the hand; shows only `play.invalid-hand-index` and renders. | :white_check_mark: |
+
 ## Gameplay events after a winner is declared
+
+Controller unit tests cover these cases with a recording view and a real turn
+engine whose last opponent has exploded.
 
 | ID | Method under test | State and input | Expected output | Implemented? |
 |---|---|---|---|---|
 | GPC-GO-01 | `handleDraw()` | The game has ended and a draw event reaches the controller. | Refreshes the terminal snapshot and preserves the winner message. | :white_check_mark: |
-| GPC-GO-02 | `handlePlayCard(int)` | The game has ended and a card click reaches the controller. | Refreshes the terminal snapshot and preserves the winner message. | :white_check_mark: |
-| GPC-GO-03 | `setOnReturnToSetup(Runnable)`, `handleReturnToSetup()` | The terminal view displays the winner. Register the setup callback and click the return button. | Runs the callback and returns to a fresh setup screen, preserving the old game. | :white_check_mark: |
+| GPC-GO-02 | `handlePlayCard(int)` | The game has ended and a click on a Cat Card with a matching pair reaches the controller. | Does not open the pair chooser; refreshes the terminal snapshot and preserves the winner message. | :white_check_mark: |
+| GPC-GO-03 | `setOnReturnToSetup(Runnable)`, `handleReturnToSetup()` | The terminal view displays the winner. Register the setup callback, initialize the controller and click the return button. | Runs the callback and returns to a fresh setup screen, preserving the old game. | :white_check_mark: |
 | GPC-GO-04 | `handleReturnToSetup()` | A game is still in progress. A return event reaches the controller. | Leaves the active game in place. | :white_check_mark: |
 | GPC-GO-05 | `setOnReturnToSetup(Runnable)` | A controller exists. Supply `null`. | Throws `NullPointerException`. | :white_check_mark: |
+| GPC-GO-06 | `handleReturnToSetup()` | The game has ended and no setup callback was registered. A return event reaches the controller. | Does nothing: no exception, render or message. | :white_check_mark: |
 
 The JavaFX smoke test continues GPC-GO-03 by entering `2` on the setup screen
 and starting a new game. It verifies that the same window shows eight starting
 cards and enables drawing. The finished game's state is preserved.
+
+## Handoff between players (`handleDraw()`, `handlePlayCard(int)`, `handleChooseDefusePosition()`)
+
+All players share one screen. When an action passes the turn to another player,
+a view that implements `HandoffViewPort` first renders the new snapshot and then
+shows the handoff screen with the next player's name, so the next hand stays
+hidden until that player is ready. The turn counts as passed when the current
+seat changes and the game is not over. These cases use the real turn engine from
+`TurnEngineFactory` with fixed decks; players are Ada, Bo and (when present) Cy.
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GPC-HO-01 | Two players; Ada is current; the deck top is Tacocat. | Draw. | Renders Bo's turn, then shows the handoff screen once for `Bo`. | :white_check_mark: |
+| GPC-HO-02 | Two players; Ada holds Skip. | Play Skip. | Shows the handoff screen once for `Bo` after rendering. | :white_check_mark: |
+| GPC-HO-03 | Two players; Ada holds Skip. | Play hand index `1` (equal to the hand size). | Rejects the play; Ada stays current; no handoff screen. | :white_check_mark: |
+| GPC-HO-04 | Two players; Ada holds Attack; the deck holds two safe cards. | Play Attack, then Bo draws once. | One handoff screen for `Bo` after Attack; Bo's first draw keeps Bo current (one more turn), so no second handoff. | :white_check_mark: |
+| GPC-HO-05 | Two players; Ada holds a Defuse; the deck top is an Exploding Kitten. | Draw, then choose position `0`. | No handoff while the position is requested (Ada is still current); after the Defuse, one handoff screen for `Bo`. | :white_check_mark: |
+| GPC-HO-06 | Three players; Ada holds no Defuse; the deck top is an Exploding Kitten. | Draw. | Ada is eliminated; one handoff screen for `Bo`, the next living player. | :white_check_mark: |
+| GPC-HO-07 | Two players; Ada holds no Defuse; the deck top is an Exploding Kitten. | Draw. | The game is over (Bo wins); no handoff screen. | :white_check_mark: |
+
+`HandoffJavaFxSmokeTests` checks the real view: after a draw passes the turn, the
+handoff screen covers the table and the next player's table stays hidden until
+the ready button is pressed.

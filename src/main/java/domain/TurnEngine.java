@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -8,15 +9,19 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 public final class TurnEngine implements TurnActions, CommandPlayActions {
+    static final int DEFUSES_TO_WIN = 4;
+
     private final GameState state;
     private final DiscardPile discardPile;
     private final ExplodingKittenResolver resolver;
     private final Map<CardType, CardEffect> effects;
     private final RandomSource random;
-    private Card pendingKitten;
+    private PendingAction pendingAction;
     private int remainingTurns = 1;
     private boolean attackTurnsActive;
     private boolean gameOver;
+    private WinReason winReason;
+    private final Map<Player, Integer> defuseCounts = new HashMap<>();
 
     public TurnEngine(
             GameState state,
@@ -85,7 +90,9 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
 
         return GameSnapshot.create(currentPlayer.getName(), hand, state.getDeck().size(),
                 discardPile.size(), Math.toIntExact(alivePlayers), getPhase())
-                .withTurnDetails(summaries, players.indexOf(currentPlayer), remainingTurns);
+                .withTurnDetails(summaries, players.indexOf(currentPlayer), remainingTurns)
+                .withTopDiscard(discardPile.top().map(Card::getType).orElse(null))
+                .withWinReason(winReason);
     }
 
     private static PlayerSummary playerSummary(int seat, Player player) {
@@ -98,21 +105,28 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
         if (gameOver) {
             return TurnPhase.GAME_OVER;
         }
-        return pendingKitten == null
+        return pendingAction == null
                 ? TurnPhase.ACTIONS_ALLOWED
-                : TurnPhase.AWAITING_DEFUSE_POSITION;
+                : pendingAction.getPhase();
     }
 
     @Override
     public DefuseResult resolveDefuse(int position) {
-        if (pendingKitten == null) {
+        if (getPhase() != TurnPhase.AWAITING_DEFUSE_POSITION) {
             return DefuseResult.NOT_AWAITING_DEFUSE;
         }
+        Card kitten = ((PendingDefuse) pendingAction).getKitten();
         DefuseResult result = resolver.defuse(
-                state.getCurrentPlayer(), pendingKitten, state.getDeck(), position);
+                state.getCurrentPlayer(), kitten, state.getDeck(), position);
         if (result == DefuseResult.DEFUSED) {
-            pendingKitten = null;
-            finishOneTurn();
+            pendingAction = null;
+            if (defuseCounts.merge(state.getCurrentPlayer(), 1, Integer::sum) >= DEFUSES_TO_WIN) {
+                gameOver = true;
+                winReason = WinReason.DEFUSE_MASTER;
+                remainingTurns = 0;
+            } else {
+                finishOneTurn();
+            }
         }
         return result;
     }
@@ -122,7 +136,7 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
         if (gameOver) {
             return DrawResult.gameOver();
         }
-        if (pendingKitten != null) {
+        if (pendingAction != null) {
             return DrawResult.rejectedPendingDefuse();
         }
         Deck deck = state.getDeck();
@@ -144,7 +158,7 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
         ExplosionOutcome outcome = resolver.begin(state.getCurrentPlayer(), kitten);
         Card drawnKitten = deck.drawCard();
         if (outcome == ExplosionOutcome.DEFUSE_POSITION_REQUIRED) {
-            pendingKitten = drawnKitten;
+            pendingAction = new PendingDefuse(drawnKitten);
             return DrawResult.defuseRequired();
         }
         advanceAfterElimination();
@@ -157,7 +171,7 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
             return PlayResult.rejected(PlayFailure.GAME_OVER);
         }
         if (handIndex < 0) {
-            PlayFailure failure = pendingKitten != null
+            PlayFailure failure = pendingAction != null
                     ? PlayFailure.DEFUSE_RESOLUTION_REQUIRED
                     : PlayFailure.INVALID_HAND_INDEX;
             return PlayResult.rejected(failure);
@@ -196,7 +210,7 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
         if (gameOver) {
             return PlayResult.rejected(PlayFailure.GAME_OVER);
         }
-        if (pendingKitten != null) {
+        if (pendingAction != null) {
             return PlayResult.rejected(PlayFailure.DEFUSE_RESOLUTION_REQUIRED);
         }
         if (command.getSecondHandIndex().isEmpty()) {
@@ -283,6 +297,9 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
     private void advanceAfterElimination() {
         attackTurnsActive = false;
         gameOver = state.advanceCurrentPlayer() == AdvanceResult.ONE_PLAYER_REMAINS;
+        if (gameOver) {
+            winReason = WinReason.LAST_SURVIVOR;
+        }
         remainingTurns = gameOver ? 0 : 1;
     }
 }

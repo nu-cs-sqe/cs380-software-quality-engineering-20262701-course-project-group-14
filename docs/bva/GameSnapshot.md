@@ -16,6 +16,9 @@
 | GSP-10 | One player remains alive. | `alivePlayerCount = 1`; all other inputs valid | Returns a snapshot whose living-player count is `1`. | :white_check_mark: |
 | GSP-11 | No snapshot exists. | `phase = null`; all other inputs valid | Throws `NullPointerException` with `"Turn phase must not be null."`; no snapshot is created. | :white_check_mark: |
 | GSP-12 | A caller owns a mutable hand list. | A mutable hand containing `[ATTACK, DEFUSE]` | Later changes to the source list do not change the snapshot's hand. | :white_check_mark: |
+| GSP-33 | A snapshot was created with `create(...)` in `ACTIONS_ALLOWED`. | None | Returns `1` remaining turn. | :white_check_mark: |
+| GSP-34 | A snapshot was created with `create(...)` in `GAME_OVER`. | None | Returns `0` remaining turns and no winner seat, because the snapshot has no player list. | :white_check_mark: |
+| GSP-35 | A snapshot was created with `create(...)` in `ACTIONS_ALLOWED`. | None | Returns no winner seat. | :white_check_mark: |
 
 ## Method under test: `getCurrentPlayerName()`
 
@@ -71,3 +74,23 @@ These cases use the local draft-engine baseline for controller integration.
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | GSP-25 | The last opponent was eliminated and seat `1` is the winner. | Read a terminal snapshot from `TurnEngine`. | Winner seat is `1` and no turns remain. | :white_check_mark: |
+
+## Method under test: `getTopDiscard()`
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GSP-26 | A snapshot was created with `create(...)` only. | None | Returns `Optional.empty()`. | :white_check_mark: |
+| GSP-27 | Player 1 played Skip through `TurnEngine`; the discard pile was empty before. | Read the gameplay snapshot. | Returns `SKIP`. | :white_check_mark: |
+| GSP-28 | A Defuse resolved a Kitten after Player 1 played Skip, so Defuse is the newest discard. | Read the gameplay snapshot. | Returns `DEFUSE`, the newest discard, not the earlier Skip. | :white_check_mark: |
+
+## Method under test: `getWinReason()`
+
+`WinReason` has two values: `LAST_SURVIVOR` (Original Edition rule) and
+`DEFUSE_MASTER` (the team's additional win condition, see `docs/requirements/game-rules.md`).
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GSP-29 | A snapshot was created with `create(...)` only. | None | Returns `Optional.empty()`. | :white_check_mark: |
+| GSP-30 | The last opponent was eliminated through `TurnEngine`. | Read the terminal snapshot. | Returns `LAST_SURVIVOR`. | :white_check_mark: |
+| GSP-31 | Player 1 completed a fourth Defuse through `TurnEngine`. | Read the terminal snapshot. | Returns `DEFUSE_MASTER`. | :white_check_mark: |
+| GSP-32 | Player 1 completed a first Defuse; the game continues. | Read the gameplay snapshot. | Returns `Optional.empty()`. | :white_check_mark: |
