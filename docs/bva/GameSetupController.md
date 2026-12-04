@@ -36,8 +36,9 @@ results are message keys that the view translates.
 
 ### Name characters and normalization
 
-Names are normalized to Unicode NFC and runs of whitespace inside a name become
-one space before the length, blank and duplicate checks. Characters the game
+Names are normalized to Unicode NFC and runs of Unicode whitespace inside a
+name (including non-breaking and full-width spaces) become one space before
+the length, blank and duplicate checks. Characters the game
 cannot show are rejected: characters outside the Basic Multilingual Plane (for
 example emoji), control characters, invisible format characters (for example
 zero-width spaces), private-use and unassigned code points. The view also
@@ -53,3 +54,5 @@ blocks characters missing from the bundled pixel font while typing.
 | GSC-27 | No ready game exists. | `["一二三四五六七八九十甲乙", "Bo"]` (12 characters) | Returns a ready state keeping all 12 characters. | :white_check_mark: |
 | GSC-28 | No ready game exists. | `["éééééééééééé", "Bo"]` (12 decomposed é, 24 code units) | Returns a ready state; the name has 12 characters after normalization. | :white_check_mark: |
 | GSC-29 | No ready game exists. | `["Ada", null]` | Throws `NullPointerException` with `"Player name must not be null."`. | :white_check_mark: |
+| GSC-30 | No ready game exists. | `["Ada", "Ada\u3000"]` (Ada + full-width space) | Validation fails with the message key `setup.error.name-duplicate`; the full-width space is removed like other surrounding whitespace. | :white_check_mark: |
+| GSC-31 | No ready game exists. | `["Ada", "\u00A0"]` (non-breaking space only) | Validation fails with the message key `setup.error.name-blank`. | :white_check_mark: |
