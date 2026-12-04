@@ -16,6 +16,7 @@
 | GSP-10 | One player remains alive. | `alivePlayerCount = 1`; all other inputs valid | Returns a snapshot whose living-player count is `1`. | :white_check_mark: |
 | GSP-11 | No snapshot exists. | `phase = null`; all other inputs valid | Throws `NullPointerException` with `"Turn phase must not be null."`; no snapshot is created. | :white_check_mark: |
 | GSP-12 | A caller owns a mutable hand list. | A mutable hand containing `[ATTACK, DEFUSE]` | Later changes to the source list do not change the snapshot's hand. | :white_check_mark: |
+| GSP-33 | A snapshot was created with `create(...)` in `ACTIONS_ALLOWED`. | None | Returns `1` remaining turn. | :white_check_mark: |
 
 ## Method under test: `getCurrentPlayerName()`
 
