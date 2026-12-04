@@ -109,6 +109,19 @@ public class GamePlayControllerFavorTests {
         assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(table.bo));
     }
 
+    // GPC-FV-07
+    @Test
+    public void PlayCard_WhileGiftPending_ReopensGiftPicker() {
+        FavorTable table = new FavorTable().waitingForGift();
+        table.view.giftResponses.add(OptionalInt.of(0));
+
+        table.controller.handlePlayCard(0);
+
+        assertEquals(List.of("handoff:Bo", "gift:Bo:[ATTACK, TACOCAT]", "message:favor.gift-given",
+                "render:Ada:ACTIONS_ALLOWED", "handoff:Ada"), table.view.events);
+        assertEquals(List.of(CardType.SKIP, CardType.ATTACK), typesOf(table.ada));
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
@@ -143,6 +156,14 @@ public class GamePlayControllerFavorTests {
                 List.of(ada, bo, player("Cy")), deckOf(CardType.SHUFFLE, CardType.NOPE)));
         private final FavorView view = new FavorView();
         private final GamePlayController controller = new GamePlayController(actions, view);
+
+        /** Plays Favor on Bo and closes the gift picker, then forgets the recorded events. */
+        private FavorTable waitingForGift() {
+            view.targetResponse = OptionalInt.of(1);
+            controller.handlePlayCard(0);
+            view.events.clear();
+            return this;
+        }
     }
 
     /** Records renders and messages in order. */
