@@ -101,5 +101,5 @@ Present only while a Favor waits for its target (see `docs/design/card-action-co
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
-| GSP-36 | A snapshot in `AWAITING_FAVOR_GIFT` was given the pending Favor target seat `1`. | None | Returns `OptionalInt.of(1)`. | :x: |
+| GSP-36 | A snapshot in `AWAITING_FAVOR_GIFT` was given the pending Favor target seat `1`. | None | Returns `OptionalInt.of(1)`. | :white_check_mark: |
 | GSP-37 | A snapshot was created with `create(...)` only. | None | Returns `OptionalInt.empty()`. | :x: |
