@@ -144,4 +144,18 @@ public class FavorFlowTests {
         assertEquals(TurnPhase.AWAITING_FAVOR_GIFT, flow.getPhase());
         assertEquals(List.of(CardType.ATTACK), typesOf(b));
     }
+
+    // FF-10
+    @Test
+    public void GetChoices_ByTarget_ReturnsHandInOrder() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK, CardType.TACOCAT);
+        FavorFlow flow = new FavorFlow(a, b, 1);
+
+        List<CardType> choices = flow.getChoices(1);
+
+        assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), choices);
+        assertEquals(List.of(CardType.SKIP), typesOf(a));
+        assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(b));
+    }
 }

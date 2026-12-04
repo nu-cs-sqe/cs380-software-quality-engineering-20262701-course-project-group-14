@@ -1,5 +1,7 @@
 package domain;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 final class FavorFlow implements PendingAction {
@@ -36,5 +38,9 @@ final class FavorFlow implements PendingAction {
 
     int getTargetIndex() {
         return targetIndex;
+    }
+
+    List<CardType> getChoices(int respondingIndex) {
+        return List.of();
     }
 }
