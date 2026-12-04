@@ -118,4 +118,18 @@ public class FavorFlowTests {
 
         assertEquals("Target must still be in the game.", exception.getMessage());
     }
+
+    // FF-08
+    @Test
+    public void Create_TargetWithoutCards_Throws() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B");
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> new FavorFlow(a, b, 1)
+        );
+
+        assertEquals("Target must have a card to give.", exception.getMessage());
+    }
 }
