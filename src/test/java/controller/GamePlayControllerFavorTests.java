@@ -231,6 +231,23 @@ public class GamePlayControllerFavorTests {
         assertEquals(List.of(CardType.FAVOR, CardType.SKIP), typesOf(table.ada));
     }
 
+    // GPC-FV-16
+    @Test
+    public void PlayFavor_AfterGameOver_ShowsGameOverWithoutChooser() {
+        Player bo = player("Bo", CardType.FAVOR);
+        TurnActions actions = TurnEngineFactory.create(new GameState(
+                List.of(player("Ada", CardType.SKIP), bo), deckOf(CardType.EXPLODING_KITTEN)));
+        FavorView view = new FavorView();
+        GamePlayController controller = new GamePlayController(actions, view);
+        controller.handleDraw();
+        view.events.clear();
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("message:game.over", "render:Bo:GAME_OVER"), view.events);
+        assertEquals(List.of(CardType.FAVOR), typesOf(bo));
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
