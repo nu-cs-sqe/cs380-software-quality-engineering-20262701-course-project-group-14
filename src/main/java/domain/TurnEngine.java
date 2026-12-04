@@ -222,12 +222,18 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
             return PlayResult.rejected(PlayFailure.GAME_OVER);
         }
         if (pendingAction != null) {
-            return PlayResult.rejected(PlayFailure.DEFUSE_RESOLUTION_REQUIRED);
+            return PlayResult.rejected(pendingFailure());
         }
         if (command.getSecondHandIndex().isEmpty()) {
             return playSingleCommand(command);
         }
         return playCatPair(command);
+    }
+
+    private PlayFailure pendingFailure() {
+        return getPhase() == TurnPhase.AWAITING_FAVOR_GIFT
+                ? PlayFailure.ACTION_PENDING
+                : PlayFailure.DEFUSE_RESOLUTION_REQUIRED;
     }
 
     private PlayResult playSingleCommand(PlayCommand command) {
