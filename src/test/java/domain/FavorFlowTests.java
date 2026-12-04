@@ -194,4 +194,18 @@ public class FavorFlowTests {
         assertEquals(1, b.getHand().size());
         assertSame(tacocat, b.getHand().get(0));
     }
+
+    // FF-13
+    @Test
+    public void SubmitGift_LastCard_MovesItToRequester() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK, CardType.TACOCAT);
+        FavorFlow flow = new FavorFlow(a, b, 1);
+
+        PlayResult result = flow.submitGift(1, 1);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(List.of(CardType.SKIP, CardType.TACOCAT), typesOf(a));
+        assertEquals(List.of(CardType.ATTACK), typesOf(b));
+    }
 }

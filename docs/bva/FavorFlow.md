@@ -36,7 +36,7 @@ slot from #56 is on `main`.
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | FF-12 | Flow from A to B; A holds `[SKIP]`; B holds `[ATTACK, TACOCAT]`. | `respondingIndex = 1`, `handIndex = 0` | Returns `CONTINUE_TURN` with no failure and no revealed cards; A holds `[SKIP, ATTACK]` (the same card objects); B holds `[TACOCAT]`. | :white_check_mark: |
-| FF-13 | Same as FF-12. | `respondingIndex = 1`, `handIndex = 1` (last card) | Returns `CONTINUE_TURN`; A holds `[SKIP, TACOCAT]`; B holds `[ATTACK]`. | :x: |
+| FF-13 | Same as FF-12. | `respondingIndex = 1`, `handIndex = 1` (last card) | Returns `CONTINUE_TURN`; A holds `[SKIP, TACOCAT]`; B holds `[ATTACK]`. | :white_check_mark: |
 | FF-14 | Flow from A to B; B holds only `[ATTACK]`. | `respondingIndex = 1`, `handIndex = 0` | Returns `CONTINUE_TURN`; A holds `[SKIP, ATTACK]`; B holds no cards. | :x: |
 | FF-15 | Same as FF-12. | `respondingIndex = 0` (A), `handIndex = 0` | Returns `REJECTED` with `INVALID_RESPONDER`; both hands are unchanged. | :x: |
 | FF-16 | Same as FF-12. | `respondingIndex = 1`, `handIndex = -1` | Returns `REJECTED` with `INVALID_HAND_INDEX`; both hands are unchanged. | :x: |
