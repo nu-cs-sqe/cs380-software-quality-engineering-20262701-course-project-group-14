@@ -141,4 +141,20 @@ public class TurnEngineFavorTests {
         assertEquals(0, discardPile.size());
         assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
     }
+
+    // TE-FV-06
+    @Test
+    public void PlayFavor_TargetWithoutCards_RejectsWithoutChange() {
+        Player a = playerWith("A", CardType.FAVOR);
+        Player b = playerWith("B");
+        DiscardPile discardPile = new DiscardPile();
+        TurnEngine engine = engineFor(discardPile, deckOf(CardType.SHUFFLE), a, b);
+
+        PlayResult result = engine.playCard(PlayCommand.targeted(0, 1));
+
+        assertRejected(PlayFailure.TARGET_HAND_EMPTY, result);
+        assertEquals(List.of(CardType.FAVOR), typesOf(a));
+        assertEquals(0, discardPile.size());
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
+    }
 }
