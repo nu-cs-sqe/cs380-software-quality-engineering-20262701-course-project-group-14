@@ -69,6 +69,9 @@ public final class GamePlayController {
         if (result.getStatus() == DrawStatus.DEFUSE_POSITION_REQUIRED) {
             requestDefusePosition(snapshot);
         }
+        if (supportsFavor() && snapshot.getPhase() == TurnPhase.AWAITING_FAVOR_GIFT) {
+            requestFavorGift(snapshot);
+        }
     }
 
     public void handleChooseDefusePosition() {
@@ -302,6 +305,8 @@ public final class GamePlayController {
                 return "draw.empty-deck";
             case REJECTED_PENDING_DEFUSE:
                 return "draw.pending-defuse";
+            case REJECTED_PENDING_ACTION:
+                return "draw.pending-action";
             case PLAYER_ELIMINATED:
                 return "draw.player-eliminated";
             case DEFUSE_POSITION_REQUIRED:
