@@ -157,4 +157,15 @@ public class TurnEngineFavorTests {
         assertEquals(0, discardPile.size());
         assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
     }
+
+    // TE-FV-07
+    @Test
+    public void PlayCard_SkipWithTarget_RejectsWithoutChange() {
+        FavorGame game = new FavorGame();
+
+        PlayResult result = game.engine.playCard(PlayCommand.targeted(1, 1));
+
+        assertRejected(PlayFailure.INVALID_SELECTION, result);
+        game.assertUnchanged();
+    }
 }
