@@ -269,4 +269,15 @@ public class TurnEngineFavorTests {
         assertEquals(DrawStatus.NORMAL_CARD_DRAWN, game.engine.draw().getStatus());
         assertEquals(1, game.engine.getSnapshot().getCurrentPlayerIndex());
     }
+
+    // TE-FV-16
+    @Test
+    public void SubmitFavorGift_ByRequester_RejectsAndKeepsWaiting() {
+        FavorGame game = new FavorGame().started();
+
+        PlayResult result = game.engine.submitFavorGift(0, 0);
+
+        assertRejected(PlayFailure.INVALID_RESPONDER, result);
+        game.assertWaitingForGift();
+    }
 }
