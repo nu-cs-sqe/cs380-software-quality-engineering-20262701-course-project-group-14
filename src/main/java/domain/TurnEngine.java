@@ -319,7 +319,7 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
 
     @Override
     public List<CardType> getFavorChoices(int respondingPlayerIndex) {
-        return List.of();
+        return ((FavorFlow) pendingAction).getChoices(respondingPlayerIndex);
     }
 
     @Override
