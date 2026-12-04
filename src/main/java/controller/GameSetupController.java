@@ -50,7 +50,7 @@ public class GameSetupController {
             if (!collapsed.codePoints().allMatch(GameSetupController::isDisplayable)) {
                 throw new IllegalArgumentException(NAME_CHARACTERS_ERROR_MESSAGE);
             }
-            String trimmed = collapsed.trim();
+            String trimmed = collapsed.strip();
             if (trimmed.isEmpty()) {
                 throw new IllegalArgumentException(NAME_BLANK_ERROR_MESSAGE);
             }

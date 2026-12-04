@@ -53,3 +53,4 @@ blocks characters missing from the bundled pixel font while typing.
 | GSC-27 | No ready game exists. | `["一二三四五六七八九十甲乙", "Bo"]` (12 characters) | Returns a ready state keeping all 12 characters. | :white_check_mark: |
 | GSC-28 | No ready game exists. | `["éééééééééééé", "Bo"]` (12 decomposed é, 24 code units) | Returns a ready state; the name has 12 characters after normalization. | :white_check_mark: |
 | GSC-29 | No ready game exists. | `["Ada", null]` | Throws `NullPointerException` with `"Player name must not be null."`. | :white_check_mark: |
+| GSC-30 | No ready game exists. | `["Ada", "Ada\u3000"]` (Ada + full-width space) | Validation fails with the message key `setup.error.name-duplicate`; the full-width space is removed like other surrounding whitespace. | :white_check_mark: |
