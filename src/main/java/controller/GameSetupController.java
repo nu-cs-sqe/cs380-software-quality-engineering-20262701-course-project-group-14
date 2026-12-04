@@ -46,7 +46,7 @@ public class GameSetupController {
         Set<String> seen = new HashSet<>();
         for (String name : playerNames) {
             Objects.requireNonNull(name, "Player name must not be null.");
-            String collapsed = Normalizer.normalize(name, Normalizer.Form.NFC).replaceAll("\\s+", " ");
+            String collapsed = Normalizer.normalize(name, Normalizer.Form.NFC).replaceAll("(?U)\\s+", " ");
             if (!collapsed.codePoints().allMatch(GameSetupController::isDisplayable)) {
                 throw new IllegalArgumentException(NAME_CHARACTERS_ERROR_MESSAGE);
             }
