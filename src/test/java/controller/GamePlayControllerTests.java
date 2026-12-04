@@ -671,6 +671,30 @@ public class GamePlayControllerTests {
     }
 
     @Test
+    public void ReturnToSetupEvent_AfterGameOver_RunsSetupCallbackOnce() {
+        TurnActions actions = gameOverActions(CardType.SKIP);
+        GameOverRecordingView view = new GameOverRecordingView();
+        GamePlayController controller = new GamePlayController(actions, view);
+        List<String> events = new ArrayList<>();
+        controller.setOnReturnToSetup(() -> events.add("setup"));
+        controller.initialize();
+
+        view.returnToSetupAction.run();
+
+        assertEquals(List.of("setup"), events);
+    }
+
+    private static final class GameOverRecordingView extends RecordingView
+            implements GameOverViewPort {
+        private Runnable returnToSetupAction = () -> { };
+
+        @Override
+        public void setOnReturnToSetup(Runnable action) {
+            returnToSetupAction = action;
+        }
+    }
+
+    @Test
     public void HandleReturnToSetup_WhilePlaying_DoesNotNavigate() {
         StubActions actions = new StubActions(createSnapshot(7));
         RecordingView view = new RecordingView();

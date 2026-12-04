@@ -103,7 +103,7 @@ engine whose last opponent has exploded.
 |---|---|---|---|---|
 | GPC-GO-01 | `handleDraw()` | The game has ended and a draw event reaches the controller. | Refreshes the terminal snapshot and preserves the winner message. | :white_check_mark: |
 | GPC-GO-02 | `handlePlayCard(int)` | The game has ended and a click on a Cat Card with a matching pair reaches the controller. | Does not open the pair chooser; refreshes the terminal snapshot and preserves the winner message. | :white_check_mark: |
-| GPC-GO-03 | `setOnReturnToSetup(Runnable)`, `handleReturnToSetup()` | The terminal view displays the winner. Register the setup callback and click the return button. | Runs the callback and returns to a fresh setup screen, preserving the old game. | :white_check_mark: |
+| GPC-GO-03 | `setOnReturnToSetup(Runnable)`, `handleReturnToSetup()` | The terminal view displays the winner. Register the setup callback, initialize the controller and click the return button. | Runs the callback and returns to a fresh setup screen, preserving the old game. | :white_check_mark: |
 | GPC-GO-04 | `handleReturnToSetup()` | A game is still in progress. A return event reaches the controller. | Leaves the active game in place. | :white_check_mark: |
 | GPC-GO-05 | `setOnReturnToSetup(Runnable)` | A controller exists. Supply `null`. | Throws `NullPointerException`. | :white_check_mark: |
 
