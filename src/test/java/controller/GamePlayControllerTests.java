@@ -582,6 +582,19 @@ public class GamePlayControllerTests {
         assertEquals("play.invalid-hand-index", ((RecordingView) view).messageKey);
     }
 
+    @Test
+    public void HandlePlay_CatCardWithoutMatch_UsesSingleCardPlay() {
+        PairActions actions = new PairActions(catPairSnapshot());
+        PairRecordingView view = new PairRecordingView();
+
+        new GamePlayController(actions, view).handlePlayCard(3);
+
+        assertNull(view.matchingHandIndices);
+        assertEquals(1, ((StubActions) actions).playCardCalls);
+        assertEquals(3, ((StubActions) actions).playedHandIndex);
+        assertEquals("play.card-not-playable", ((RecordingView) view).messageKey);
+    }
+
     private static GameSnapshot catPairSnapshot(Player... others) {
         List<Player> players = new ArrayList<>();
         players.add(playerWith("Player 1", CardType.TACOCAT, CardType.SKIP,
