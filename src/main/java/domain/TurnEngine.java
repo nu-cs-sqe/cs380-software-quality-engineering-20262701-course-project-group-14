@@ -235,9 +235,12 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
         if (handIndex >= hand.size()) {
             return PlayResult.rejected(PlayFailure.INVALID_HAND_INDEX);
         }
-        if (hand.get(handIndex).getType() == CardType.FAVOR
-                && command.getTargetPlayerIndex().isPresent()) {
-            return playFavor(player, handIndex, command.getTargetPlayerIndex().getAsInt());
+        if (hand.get(handIndex).getType() == CardType.FAVOR) {
+            OptionalInt target = command.getTargetPlayerIndex();
+            if (target.isEmpty()) {
+                return PlayResult.rejected(PlayFailure.INVALID_SELECTION);
+            }
+            return playFavor(player, handIndex, target.getAsInt());
         }
         if (hand.get(handIndex).getType().isCatCard()
                 || command.getTargetPlayerIndex().isPresent()) {
