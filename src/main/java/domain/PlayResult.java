@@ -49,6 +49,10 @@ public final class PlayResult {
         );
     }
 
+    public static PlayResult awaitingFavorGift() {
+        return turnEnded();
+    }
+
     public static PlayResult rejected(PlayFailure failure) {
         PlayFailure checkedFailure = Objects.requireNonNull(
                 failure,
