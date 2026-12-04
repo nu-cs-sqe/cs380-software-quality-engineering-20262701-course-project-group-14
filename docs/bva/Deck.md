@@ -7,6 +7,7 @@
 | Deck01 | Create a new Deck and call size()                                           | Construction succeeds; size() returns 56                            | Yes          |
 | Deck02 | Create a new Deck and call countOf(type) for each of the 13 CardType values | DEFUSE: 6; SEE_THE_FUTURE and NOPE: 5 each; all other types: 4 each | Yes          |
 | Deck39 | Create a new Deck and call countOf(SNIFF_TEST) and size()                   | countOf returns 0 and size() returns 56; original cards are not part of the standard deck | Yes          |
+| Deck42 | Create a new Deck and call countOf(CAT_TAX) and size()                      | countOf returns 0 and size() returns 56; Cat Tax is not part of the standard deck | Yes          |
 
 ### Method under test: removeCards(CardType type, int count)
 
@@ -100,3 +101,19 @@ A failed insertion preserves the original cards and their draw order.
 | Deck36 | Build a deck from an empty list                                      | Creates an empty deck                                         | Yes          |
 | Deck37 | Build a deck from a null list                                        | Throws NullPointerException                                   | Yes          |
 | Deck38 | Build a deck from a list containing a null card                      | Throws NullPointerException                                   | Yes          |
+
+### Method under test: peekTop(int count)
+
+Returns up to count cards in draw order as an unmodifiable snapshot.
+Peeking preserves the deck's size, card objects and draw order.
+
+| ID     | State of the system / Input                         | Expected output                                              | Implemented? |
+|--------|-----------------------------------------------------|--------------------------------------------------------------|--------------|
+| Deck43 | Deck [Skip, Attack, Defuse]; peek -1                | Throws IllegalArgumentException; deck remains unchanged      | Yes          |
+| Deck44 | Deck [Skip, Attack, Defuse]; peek 0                 | Returns an empty list; deck remains unchanged                | Yes          |
+| Deck45 | Deck [Skip, Attack, Defuse]; peek 1                 | Returns [Skip]; deck remains unchanged                       | Yes          |
+| Deck46 | Deck [Skip, Attack, Defuse]; peek 3                 | Returns [Skip, Attack, Defuse]; deck remains unchanged       | Yes          |
+| Deck47 | Deck [Skip, Attack, Defuse]; peek 4                 | Returns all three cards in order; deck remains unchanged     | Yes          |
+| Deck48 | Empty deck; peek 1                                  | Returns an empty list; size remains 0                        | Yes          |
+| Deck49 | Peek 1, then try to replace the first returned card | Throws UnsupportedOperationException; deck remains unchanged | Yes          |
+| Deck50 | Peek 2, then draw the top card                      | Previously returned list still contains [Skip, Attack]       | Yes          |
