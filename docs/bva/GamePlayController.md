@@ -168,7 +168,7 @@ current. GPC-FV-10 to GPC-FV-12 use a stub that returns the given result.
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
-| GPC-FV-01 | Ada is current with `[FAVOR, SKIP]`; Bo holds `[ATTACK, TACOCAT]`; Cy holds no cards. | Click hand index `0`, then close the target chooser. | The target chooser receives only seat `1`; nothing is played, rendered or shown. | :x: |
+| GPC-FV-01 | Ada is current with `[FAVOR, SKIP]`; Bo holds `[ATTACK, TACOCAT]`; Cy holds no cards. | Click hand index `0`, then close the target chooser. | The target chooser receives only seat `1`; nothing is played, rendered or shown. | :white_check_mark: |
 | GPC-FV-02 | Ada holds `[FAVOR]`; Bo, the only opponent, holds no cards. | Click hand index `0`. | Shows `play.card-not-playable` without opening the target chooser or playing a card. | :x: |
 | GPC-FV-03 | Same as GPC-FV-01. | Click `0`, choose seat `1`, then close the gift picker. | Plays Favor on Bo and renders the waiting snapshot; shows the handoff screen for `Bo`, then the gift picker with giver Bo and `[ATTACK, TACOCAT]`. The Favor stays pending. | :x: |
 | GPC-FV-04 | Same as GPC-FV-01. | Click `0`, then return seat `0` from the target chooser. | Plays nothing, because seat `0` was not offered. | :x: |

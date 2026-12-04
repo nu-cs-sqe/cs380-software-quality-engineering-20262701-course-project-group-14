@@ -5,6 +5,7 @@ import domain.CommandPlayActions;
 import domain.DefuseResult;
 import domain.DrawResult;
 import domain.DrawStatus;
+import domain.FavorActions;
 import domain.GameSnapshot;
 import domain.PlayCommand;
 import domain.PlayFailure;
@@ -74,7 +75,7 @@ public final class GamePlayController {
     }
 
     public void handlePlayCard(int handIndex) {
-        if (requestCatPair(handIndex)) {
+        if (requestFavor(handIndex) || requestCatPair(handIndex)) {
             return;
         }
         GameSnapshot before = actions.getSnapshot();
@@ -108,6 +109,28 @@ public final class GamePlayController {
         GameSnapshot snapshot = actions.getSnapshot();
         view.render(snapshot);
         showHandoffIfTurnPassed(previousSeat, snapshot);
+    }
+
+    private boolean supportsFavor() {
+        return view instanceof FavorViewPort
+                && actions instanceof CommandPlayActions
+                && actions instanceof FavorActions;
+    }
+
+    private boolean requestFavor(int handIndex) {
+        if (!supportsFavor()) {
+            return false;
+        }
+        GameSnapshot snapshot = actions.getSnapshot();
+        List<CardType> hand = snapshot.getCurrentPlayerHand();
+        if (snapshot.getPhase() != TurnPhase.ACTIONS_ALLOWED
+                || handIndex < 0 || handIndex >= hand.size()
+                || hand.get(handIndex) != CardType.FAVOR) {
+            return false;
+        }
+        List<PlayerSummary> targets = eligibleTargets(snapshot);
+        ((FavorViewPort) view).requestTargetPlayer(targets);
+        return true;
     }
 
     private boolean requestCatPair(int handIndex) {
