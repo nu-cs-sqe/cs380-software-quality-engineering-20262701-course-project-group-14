@@ -64,4 +64,17 @@ public class FavorFlowTests {
 
         assertEquals("Target index must not be negative.", exception.getMessage());
     }
+
+    // FF-04
+    @Test
+    public void Create_NullRequester_Throws() {
+        Player b = playerWith("B", CardType.ATTACK);
+
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new FavorFlow(null, b, 1)
+        );
+
+        assertEquals("Requester must not be null.", exception.getMessage());
+    }
 }
