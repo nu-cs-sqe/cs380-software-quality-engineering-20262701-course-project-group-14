@@ -52,6 +52,7 @@ final class FavorFlow implements PendingAction {
     }
 
     PlayResult submitGift(int respondingIndex, int handIndex) {
-        return PlayResult.rejected(PlayFailure.NO_PENDING_ACTION);
+        requester.addCard(target.removeCardAt(handIndex));
+        return PlayResult.continueTurn(List.of());
     }
 }
