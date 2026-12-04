@@ -1,0 +1,134 @@
+package controller;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import domain.Card;
+import domain.CardType;
+import domain.Deck;
+import domain.GameSnapshot;
+import domain.GameState;
+import domain.Player;
+import domain.PlayerSummary;
+import domain.TurnActions;
+import domain.TurnEngineFactory;
+import domain.TurnPhase;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.function.IntConsumer;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+
+public class GamePlayControllerFavorTests {
+
+    // GPC-FV-01
+    @Test
+    public void PlayFavor_TargetChooserClosed_OffersOnlyPlayersWithCards() {
+        FavorTable table = new FavorTable();
+
+        table.controller.handlePlayCard(0);
+
+        assertEquals(List.of("targets:[1]"), table.view.events);
+        assertEquals(List.of(CardType.FAVOR, CardType.SKIP), typesOf(table.ada));
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, table.actions.getPhase());
+    }
+
+    // ---- helpers ----
+
+    private static Player player(String name, CardType... hand) {
+        Player player = new Player(name);
+        for (CardType type : hand) {
+            player.addCard(new Card(type));
+        }
+        return player;
+    }
+
+    private static List<CardType> typesOf(Player player) {
+        return player.getHand().stream().map(Card::getType).collect(Collectors.toList());
+    }
+
+    /** A deck holding exactly these cards; the first one is drawn first. */
+    private static Deck deckOf(CardType... types) {
+        Deck deck = new Deck();
+        for (CardType type : CardType.values()) {
+            deck.removeCards(type, deck.countOf(type));
+        }
+        for (CardType type : types) {
+            deck.addCards(List.of(new Card(type)));
+        }
+        return deck;
+    }
+
+    /** Ada [FAVOR, SKIP] is current; Bo holds [ATTACK, TACOCAT]; Cy holds no cards. */
+    private static final class FavorTable {
+        private final Player ada = player("Ada", CardType.FAVOR, CardType.SKIP);
+        private final Player bo = player("Bo", CardType.ATTACK, CardType.TACOCAT);
+        private final TurnActions actions = TurnEngineFactory.create(new GameState(
+                List.of(ada, bo, player("Cy")), deckOf(CardType.SHUFFLE, CardType.NOPE)));
+        private final FavorView view = new FavorView();
+        private final GamePlayController controller = new GamePlayController(actions, view);
+    }
+
+    /** Records renders and messages in order. */
+    private static class PlainView implements GamePlayViewPort {
+        protected final List<String> events = new ArrayList<>();
+
+        @Override
+        public void setOnDraw(Runnable action) {
+        }
+
+        @Override
+        public void setOnPlayCard(IntConsumer action) {
+        }
+
+        @Override
+        public void setOnChooseDefusePosition(Runnable action) {
+        }
+
+        @Override
+        public void render(GameSnapshot snapshot) {
+            events.add("render:" + snapshot.getCurrentPlayerName() + ":" + snapshot.getPhase());
+        }
+
+        @Override
+        public void showMessage(String messageKey) {
+            events.add("message:" + messageKey);
+        }
+
+        @Override
+        public void showFutureCards(List<CardType> cards) {
+        }
+
+        @Override
+        public OptionalInt requestDefusePosition(int minimum, int maximum) {
+            throw new AssertionError("No Defuse position is expected.");
+        }
+    }
+
+    /** Also records the choosers and handoff screens; the ready button is pressed at once. */
+    private static final class FavorView extends PlainView implements FavorViewPort, HandoffViewPort {
+        private OptionalInt targetResponse = OptionalInt.empty();
+        private final Deque<OptionalInt> giftResponses = new ArrayDeque<>();
+
+        @Override
+        public OptionalInt requestTargetPlayer(List<PlayerSummary> candidates) {
+            events.add("targets:" + candidates.stream().map(PlayerSummary::getPlayerIndex)
+                    .collect(Collectors.toList()));
+            return targetResponse;
+        }
+
+        @Override
+        public OptionalInt requestFavorGift(PlayerSummary giver, List<CardType> privateHand) {
+            events.add("gift:" + giver.getName() + ":" + privateHand);
+            return giftResponses.isEmpty() ? OptionalInt.empty() : giftResponses.poll();
+        }
+
+        @Override
+        public void showHandoff(String nextPlayerName, Runnable onReady) {
+            events.add("handoff:" + nextPlayerName);
+            onReady.run();
+        }
+    }
+}
