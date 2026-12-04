@@ -17,6 +17,7 @@
 | GSC-11 | No ready game exists. | `"2.5"` | Validation fails with the message key `setup.error.player-count`, which the view translates (a whole-number player count from 2 through 5 is required); no ready `GameState` is produced. | :white_check_mark: |
 | GSC-12 | No ready game exists; setup dependencies contain sufficient cards. | `" 3 "` | Surrounding whitespace is ignored and the same ready state as input `"3"` is returned. | :white_check_mark: |
 | GSC-32 | No ready game exists; setup dependencies contain sufficient cards. | `"2"` | After the starting hands are dealt, 4 Sniff Test cards are added to the draw pile: the pile has 4 Sniff Tests and 39 cards, and no starting hand holds a Sniff Test. | :white_check_mark: |
+| GSC-33 | No ready game exists; setup dependencies contain sufficient cards. | `"5"` | The draw pile has 4 Sniff Tests and 20 cards, and no starting hand holds a Sniff Test. | :white_check_mark: |
 ## Method under test: `startNamedGame(List<String> playerNames)`
 
 Players enter their names on the setup screen. The view fills an empty field
