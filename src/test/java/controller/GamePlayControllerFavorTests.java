@@ -190,6 +190,18 @@ public class GamePlayControllerFavorTests {
                 view.events);
     }
 
+    // GPC-FV-13
+    @Test
+    public void Draw_WithoutPendingFavor_DrawsNormally() {
+        FavorTable table = new FavorTable();
+
+        table.controller.handleDraw();
+
+        assertEquals(List.of("message:draw.normal-card", "render:Bo:ACTIONS_ALLOWED", "handoff:Bo"),
+                table.view.events);
+        assertEquals(List.of(CardType.FAVOR, CardType.SKIP, CardType.SHUFFLE), typesOf(table.ada));
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
