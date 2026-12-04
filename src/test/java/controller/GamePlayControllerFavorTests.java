@@ -298,6 +298,22 @@ public class GamePlayControllerFavorTests {
         assertEquals(List.of(CardType.FAVOR, CardType.SKIP), typesOf(table.ada));
     }
 
+    // GPC-FV-21
+    @Test
+    public void SubmitGift_ViewWithoutHandoff_AsksTargetDirectly() {
+        FavorTable table = new FavorTable();
+        ChooserView view = new ChooserView();
+        view.targetResponse = OptionalInt.of(1);
+        view.giftResponses.add(OptionalInt.of(1));
+
+        new GamePlayController(table.actions, view).handlePlayCard(0);
+
+        assertEquals(List.of("targets:[1]", "render:Ada:AWAITING_FAVOR_GIFT",
+                "gift:Bo:[ATTACK, TACOCAT]", "message:favor.gift-given",
+                "render:Ada:ACTIONS_ALLOWED"), view.events);
+        assertEquals(List.of(CardType.SKIP, CardType.TACOCAT), typesOf(table.ada));
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
@@ -382,10 +398,10 @@ public class GamePlayControllerFavorTests {
         }
     }
 
-    /** Also records the choosers and handoff screens; the ready button is pressed at once. */
-    private static final class FavorView extends PlainView implements FavorViewPort, HandoffViewPort {
-        private OptionalInt targetResponse = OptionalInt.empty();
-        private final Deque<OptionalInt> giftResponses = new ArrayDeque<>();
+    /** Also records the target chooser and the gift picker; has no handoff screen. */
+    private static class ChooserView extends PlainView implements FavorViewPort {
+        protected OptionalInt targetResponse = OptionalInt.empty();
+        protected final Deque<OptionalInt> giftResponses = new ArrayDeque<>();
 
         @Override
         public OptionalInt requestTargetPlayer(List<PlayerSummary> candidates) {
@@ -399,7 +415,10 @@ public class GamePlayControllerFavorTests {
             events.add("gift:" + giver.getName() + ":" + privateHand);
             return giftResponses.isEmpty() ? OptionalInt.empty() : giftResponses.poll();
         }
+    }
 
+    /** Also records the handoff screens; the ready button is pressed at once. */
+    private static final class FavorView extends ChooserView implements HandoffViewPort {
         @Override
         public void showHandoff(String nextPlayerName, Runnable onReady) {
             events.add("handoff:" + nextPlayerName);
