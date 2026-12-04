@@ -195,4 +195,15 @@ public class TurnEngineFavorTests {
         assertRejected(PlayFailure.ACTION_PENDING, result);
         game.assertWaitingForGift();
     }
+
+    // TE-FV-10
+    @Test
+    public void PlayCard_NegativeIndexWhileFavorPending_RejectsActionPending() {
+        FavorGame game = new FavorGame().started();
+
+        PlayResult result = game.engine.playCard(-1);
+
+        assertRejected(PlayFailure.ACTION_PENDING, result);
+        game.assertWaitingForGift();
+    }
 }
