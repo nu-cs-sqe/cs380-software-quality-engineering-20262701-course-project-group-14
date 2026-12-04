@@ -595,6 +595,21 @@ public class GamePlayControllerTests {
         assertEquals("play.card-not-playable", ((RecordingView) view).messageKey);
     }
 
+    @Test
+    public void HandlePlay_TargetSeatNotOffered_SubmitsNoPlay() {
+        PairActions actions = new PairActions(catPairSnapshot(playerWith("Target", CardType.ATTACK)));
+        PairRecordingView view = new PairRecordingView();
+        view.secondCard = OptionalInt.of(2);
+        view.targetSeat = OptionalInt.of(0);
+
+        new GamePlayController(actions, view).handlePlayCard(0);
+
+        assertEquals(1, view.targetCandidates.size());
+        assertEquals(0, actions.commandCalls);
+        assertEquals(0, ((StubActions) actions).playCardCalls);
+        assertEquals(0, ((RecordingView) view).renderCalls);
+    }
+
     private static GameSnapshot catPairSnapshot(Player... others) {
         List<Player> players = new ArrayList<>();
         players.add(playerWith("Player 1", CardType.TACOCAT, CardType.SKIP,
