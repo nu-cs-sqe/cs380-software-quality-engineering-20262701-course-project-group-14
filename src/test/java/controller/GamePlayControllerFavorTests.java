@@ -93,6 +93,22 @@ public class GamePlayControllerFavorTests {
         assertEquals(List.of(CardType.ATTACK), typesOf(table.bo));
     }
 
+    // GPC-FV-06
+    @Test
+    public void SubmitGift_IndexEqualToHandSize_ShowsErrorAndKeepsWaiting() {
+        FavorTable table = new FavorTable();
+        table.view.targetResponse = OptionalInt.of(1);
+        table.view.giftResponses.add(OptionalInt.of(2));
+
+        table.controller.handlePlayCard(0);
+
+        assertEquals(List.of("targets:[1]", "render:Ada:AWAITING_FAVOR_GIFT", "handoff:Bo",
+                "gift:Bo:[ATTACK, TACOCAT]", "message:play.invalid-hand-index",
+                "render:Ada:AWAITING_FAVOR_GIFT"), table.view.events);
+        assertEquals(TurnPhase.AWAITING_FAVOR_GIFT, table.actions.getPhase());
+        assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(table.bo));
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
