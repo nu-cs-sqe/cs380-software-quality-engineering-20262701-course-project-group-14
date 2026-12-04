@@ -29,7 +29,7 @@ slot from #56 is on `main`.
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | FF-10 | Flow from A to B; B holds `[ATTACK, TACOCAT]`. | `respondingIndex = 1` (B) | Returns `[ATTACK, TACOCAT]` in hand order; both hands are unchanged. | :white_check_mark: |
-| FF-11 | Flow from A to B; B holds `[ATTACK, TACOCAT]`. | `respondingIndex = 0` (A) | Returns an empty list. | :x: |
+| FF-11 | Flow from A to B; B holds `[ATTACK, TACOCAT]`. | `respondingIndex = 0` (A) | Returns an empty list. | :white_check_mark: |
 
 ## Method under test: `submitGift(int respondingIndex, int handIndex)`
 

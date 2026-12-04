@@ -41,6 +41,9 @@ final class FavorFlow implements PendingAction {
     }
 
     List<CardType> getChoices(int respondingIndex) {
+        if (respondingIndex != targetIndex) {
+            return List.of();
+        }
         List<CardType> choices = new ArrayList<>();
         for (Card card : target.getHand()) {
             choices.add(card.getType());
