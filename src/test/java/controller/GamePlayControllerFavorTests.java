@@ -9,11 +9,13 @@ import domain.DefuseResult;
 import domain.DrawResult;
 import domain.GameSnapshot;
 import domain.GameState;
+import domain.PlayCommand;
 import domain.PlayFailure;
 import domain.PlayResult;
 import domain.Player;
 import domain.PlayerSummary;
 import domain.TurnActions;
+import domain.TurnEngine;
 import domain.TurnEngineFactory;
 import domain.TurnPhase;
 import java.util.ArrayDeque;
@@ -202,6 +204,19 @@ public class GamePlayControllerFavorTests {
         assertEquals(List.of(CardType.FAVOR, CardType.SKIP, CardType.SHUFFLE), typesOf(table.ada));
     }
 
+    // GPC-FV-14
+    @Test
+    public void PlayFavor_ActionsWithoutPlayCommands_PlaysSingleCard() {
+        FavorTable table = new FavorTable();
+        FavorView view = new FavorView();
+
+        new GamePlayController(new TurnOnlyActions(table.engine()), view).handlePlayCard(0);
+
+        assertEquals(List.of("message:play.card-not-playable", "render:Ada:ACTIONS_ALLOWED"),
+                view.events);
+        assertEquals(List.of(CardType.FAVOR, CardType.SKIP), typesOf(table.ada));
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
@@ -236,6 +251,10 @@ public class GamePlayControllerFavorTests {
                 List.of(ada, bo, player("Cy")), deckOf(CardType.SHUFFLE, CardType.NOPE)));
         private final FavorView view = new FavorView();
         private final GamePlayController controller = new GamePlayController(actions, view);
+
+        private TurnEngine engine() {
+            return (TurnEngine) actions;
+        }
 
         /** Plays Favor on Bo and closes the gift picker, then forgets the recorded events. */
         private FavorTable waitingForGift() {
@@ -339,6 +358,40 @@ public class GamePlayControllerFavorTests {
         public GameSnapshot getSnapshot() {
             return GameSnapshot.create("Ada", List.of(CardType.SKIP), 3, 0, 2,
                     TurnPhase.ACTIONS_ALLOWED);
+        }
+    }
+
+    /** Passes every call to the real engine; offers only the basic turn actions. */
+    private static class TurnOnlyActions implements TurnActions {
+        protected final TurnEngine engine;
+
+        private TurnOnlyActions(TurnEngine engine) {
+            this.engine = engine;
+        }
+
+        @Override
+        public DrawResult draw() {
+            return engine.draw();
+        }
+
+        @Override
+        public PlayResult playCard(int handIndex) {
+            return engine.playCard(handIndex);
+        }
+
+        @Override
+        public DefuseResult resolveDefuse(int position) {
+            return engine.resolveDefuse(position);
+        }
+
+        @Override
+        public TurnPhase getPhase() {
+            return engine.getPhase();
+        }
+
+        @Override
+        public GameSnapshot getSnapshot() {
+            return engine.getSnapshot();
         }
     }
 }
