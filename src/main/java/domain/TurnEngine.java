@@ -250,7 +250,11 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
     }
 
     private PlayResult playFavor(Player player, int handIndex, int seat) {
-        Player target = state.getPlayers().get(seat);
+        List<Player> players = state.getPlayers();
+        if (seat >= players.size()) {
+            return PlayResult.rejected(PlayFailure.INVALID_TARGET);
+        }
+        Player target = players.get(seat);
         if (target == player) {
             return PlayResult.rejected(PlayFailure.INVALID_TARGET);
         }
