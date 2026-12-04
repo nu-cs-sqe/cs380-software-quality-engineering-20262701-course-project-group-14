@@ -44,6 +44,11 @@
 5. [in review] Xiaoyi Wang: Finished the turn-engine stack: Attack registration (#46, merged into the stack), gameplay entry on the real turn engine (#33, #35), Cat Card pairs (#47), the pending-action slot W9-B (#48), Sniff Test in the turn engine (#50), gameplay table polish (#51), English and Simplified Chinese with a language menu (#52), the new win condition Defuse Master (#53), a Checkstyle/SpotBugs cleanup of the stack (#55), player names and cat faces at setup (#56), end-of-game scenario tests (#57) and the README (#58). Also covered the remaining PIT survivors and documented the test exceptions (#54). The stack reaches `main` after the real ExplodingKittenResolver (#59) is merged.
 6. [to be discussed] Xiaoyi Wang: Add Sniff Test to the game during setup. Proposal: 4 copies added after the starting hands are dealt, so the draw pile grows by 4 (docs/design/original-card-sniff-test.md).
 
+# Week 10 (11/30/2026-12/06/2026)
+
+**Planning and Progress Tracking**:
+1. [in review] Qingyang Xu: Added the Kitten and Defuse integration tests W9-IT02 and W9-IT03 (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/71), implemented Favor with BVA/TDD tests (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/72), and added the Favor integration test W9-IT07 (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/73).
+
 # One section per week until the last week of class (the week before the Finals week)
 
 
