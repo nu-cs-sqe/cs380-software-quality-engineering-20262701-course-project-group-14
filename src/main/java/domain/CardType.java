@@ -9,6 +9,7 @@ public enum CardType {
     SHUFFLE,
     SEE_THE_FUTURE,
     NOPE,
+    CAT_TAX,
     SNIFF_TEST,
     TACOCAT(true),
     CATTERMELON(true),
