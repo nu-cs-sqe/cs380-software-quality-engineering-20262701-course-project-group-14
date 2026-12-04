@@ -25,7 +25,8 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
    default name) and click a cat face to choose another one. Press **Begin**.
 3. Players share one computer and take turns. On your turn, play any number of
    cards from your hand (click a card, or use the arrow keys and Enter), then
-   draw a card to end the turn and pass the computer to the next player.
+   draw a card to end the turn. A handoff screen then hides the table until the
+   next player presses Ready, so pass the computer before pressing it.
 4. Drawing an Exploding Kitten eliminates you unless you hold a Defuse: then
    you choose where the Kitten goes back into the draw pile.
 

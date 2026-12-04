@@ -58,10 +58,12 @@ public final class GamePlayController {
     }
 
     public void handleDraw() {
+        int previousSeat = actions.getSnapshot().getCurrentPlayerIndex();
         DrawResult result = actions.draw();
         view.showMessage(drawMessageKey(result));
         GameSnapshot snapshot = actions.getSnapshot();
         view.render(snapshot);
+        showHandoffIfTurnPassed(previousSeat, snapshot);
         if (result.getStatus() == DrawStatus.DEFUSE_POSITION_REQUIRED) {
             requestDefusePosition(snapshot);
         }
@@ -81,7 +83,7 @@ public final class GamePlayController {
             presentSniffResult(result);
             return;
         }
-        presentPlayResult(result);
+        presentPlayResult(before.getCurrentPlayerIndex(), result);
     }
 
     private void presentSniffResult(PlayResult result) {
@@ -100,10 +102,12 @@ public final class GamePlayController {
                 && hand.get(handIndex) == CardType.SNIFF_TEST;
     }
 
-    private void presentPlayResult(PlayResult result) {
+    private void presentPlayResult(int previousSeat, PlayResult result) {
         showRevealedCards(result);
         showPlayFailure(result.getFailure());
-        view.render(actions.getSnapshot());
+        GameSnapshot snapshot = actions.getSnapshot();
+        view.render(snapshot);
+        showHandoffIfTurnPassed(previousSeat, snapshot);
     }
 
     private boolean requestCatPair(int handIndex) {
@@ -143,7 +147,7 @@ public final class GamePlayController {
         }
         CommandPlayActions commandActions = (CommandPlayActions) actions;
         PlayCommand command = PlayCommand.pair(firstIndex, secondIndex, target.getAsInt());
-        presentPlayResult(commandActions.playCard(command));
+        presentPlayResult(snapshot.getCurrentPlayerIndex(), commandActions.playCard(command));
     }
 
     private static boolean includesSeat(List<PlayerSummary> targets, int seat) {
@@ -164,6 +168,13 @@ public final class GamePlayController {
                 .boxed().collect(Collectors.toUnmodifiableList());
     }
 
+    private void showHandoffIfTurnPassed(int previousSeat, GameSnapshot snapshot) {
+        if (view instanceof HandoffViewPort && snapshot.getPhase() != TurnPhase.GAME_OVER
+                && snapshot.getCurrentPlayerIndex() != previousSeat) {
+            ((HandoffViewPort) view).showHandoff(snapshot.getCurrentPlayerName(), () -> { });
+        }
+    }
+
     private void showRevealedCards(PlayResult result) {
         if (!result.getRevealedCards().isEmpty()) {
             view.showFutureCards(result.getRevealedCards());
@@ -178,6 +189,7 @@ public final class GamePlayController {
     }
 
     private void requestDefusePosition(GameSnapshot snapshot) {
+        int previousSeat = snapshot.getCurrentPlayerIndex();
         OptionalInt position = view.requestDefusePosition(
                 0,
                 snapshot.getDeckSize()
@@ -187,7 +199,9 @@ public final class GamePlayController {
         }
         DefuseResult result = actions.resolveDefuse(position.getAsInt());
         view.showMessage(defuseMessageKey(result));
-        view.render(actions.getSnapshot());
+        GameSnapshot after = actions.getSnapshot();
+        view.render(after);
+        showHandoffIfTurnPassed(previousSeat, after);
     }
 
     private String drawMessageKey(DrawResult result) {

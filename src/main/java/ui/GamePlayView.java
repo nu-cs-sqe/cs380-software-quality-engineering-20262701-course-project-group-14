@@ -2,6 +2,7 @@ package ui;
 
 import controller.CatPairViewPort;
 import controller.GameOverViewPort;
+import controller.HandoffViewPort;
 import domain.CardType;
 import domain.GameSnapshot;
 import domain.PlayerSummary;
@@ -61,7 +62,7 @@ import javafx.util.Duration;
  * - Cat-pair combo lift & contextual unfurling parchment rule scroll
  */
 public final class GamePlayView extends StackPane
-        implements CatPairViewPort, GameOverViewPort {
+        implements CatPairViewPort, GameOverViewPort, HandoffViewPort {
     private static final int CHRONICLE_LINES = 2;
     /** Controller message keys that also add a line to the tavern chronicle. */
     private static final Set<String> NARRATED = Set.of("draw.normal-card", "draw.player-eliminated",
@@ -526,6 +527,7 @@ public final class GamePlayView extends StackPane
         return null;
     }
 
+    @Override
     public void showHandoff(String nextPlayerName, Runnable onReady) {
         futureCards = List.of();
         updateFuture();
@@ -849,6 +851,7 @@ public final class GamePlayView extends StackPane
         handoffNameHolder = new StackPane();
 
         handoffButton = new Button();
+        handoffButton.setId("handoff-ready");
         handoffButton.getStyleClass().add("draw-button");
         handoffButton.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         handoffButton.setGraphic(PixelArt.textView(Texts.get("handoff.ready"), 3, GameTheme.PLATE));
@@ -870,6 +873,7 @@ public final class GamePlayView extends StackPane
 
         StackPane overlay = new StackPane(panel);
         overlay.getStyleClass().add("handoff-root");
+        overlay.setId("handoff");
         overlay.setVisible(false);
         return overlay;
     }
