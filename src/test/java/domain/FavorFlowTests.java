@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class FavorFlowTests {
 
@@ -48,5 +49,19 @@ public class FavorFlowTests {
         FavorFlow flow = new FavorFlow(a, b, 0);
 
         assertEquals(0, flow.getTargetIndex());
+    }
+
+    // FF-03
+    @Test
+    public void Create_NegativeTargetIndex_Throws() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> new FavorFlow(a, b, -1)
+        );
+
+        assertEquals("Target index must not be negative.", exception.getMessage());
     }
 }
