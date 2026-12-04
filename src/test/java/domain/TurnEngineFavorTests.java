@@ -302,4 +302,21 @@ public class TurnEngineFavorTests {
         assertRejected(PlayFailure.NO_PENDING_ACTION, result);
         game.assertUnchanged();
     }
+
+    // TE-FV-19
+    @Test
+    public void SubmitFavorGift_WhileDefusePending_RejectsAndKeepsDefuse() {
+        Player a = playerWith("A", CardType.DEFUSE, CardType.FAVOR);
+        Player b = playerWith("B", CardType.ATTACK);
+        TurnEngine engine = engineFor(new DiscardPile(),
+                deckOf(CardType.EXPLODING_KITTEN, CardType.SHUFFLE), a, b);
+        engine.draw();
+
+        PlayResult result = engine.submitFavorGift(1, 0);
+
+        assertRejected(PlayFailure.NO_PENDING_ACTION, result);
+        assertEquals(TurnPhase.AWAITING_DEFUSE_POSITION, engine.getPhase());
+        assertEquals(List.of(CardType.DEFUSE, CardType.FAVOR), typesOf(a));
+        assertEquals(List.of(CardType.ATTACK), typesOf(b));
+    }
 }
