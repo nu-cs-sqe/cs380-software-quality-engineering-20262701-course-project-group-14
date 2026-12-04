@@ -48,4 +48,4 @@
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
-| DR-10 | No result exists. | None | Returns a result whose status is `REJECTED_PENDING_ACTION` and whose drawn-card type is `Optional.empty()`. | :x: |
+| DR-10 | No result exists. | None | Returns a result whose status is `REJECTED_PENDING_ACTION` and whose drawn-card type is `Optional.empty()`. | :white_check_mark: |
