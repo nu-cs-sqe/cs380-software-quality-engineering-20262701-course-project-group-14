@@ -183,7 +183,7 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
         }
         if (handIndex < 0) {
             PlayFailure failure = pendingAction != null
-                    ? PlayFailure.DEFUSE_RESOLUTION_REQUIRED
+                    ? pendingFailure()
                     : PlayFailure.INVALID_HAND_INDEX;
             return PlayResult.rejected(failure);
         }
