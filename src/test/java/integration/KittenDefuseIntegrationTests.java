@@ -90,6 +90,75 @@ public class KittenDefuseIntegrationTests {
         assertEquals(OptionalInt.empty(), newGame.getWinnerIndex());
     }
 
+    // W9-IT03
+    @Test
+    public void IT03_DefuseKittenAsOnlyCard_ClosingAndInvalidPositionChangeNothing() {
+        Player first = new Player("Player 1");
+        Player second = new Player("Player 2");
+        Card defuse = new Card(CardType.DEFUSE);
+        Card skip = new Card(CardType.SKIP);
+        Card attack = new Card(CardType.ATTACK);
+        first.addCard(defuse);
+        first.addCard(skip);
+        second.addCard(attack);
+        Card kitten = new Card(CardType.EXPLODING_KITTEN);
+        Deck deck = deckOf(kitten);
+        GameState state = new GameState(List.of(first, second), deck);
+        RecordingView view = new RecordingView();
+        new GamePlayController(TurnEngineFactory.create(state), view).initialize();
+
+        view.positions.add(OptionalInt.empty());
+        view.draw.run();
+
+        assertEquals(List.of("draw.defuse-position-required"), view.messages);
+        assertEquals(List.of(List.of(0, 0)), view.positionRanges);
+        assertPendingDefuseUnchanged(view, state, deck, List.of(defuse, skip));
+
+        view.draw.run();
+        view.playCard.accept(1);
+
+        assertEquals(List.of("draw.defuse-position-required", "draw.pending-defuse",
+                "play.defuse-required"), view.messages);
+        assertPendingDefuseUnchanged(view, state, deck, List.of(defuse, skip));
+
+        view.positions.add(OptionalInt.of(1));
+        view.chooseDefusePosition.run();
+
+        assertEquals("defuse.invalid-position", lastMessage(view));
+        assertEquals(List.of(List.of(0, 0), List.of(0, 0)), view.positionRanges);
+        assertPendingDefuseUnchanged(view, state, deck, List.of(defuse, skip));
+
+        view.positions.add(OptionalInt.of(0));
+        view.chooseDefusePosition.run();
+
+        assertEquals("defuse.success", lastMessage(view));
+        assertEquals(3, view.positionRanges.size());
+        assertEquals(List.of(skip), first.getHand());
+        assertEquals(List.of(attack), second.getHand());
+        assertEquals(List.of(kitten), deck.peekTop(deck.size()));
+        assertSame(second, state.getCurrentPlayer());
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, view.snapshot.getPhase());
+        assertEquals(1, view.snapshot.getCurrentPlayerIndex());
+        assertEquals(1, view.snapshot.getDiscardPileSize());
+        assertEquals(1, view.snapshot.getDeckSize());
+        assertTrue(view.positions.isEmpty());
+    }
+
+    private static void assertPendingDefuseUnchanged(
+            RecordingView view, GameState state, Deck deck, List<Card> firstHand) {
+        Player first = state.getPlayers().get(0);
+        assertEquals(TurnPhase.AWAITING_DEFUSE_POSITION, view.snapshot.getPhase());
+        assertSame(first, state.getCurrentPlayer());
+        assertEquals(firstHand, first.getHand());
+        assertEquals(0, deck.size());
+        assertEquals(0, view.snapshot.getDiscardPileSize());
+        assertFalse(first.isEliminated());
+    }
+
+    private static String lastMessage(RecordingView view) {
+        return view.messages.get(view.messages.size() - 1);
+    }
+
     private static List<Boolean> eliminatedFlags(GameSnapshot snapshot) {
         List<Boolean> flags = new ArrayList<>();
         for (PlayerSummary player : snapshot.getPlayers()) {
