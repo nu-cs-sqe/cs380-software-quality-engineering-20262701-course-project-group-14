@@ -18,6 +18,9 @@ final class FavorFlow implements PendingAction {
         if (index < 0) {
             throw new IllegalArgumentException("Target index must not be negative.");
         }
+        if (target == requester) {
+            throw new IllegalArgumentException("Target must be another player.");
+        }
     }
 
     @Override
