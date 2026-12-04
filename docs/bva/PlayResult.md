@@ -44,3 +44,9 @@
 | PR-13 | A continuing result with revealed cards exists. | None | Returns the revealed card types in their original order. | :white_check_mark: (implemented in PR-02) |
 | PR-14 | A result without revealed cards exists. | None | Returns an empty list and never returns `null`. | :white_check_mark: (planned in PR-01, PR-06, and PR-07) |
 | PR-15 | A result with revealed cards exists. | Attempt to modify the returned list. | The modification is rejected with `UnsupportedOperationException`; the result remains unchanged. | :white_check_mark: |
+
+## Method under test: `awaitingFavorGift()`
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| PR-16 | No result exists. | None | Returns a result with status `AWAITING_FAVOR_GIFT`, failure `NONE`, and an empty revealed-card list. | :x: |
