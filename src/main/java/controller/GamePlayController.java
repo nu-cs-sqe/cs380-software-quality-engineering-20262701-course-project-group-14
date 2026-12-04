@@ -129,6 +129,10 @@ public final class GamePlayController {
             return false;
         }
         List<PlayerSummary> targets = eligibleTargets(snapshot);
+        if (targets.isEmpty()) {
+            showPlayFailure(PlayFailure.TARGET_HAND_EMPTY);
+            return true;
+        }
         ((FavorViewPort) view).requestTargetPlayer(targets);
         return true;
     }
