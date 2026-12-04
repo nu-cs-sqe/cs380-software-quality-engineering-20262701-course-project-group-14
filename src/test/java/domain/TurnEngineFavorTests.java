@@ -280,4 +280,15 @@ public class TurnEngineFavorTests {
         assertRejected(PlayFailure.INVALID_RESPONDER, result);
         game.assertWaitingForGift();
     }
+
+    // TE-FV-17
+    @Test
+    public void SubmitFavorGift_IndexEqualToHandSize_RejectsAndKeepsWaiting() {
+        FavorGame game = new FavorGame().started();
+
+        PlayResult result = game.engine.submitFavorGift(1, 2);
+
+        assertRejected(PlayFailure.INVALID_HAND_INDEX, result);
+        game.assertWaitingForGift();
+    }
 }
