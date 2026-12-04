@@ -206,4 +206,15 @@ public class TurnEngineFavorTests {
         assertRejected(PlayFailure.ACTION_PENDING, result);
         game.assertWaitingForGift();
     }
+
+    // TE-FV-11
+    @Test
+    public void ResolveDefuse_WhileFavorPending_ReportsNotAwaitingDefuse() {
+        FavorGame game = new FavorGame().started();
+
+        DefuseResult result = game.engine.resolveDefuse(0);
+
+        assertEquals(DefuseResult.NOT_AWAITING_DEFUSE, result);
+        game.assertWaitingForGift();
+    }
 }

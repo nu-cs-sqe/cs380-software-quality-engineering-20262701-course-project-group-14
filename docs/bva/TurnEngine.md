@@ -177,7 +177,7 @@ changes" means hands, deck, discard pile, phase and current player stay the same
 | TE-FV-08 | A's Favor on B is pending. | `draw()` | Returns `REJECTED_PENDING_ACTION`; no card is drawn and the Favor stays pending. | :white_check_mark: |
 | TE-FV-09 | A's Favor on B is pending. | `playCard(0)` | Returns `REJECTED` with `ACTION_PENDING`; the Favor stays pending. | :white_check_mark: |
 | TE-FV-10 | A's Favor on B is pending. | `playCard(-1)` | Returns `REJECTED` with `ACTION_PENDING`; the Favor stays pending. | :white_check_mark: |
-| TE-FV-11 | A's Favor on B is pending. | `resolveDefuse(0)` | Returns `NOT_AWAITING_DEFUSE`; the Favor stays pending. | :x: |
+| TE-FV-11 | A's Favor on B is pending. | `resolveDefuse(0)` | Returns `NOT_AWAITING_DEFUSE`; the Favor stays pending. | :white_check_mark: |
 | TE-FV-12 | A's Favor on B is pending. | `getFavorChoices(1)` (B) | Returns `[ATTACK, TACOCAT]`; the Favor stays pending. | :x: |
 | TE-FV-13 | A's Favor on B is pending. | `getFavorChoices(0)` (A) | Returns an empty list. | :x: |
 | TE-FV-14 | Phase is `ACTIONS_ALLOWED`; no Favor is pending. | `getFavorChoices(1)` | Returns an empty list; nothing changes. | :x: |
