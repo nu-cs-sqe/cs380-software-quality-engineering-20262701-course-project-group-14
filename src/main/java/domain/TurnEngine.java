@@ -251,6 +251,9 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
 
     private PlayResult playFavor(Player player, int handIndex, int seat) {
         Player target = state.getPlayers().get(seat);
+        if (target == player) {
+            return PlayResult.rejected(PlayFailure.INVALID_TARGET);
+        }
         discardPile.discard(player.removeCardAt(handIndex));
         pendingAction = new FavorFlow(player, target, seat);
         return PlayResult.awaitingFavorGift();
