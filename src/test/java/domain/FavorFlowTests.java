@@ -1,0 +1,41 @@
+package domain;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class FavorFlowTests {
+
+    private static Player playerWith(String name, CardType... types) {
+        Player player = new Player(name);
+        for (CardType type : types) {
+            player.addCard(new Card(type));
+        }
+        return player;
+    }
+
+    private static List<CardType> typesOf(Player player) {
+        List<CardType> types = new ArrayList<>();
+        for (Card card : player.getHand()) {
+            types.add(card.getType());
+        }
+        return types;
+    }
+
+    // FF-01
+    @Test
+    public void Create_ValidTarget_AwaitsFavorGift() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK, CardType.TACOCAT);
+
+        FavorFlow flow = new FavorFlow(a, b, 1);
+
+        assertEquals(TurnPhase.AWAITING_FAVOR_GIFT, flow.getPhase());
+        assertEquals(1, flow.getTargetIndex());
+        assertEquals(List.of(CardType.SKIP), typesOf(a));
+        assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(b));
+    }
+}
