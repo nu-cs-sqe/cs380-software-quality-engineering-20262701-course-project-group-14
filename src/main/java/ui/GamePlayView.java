@@ -858,8 +858,11 @@ public final class GamePlayView extends StackPane
         handoffButton.setAccessibleText(Texts.get("handoff.ready"));
         fixSize(handoffButton, 280, 60);
         handoffButton.setOnAction(event -> {
-            onHandoffReady.run();
+            // Hide first: the ready action may open a dialog or show the next handoff screen.
+            Runnable ready = onHandoffReady;
+            onHandoffReady = () -> { };
             hideHandoff();
+            ready.run();
         });
 
         ImageView note = PixelArt.textView(
