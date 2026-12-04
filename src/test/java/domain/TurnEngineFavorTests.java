@@ -184,4 +184,15 @@ public class TurnEngineFavorTests {
         assertEquals(DrawStatus.REJECTED_PENDING_ACTION, result.getStatus());
         game.assertWaitingForGift();
     }
+
+    // TE-FV-09
+    @Test
+    public void PlayCard_WhileFavorPending_RejectsActionPending() {
+        FavorGame game = new FavorGame().started();
+
+        PlayResult result = game.engine.playCard(0);
+
+        assertRejected(PlayFailure.ACTION_PENDING, result);
+        game.assertWaitingForGift();
+    }
 }
