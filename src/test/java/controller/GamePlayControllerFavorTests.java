@@ -166,6 +166,18 @@ public class GamePlayControllerFavorTests {
                 view.events);
     }
 
+    // GPC-FV-11
+    @Test
+    public void HandlePlay_NoPendingAction_ShowsCardNotPlayable() {
+        PlainView view = new PlainView();
+
+        new GamePlayController(new RejectingActions(PlayFailure.NO_PENDING_ACTION), view)
+                .handlePlayCard(0);
+
+        assertEquals(List.of("message:play.card-not-playable", "render:Ada:ACTIONS_ALLOWED"),
+                view.events);
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
