@@ -24,6 +24,9 @@ final class FavorFlow implements PendingAction {
         if (target.isEliminated()) {
             throw new IllegalArgumentException("Target must still be in the game.");
         }
+        if (target.getHand().isEmpty()) {
+            throw new IllegalArgumentException("Target must have a card to give.");
+        }
     }
 
     @Override
