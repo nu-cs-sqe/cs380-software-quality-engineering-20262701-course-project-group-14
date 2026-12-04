@@ -28,6 +28,11 @@ public class FavorFlowTests {
         return types;
     }
 
+    private static void assertRejected(PlayFailure failure, PlayResult result) {
+        assertEquals(PlayStatus.REJECTED, result.getStatus());
+        assertEquals(failure, result.getFailure());
+    }
+
     // FF-01
     @Test
     public void Create_ValidTarget_AwaitsFavorGift() {
@@ -221,5 +226,19 @@ public class FavorFlowTests {
         assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
         assertEquals(List.of(CardType.SKIP, CardType.ATTACK), typesOf(a));
         assertTrue(b.getHand().isEmpty());
+    }
+
+    // FF-15
+    @Test
+    public void SubmitGift_ByRequester_RejectsWithoutChange() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK, CardType.TACOCAT);
+        FavorFlow flow = new FavorFlow(a, b, 1);
+
+        PlayResult result = flow.submitGift(0, 0);
+
+        assertRejected(PlayFailure.INVALID_RESPONDER, result);
+        assertEquals(List.of(CardType.SKIP), typesOf(a));
+        assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(b));
     }
 }
