@@ -55,7 +55,7 @@ final class FavorFlow implements PendingAction {
         if (respondingIndex != targetIndex) {
             return PlayResult.rejected(PlayFailure.INVALID_RESPONDER);
         }
-        if (handIndex < 0) {
+        if (handIndex < 0 || handIndex >= target.getHand().size()) {
             return PlayResult.rejected(PlayFailure.INVALID_HAND_INDEX);
         }
         requester.addCard(target.removeCardAt(handIndex));
