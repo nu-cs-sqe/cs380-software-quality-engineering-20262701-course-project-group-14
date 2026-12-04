@@ -9,7 +9,7 @@ import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-public final class TurnEngine implements TurnActions, CommandPlayActions {
+public final class TurnEngine implements TurnActions, CommandPlayActions, FavorActions {
     static final int DEFUSES_TO_WIN = 4;
 
     private final GameState state;
@@ -315,6 +315,16 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
         discardPile.discardAll(List.of(lower, higher));
         player.addCard(stolen);
         return PlayResult.continueTurn(List.of());
+    }
+
+    @Override
+    public List<CardType> getFavorChoices(int respondingPlayerIndex) {
+        return List.of();
+    }
+
+    @Override
+    public PlayResult submitFavorGift(int respondingPlayerIndex, int giftHandIndex) {
+        return PlayResult.rejected(PlayFailure.NO_PENDING_ACTION);
     }
 
     private void finishOneTurn() {

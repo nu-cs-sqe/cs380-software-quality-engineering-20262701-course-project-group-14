@@ -217,4 +217,15 @@ public class TurnEngineFavorTests {
         assertEquals(DefuseResult.NOT_AWAITING_DEFUSE, result);
         game.assertWaitingForGift();
     }
+
+    // TE-FV-12
+    @Test
+    public void GetFavorChoices_ByTarget_ReturnsTargetHand() {
+        FavorGame game = new FavorGame().started();
+
+        List<CardType> choices = game.engine.getFavorChoices(1);
+
+        assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), choices);
+        game.assertWaitingForGift();
+    }
 }
