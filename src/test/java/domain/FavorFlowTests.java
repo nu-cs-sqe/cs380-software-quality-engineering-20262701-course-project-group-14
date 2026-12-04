@@ -269,4 +269,19 @@ public class FavorFlowTests {
         assertEquals(List.of(CardType.SKIP), typesOf(a));
         assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(b));
     }
+
+    // FF-18
+    @Test
+    public void SubmitGift_AfterGiftWasGiven_RejectsWithoutChange() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK, CardType.TACOCAT);
+        FavorFlow flow = new FavorFlow(a, b, 1);
+        flow.submitGift(1, 0);
+
+        PlayResult result = flow.submitGift(1, 0);
+
+        assertRejected(PlayFailure.NO_PENDING_ACTION, result);
+        assertEquals(List.of(CardType.SKIP, CardType.ATTACK), typesOf(a));
+        assertEquals(List.of(CardType.TACOCAT), typesOf(b));
+    }
 }
