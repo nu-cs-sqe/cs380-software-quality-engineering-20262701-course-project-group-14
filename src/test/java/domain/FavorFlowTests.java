@@ -90,4 +90,17 @@ public class FavorFlowTests {
 
         assertEquals("Target must not be null.", exception.getMessage());
     }
+
+    // FF-06
+    @Test
+    public void Create_RequesterAsTarget_Throws() {
+        Player a = playerWith("A", CardType.SKIP);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> new FavorFlow(a, a, 0)
+        );
+
+        assertEquals("Target must be another player.", exception.getMessage());
+    }
 }
