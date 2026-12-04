@@ -258,20 +258,30 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
     }
 
     private PlayResult playFavor(Player player, int handIndex, int seat) {
-        List<Player> players = state.getPlayers();
-        if (seat >= players.size()) {
-            return PlayResult.rejected(PlayFailure.INVALID_TARGET);
+        PlayFailure failure = targetFailure(player, seat);
+        if (failure != PlayFailure.NONE) {
+            return PlayResult.rejected(failure);
         }
-        Player target = players.get(seat);
-        if (target == player || target.isEliminated()) {
-            return PlayResult.rejected(PlayFailure.INVALID_TARGET);
-        }
-        if (target.getHand().isEmpty()) {
-            return PlayResult.rejected(PlayFailure.TARGET_HAND_EMPTY);
-        }
+        Player target = state.getPlayers().get(seat);
         discardPile.discard(player.removeCardAt(handIndex));
         pendingAction = new FavorFlow(player, target, seat);
         return PlayResult.awaitingFavorGift();
+    }
+
+    // Returns NONE when the seat holds another player who is still in the game and has cards.
+    private PlayFailure targetFailure(Player player, int seat) {
+        List<Player> players = state.getPlayers();
+        if (seat >= players.size()) {
+            return PlayFailure.INVALID_TARGET;
+        }
+        Player target = players.get(seat);
+        if (target == player || target.isEliminated()) {
+            return PlayFailure.INVALID_TARGET;
+        }
+        if (target.getHand().isEmpty()) {
+            return PlayFailure.TARGET_HAND_EMPTY;
+        }
+        return PlayFailure.NONE;
     }
 
     private PlayResult playCatPair(PlayCommand command) {
@@ -296,20 +306,12 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
     }
 
     private PlayResult transferCatPair(Player player, int seat, int first, int second) {
-        List<Player> players = state.getPlayers();
-        if (seat >= players.size()) {
-            return PlayResult.rejected(PlayFailure.INVALID_TARGET);
+        PlayFailure failure = targetFailure(player, seat);
+        if (failure != PlayFailure.NONE) {
+            return PlayResult.rejected(failure);
         }
-        Player target = players.get(seat);
-        if (target == player || target.isEliminated()) {
-            return PlayResult.rejected(PlayFailure.INVALID_TARGET);
-        }
-        int targetHandSize = target.getHand().size();
-        if (targetHandSize == 0) {
-            return PlayResult.rejected(PlayFailure.TARGET_HAND_EMPTY);
-        }
-        int stolenIndex = random.nextInt(targetHandSize);
-        Card stolen = target.removeCardAt(stolenIndex);
+        Player target = state.getPlayers().get(seat);
+        Card stolen = target.removeCardAt(random.nextInt(target.getHand().size()));
         Card higher = player.removeCardAt(Math.max(first, second));
         Card lower = player.removeCardAt(Math.min(first, second));
         discardPile.discardAll(List.of(lower, higher));
