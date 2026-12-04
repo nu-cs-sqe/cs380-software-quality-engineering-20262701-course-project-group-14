@@ -9,7 +9,7 @@ final class FavorFlow implements PendingAction {
 
     FavorFlow(Player requester, Player target, int targetIndex) {
         this.requester = Objects.requireNonNull(requester, "Requester must not be null.");
-        this.target = target;
+        this.target = Objects.requireNonNull(target, "Target must not be null.");
         validateTarget(targetIndex);
         this.targetIndex = targetIndex;
     }
