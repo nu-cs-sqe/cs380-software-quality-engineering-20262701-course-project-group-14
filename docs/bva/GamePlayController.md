@@ -155,3 +155,28 @@ seat changes and the game is not over. These cases use the real turn engine from
 `HandoffJavaFxSmokeTests` checks the real view: after a draw passes the turn, the
 handoff screen covers the table and the next player's table stays hidden until
 the ready button is pressed.
+
+## Favor (`handlePlayCard(int)`, `handleDraw()`)
+
+A view that implements `FavorViewPort` lets the current player choose a
+target, and lets the target choose which card to give. Before the gift
+picker opens, the handoff screen passes the computer to the target; after a
+valid gift it passes the computer back. Closing a chooser plays or gives
+nothing. GPC-FV-01 to GPC-FV-09 use the real turn engine from
+`TurnEngineFactory`; players are Ada, Bo and (when present) Cy, and Ada is
+current. GPC-FV-10 to GPC-FV-12 use a stub that returns the given result.
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GPC-FV-01 | Ada is current with `[FAVOR, SKIP]`; Bo holds `[ATTACK, TACOCAT]`; Cy holds no cards. | Click hand index `0`, then close the target chooser. | The target chooser receives only seat `1`; nothing is played, rendered or shown. | :x: |
+| GPC-FV-02 | Ada holds `[FAVOR]`; Bo, the only opponent, holds no cards. | Click hand index `0`. | Shows `play.card-not-playable` without opening the target chooser or playing a card. | :x: |
+| GPC-FV-03 | Same as GPC-FV-01. | Click `0`, choose seat `1`, then close the gift picker. | Plays Favor on Bo and renders the waiting snapshot; shows the handoff screen for `Bo`, then the gift picker with giver Bo and `[ATTACK, TACOCAT]`. The Favor stays pending. | :x: |
+| GPC-FV-04 | Same as GPC-FV-01. | Click `0`, then return seat `0` from the target chooser. | Plays nothing, because seat `0` was not offered. | :x: |
+| GPC-FV-05 | Same as GPC-FV-01. | Click `0`, choose seat `1`, then pick gift index `1`. | Bo gives Tacocat: shows `favor.gift-given`, renders Ada's turn in `ACTIONS_ALLOWED`, then shows the handoff screen for `Ada`. Ada holds `[SKIP, TACOCAT]`. | :x: |
+| GPC-FV-06 | Same as GPC-FV-01. | Click `0`, choose seat `1`, then pick gift index `2` (Bo's hand size). | Shows `play.invalid-hand-index` and renders the waiting snapshot; no handoff back to Ada; the Favor stays pending. | :x: |
+| GPC-FV-07 | Ada's Favor on Bo is pending after the gift picker was closed. | Click hand index `0`, then pick gift index `0`. | Does not play a card; shows the handoff screen for `Bo` and the gift picker again. Bo gives Attack and the turn returns to Ada. | :x: |
+| GPC-FV-08 | Ada's Favor on Bo is pending after the gift picker was closed. | Draw. | Shows `draw.pending-action`, renders the waiting snapshot, then shows the handoff screen for `Bo` and the gift picker again. | :x: |
+| GPC-FV-09 | Ada holds `[FAVOR, SKIP]`; the view has no Favor chooser. | Click hand index `0`. | The engine rejects the untargeted Favor; shows `play.card-not-playable` and renders. Nothing changes. | :x: |
+| GPC-FV-10 | `playCard` rejects with `ACTION_PENDING`. | Click hand index `0`. | Shows `play.action-pending` and renders the latest snapshot. | :x: |
+| GPC-FV-11 | `playCard` rejects with `NO_PENDING_ACTION`. | Click hand index `0`. | Shows `play.card-not-playable` and renders the latest snapshot. | :x: |
+| GPC-FV-12 | `playCard` rejects with `INVALID_RESPONDER`. | Click hand index `0`. | Shows `play.card-not-playable` and renders the latest snapshot. | :x: |
