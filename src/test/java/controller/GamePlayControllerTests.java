@@ -649,6 +649,20 @@ public class GamePlayControllerTests {
         assertEquals(1, ((StubActions) actions).playedHandIndex);
     }
 
+    @Test
+    public void HandlePlay_SecondCardNotOffered_OpensNoTargetChooser() {
+        PairActions actions = new PairActions(catPairSnapshot(playerWith("Target", CardType.ATTACK)));
+        PairRecordingView view = new PairRecordingView();
+        view.secondCard = OptionalInt.of(1);
+
+        new GamePlayController(actions, view).handlePlayCard(0);
+
+        assertEquals(List.of(2), view.matchingHandIndices);
+        assertNull(view.targetCandidates);
+        assertEquals(0, actions.commandCalls);
+        assertEquals(0, ((StubActions) actions).playCardCalls);
+    }
+
     private static GameSnapshot catPairSnapshot(Player... others) {
         List<Player> players = new ArrayList<>();
         players.add(playerWith("Player 1", CardType.TACOCAT, CardType.SKIP,

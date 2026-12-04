@@ -96,6 +96,7 @@ the public controller entry. Each cancellation case starts with a fresh fixture.
 | GPC-CAT-13 | The pair chooser is connected, but the turn actions do not accept play commands. | Click hand index `0` (`TACOCAT` with a match). | Does not open the pair chooser; submits the single-card play and shows `play.card-not-playable`. | :white_check_mark: |
 | GPC-CAT-14 | The current hand is `[TACOCAT, SKIP, TACOCAT, BEARD_CAT]` and the pair chooser is connected. | Click hand index `-1`. | Does not open the pair chooser; submits the single-card play with index `-1` and shows `play.invalid-hand-index`. | :white_check_mark: |
 | GPC-CAT-15 | The current hand is `[TACOCAT, SKIP, TACOCAT, BEARD_CAT]` and the pair chooser is connected. | Click hand index `1` (`SKIP`). | Does not open the pair chooser; submits the single-card play with index `1`. | :white_check_mark: |
+| GPC-CAT-16 | The current hand is `[TACOCAT, SKIP, TACOCAT, BEARD_CAT]`; only index `2` matches. | Click index `0`, then return index `1` from the second-card selection. | Opens no target chooser and submits no play, because index `1` was not offered. | :white_check_mark: |
 
 Use the same interaction for all five Cat Card types. Cover the production
 assembly and all five types in [W9-IT05](../testing/cat-pair-integration.md).
