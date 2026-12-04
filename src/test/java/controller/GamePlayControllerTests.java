@@ -737,6 +737,17 @@ public class GamePlayControllerTests {
     }
 
     @Test
+    public void HandleReturnToSetup_AfterGameOverWithoutCallback_DoesNothing() {
+        TurnActions actions = gameOverActions(CardType.SKIP);
+        RecordingView view = new RecordingView();
+
+        new GamePlayController(actions, view).handleReturnToSetup();
+
+        assertEquals(0, view.renderCalls);
+        assertNull(view.messageKey);
+    }
+
+    @Test
     public void HandleReturnToSetup_WhilePlaying_DoesNotNavigate() {
         StubActions actions = new StubActions(createSnapshot(7));
         RecordingView view = new RecordingView();
