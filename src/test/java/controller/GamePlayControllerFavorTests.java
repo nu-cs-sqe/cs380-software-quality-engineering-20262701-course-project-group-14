@@ -5,8 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import domain.Card;
 import domain.CardType;
 import domain.Deck;
+import domain.DefuseResult;
+import domain.DrawResult;
 import domain.GameSnapshot;
 import domain.GameState;
+import domain.PlayFailure;
+import domain.PlayResult;
 import domain.Player;
 import domain.PlayerSummary;
 import domain.TurnActions;
@@ -150,6 +154,18 @@ public class GamePlayControllerFavorTests {
         assertEquals(List.of(CardType.FAVOR, CardType.SKIP), typesOf(ada));
     }
 
+    // GPC-FV-10
+    @Test
+    public void HandlePlay_ActionPending_ShowsActionPendingMessage() {
+        PlainView view = new PlainView();
+
+        new GamePlayController(new RejectingActions(PlayFailure.ACTION_PENDING), view)
+                .handlePlayCard(0);
+
+        assertEquals(List.of("message:play.action-pending", "render:Ada:ACTIONS_ALLOWED"),
+                view.events);
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
@@ -252,6 +268,41 @@ public class GamePlayControllerFavorTests {
         public void showHandoff(String nextPlayerName, Runnable onReady) {
             events.add("handoff:" + nextPlayerName);
             onReady.run();
+        }
+    }
+
+    /** Rejects every play with one failure; Ada is current with [SKIP]. */
+    private static final class RejectingActions implements TurnActions {
+        private final PlayFailure failure;
+
+        private RejectingActions(PlayFailure failure) {
+            this.failure = failure;
+        }
+
+        @Override
+        public DrawResult draw() {
+            throw new AssertionError("No draw is expected.");
+        }
+
+        @Override
+        public PlayResult playCard(int handIndex) {
+            return PlayResult.rejected(failure);
+        }
+
+        @Override
+        public DefuseResult resolveDefuse(int position) {
+            throw new AssertionError("No Defuse is expected.");
+        }
+
+        @Override
+        public TurnPhase getPhase() {
+            return TurnPhase.ACTIONS_ALLOWED;
+        }
+
+        @Override
+        public GameSnapshot getSnapshot() {
+            return GameSnapshot.create("Ada", List.of(CardType.SKIP), 3, 0, 2,
+                    TurnPhase.ACTIONS_ALLOWED);
         }
     }
 }
