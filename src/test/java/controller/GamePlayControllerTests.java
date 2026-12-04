@@ -610,6 +610,19 @@ public class GamePlayControllerTests {
         assertEquals(0, ((RecordingView) view).renderCalls);
     }
 
+    @Test
+    public void HandlePlay_CatCardWithoutCommandActions_UsesSingleCardPlay() {
+        StubActions actions = new StubActions(catPairSnapshot());
+        actions.playResult = PlayResult.rejected(PlayFailure.INVALID_SELECTION);
+        PairRecordingView view = new PairRecordingView();
+
+        new GamePlayController(actions, view).handlePlayCard(0);
+
+        assertNull(view.matchingHandIndices);
+        assertEquals(1, actions.playCardCalls);
+        assertEquals("play.card-not-playable", ((RecordingView) view).messageKey);
+    }
+
     private static GameSnapshot catPairSnapshot(Player... others) {
         List<Player> players = new ArrayList<>();
         players.add(playerWith("Player 1", CardType.TACOCAT, CardType.SKIP,
