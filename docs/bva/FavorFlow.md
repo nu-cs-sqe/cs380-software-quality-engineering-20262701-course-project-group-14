@@ -17,7 +17,7 @@ slot from #56 is on `main`.
 | FF-01 | A holds `[SKIP]`; B holds `[ATTACK, TACOCAT]`. | `requester = A`, `target = B`, `targetIndex = 1` | Phase is `AWAITING_FAVOR_GIFT`; target index is `1`; both hands are unchanged. | :white_check_mark: |
 | FF-02 | A holds `[SKIP]`; B holds `[ATTACK]`. | `targetIndex = 0` (smallest seat) | Target index is `0`. | :white_check_mark: |
 | FF-03 | A holds `[SKIP]`; B holds `[ATTACK]`. | `targetIndex = -1` | Throws `IllegalArgumentException` with `"Target index must not be negative."` | :white_check_mark: |
-| FF-04 | B holds `[ATTACK]`. | `requester = null` | Throws `NullPointerException` with `"Requester must not be null."` | :x: |
+| FF-04 | B holds `[ATTACK]`. | `requester = null` | Throws `NullPointerException` with `"Requester must not be null."` | :white_check_mark: |
 | FF-05 | A holds `[SKIP]`. | `target = null` | Throws `NullPointerException` with `"Target must not be null."` | :x: |
 | FF-06 | A holds `[SKIP]`. | `requester = A`, `target = A`, `targetIndex = 0` | Throws `IllegalArgumentException` with `"Target must be another player."` | :x: |
 | FF-07 | A holds `[SKIP]`; B is eliminated and holds `[ATTACK]`. | `target = B` | Throws `IllegalArgumentException` with `"Target must still be in the game."` | :x: |

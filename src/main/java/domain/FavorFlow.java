@@ -1,12 +1,14 @@
 package domain;
 
+import java.util.Objects;
+
 final class FavorFlow implements PendingAction {
     private final Player requester;
     private final Player target;
     private final int targetIndex;
 
     FavorFlow(Player requester, Player target, int targetIndex) {
-        this.requester = requester;
+        this.requester = Objects.requireNonNull(requester, "Requester must not be null.");
         this.target = target;
         validateTarget(targetIndex);
         this.targetIndex = targetIndex;
