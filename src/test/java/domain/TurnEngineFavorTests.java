@@ -7,6 +7,7 @@ import java.util.OptionalInt;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TurnEngineFavorTests {
 
@@ -227,5 +228,15 @@ public class TurnEngineFavorTests {
 
         assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), choices);
         game.assertWaitingForGift();
+    }
+
+    // TE-FV-13
+    @Test
+    public void GetFavorChoices_ByRequester_ReturnsEmptyList() {
+        FavorGame game = new FavorGame().started();
+
+        List<CardType> choices = game.engine.getFavorChoices(0);
+
+        assertTrue(choices.isEmpty());
     }
 }
