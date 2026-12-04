@@ -43,3 +43,9 @@
 |---|---|---|---|---|
 | DR-08 | A normal-card result exists. | None | Returns an `Optional` containing the drawn card type. | :white_check_mark: (implemented in DR-01) |
 | DR-09 | A result without a normal drawn card exists. | None | Returns `Optional.empty()` and never returns `null`. | :white_check_mark: (implemented in DR-03 through DR-06) |
+
+## Method under test: `rejectedPendingAction()`
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| DR-10 | No result exists. | None | Returns a result whose status is `REJECTED_PENDING_ACTION` and whose drawn-card type is `Optional.empty()`. | :white_check_mark: |

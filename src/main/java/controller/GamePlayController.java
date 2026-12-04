@@ -5,10 +5,12 @@ import domain.CommandPlayActions;
 import domain.DefuseResult;
 import domain.DrawResult;
 import domain.DrawStatus;
+import domain.FavorActions;
 import domain.GameSnapshot;
 import domain.PlayCommand;
 import domain.PlayFailure;
 import domain.PlayResult;
+import domain.PlayStatus;
 import domain.PlayerSummary;
 import domain.TurnActions;
 import domain.TurnPhase;
@@ -67,6 +69,9 @@ public final class GamePlayController {
         if (result.getStatus() == DrawStatus.DEFUSE_POSITION_REQUIRED) {
             requestDefusePosition(snapshot);
         }
+        if (supportsFavor() && snapshot.getPhase() == TurnPhase.AWAITING_FAVOR_GIFT) {
+            requestFavorGift(snapshot);
+        }
     }
 
     public void handleChooseDefusePosition() {
@@ -74,7 +79,7 @@ public final class GamePlayController {
     }
 
     public void handlePlayCard(int handIndex) {
-        if (requestCatPair(handIndex)) {
+        if (resumeFavorGift() || requestFavor(handIndex) || requestCatPair(handIndex)) {
             return;
         }
         GameSnapshot before = actions.getSnapshot();
@@ -108,6 +113,94 @@ public final class GamePlayController {
         GameSnapshot snapshot = actions.getSnapshot();
         view.render(snapshot);
         showHandoffIfTurnPassed(previousSeat, snapshot);
+    }
+
+    private boolean resumeFavorGift() {
+        if (!supportsFavor()) {
+            return false;
+        }
+        GameSnapshot snapshot = actions.getSnapshot();
+        if (snapshot.getPhase() != TurnPhase.AWAITING_FAVOR_GIFT) {
+            return false;
+        }
+        requestFavorGift(snapshot);
+        return true;
+    }
+
+    private boolean supportsFavor() {
+        return view instanceof FavorViewPort
+                && actions instanceof CommandPlayActions
+                && actions instanceof FavorActions;
+    }
+
+    private boolean requestFavor(int handIndex) {
+        if (!supportsFavor()) {
+            return false;
+        }
+        GameSnapshot snapshot = actions.getSnapshot();
+        List<CardType> hand = snapshot.getCurrentPlayerHand();
+        if (snapshot.getPhase() != TurnPhase.ACTIONS_ALLOWED
+                || handIndex < 0 || handIndex >= hand.size()
+                || hand.get(handIndex) != CardType.FAVOR) {
+            return false;
+        }
+        List<PlayerSummary> targets = eligibleTargets(snapshot);
+        if (targets.isEmpty()) {
+            showPlayFailure(PlayFailure.TARGET_HAND_EMPTY);
+            return true;
+        }
+        OptionalInt target = ((FavorViewPort) view).requestTargetPlayer(targets);
+        if (target.isPresent() && includesSeat(targets, target.getAsInt())) {
+            playFavor(snapshot, handIndex, target.getAsInt());
+        }
+        return true;
+    }
+
+    private void playFavor(GameSnapshot before, int handIndex, int seat) {
+        CommandPlayActions commandActions = (CommandPlayActions) actions;
+        PlayResult result = commandActions.playCard(PlayCommand.targeted(handIndex, seat));
+        if (result.getStatus() != PlayStatus.AWAITING_FAVOR_GIFT) {
+            presentPlayResult(before.getCurrentPlayerIndex(), result);
+            return;
+        }
+        GameSnapshot waiting = actions.getSnapshot();
+        view.render(waiting);
+        requestFavorGift(waiting);
+    }
+
+    private void requestFavorGift(GameSnapshot snapshot) {
+        PlayerSummary giver = snapshot.getPlayers().get(
+                snapshot.getPendingFavorTargetIndex().orElseThrow());
+        handOffTo(giver.getName(), () -> askForGift(giver));
+    }
+
+    private void handOffTo(String playerName, Runnable onReady) {
+        if (view instanceof HandoffViewPort) {
+            ((HandoffViewPort) view).showHandoff(playerName, onReady);
+        } else {
+            onReady.run();
+        }
+    }
+
+    private void askForGift(PlayerSummary giver) {
+        FavorActions favorActions = (FavorActions) actions;
+        int seat = giver.getPlayerIndex();
+        OptionalInt gift = ((FavorViewPort) view).requestFavorGift(
+                giver, favorActions.getFavorChoices(seat));
+        if (gift.isEmpty()) {
+            return;
+        }
+        PlayResult result = favorActions.submitFavorGift(seat, gift.getAsInt());
+        showPlayFailure(result.getFailure());
+        boolean given = result.getStatus() == PlayStatus.CONTINUE_TURN;
+        if (given) {
+            view.showMessage("favor.gift-given");
+        }
+        GameSnapshot after = actions.getSnapshot();
+        view.render(after);
+        if (given) {
+            handOffTo(after.getCurrentPlayerName(), () -> { });
+        }
     }
 
     private boolean requestCatPair(int handIndex) {
@@ -212,6 +305,8 @@ public final class GamePlayController {
                 return "draw.empty-deck";
             case REJECTED_PENDING_DEFUSE:
                 return "draw.pending-defuse";
+            case REJECTED_PENDING_ACTION:
+                return "draw.pending-action";
             case PLAYER_ELIMINATED:
                 return "draw.player-eliminated";
             case DEFUSE_POSITION_REQUIRED:
@@ -233,11 +328,15 @@ public final class GamePlayController {
             case INVALID_SELECTION:
             case INVALID_TARGET:
             case TARGET_HAND_EMPTY:
+            case NO_PENDING_ACTION:
+            case INVALID_RESPONDER:
                 return "play.card-not-playable";
             case PRECONDITION_NOT_MET:
                 return "play.precondition-not-met";
             case DEFUSE_RESOLUTION_REQUIRED:
                 return "play.defuse-required";
+            case ACTION_PENDING:
+                return "play.action-pending";
             case NONE:
                 return null;
             default:

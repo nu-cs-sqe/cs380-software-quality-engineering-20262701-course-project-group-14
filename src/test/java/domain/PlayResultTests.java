@@ -184,4 +184,13 @@ public class PlayResultTests {
         );
     }
 
+    // PR-16
+    @Test
+    public void AwaitingFavorGift_ReturnsWaitingStatusWithoutFailure() {
+        PlayResult result = PlayResult.awaitingFavorGift();
+
+        assertEquals(PlayStatus.AWAITING_FAVOR_GIFT, result.getStatus());
+        assertEquals(PlayFailure.NONE, result.getFailure());
+        assertEquals(List.of(), result.getRevealedCards());
+    }
 }

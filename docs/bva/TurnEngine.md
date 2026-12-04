@@ -157,3 +157,34 @@ for a Defuse position and moves the Kitten to the bottom of the deck.
 | TE-DM-02 | Two players; no Defuse completed yet. | Player 1 defuses a first Kitten | Returns `DEFUSED`; the game continues and Player 2 becomes current. | :white_check_mark: |
 | TE-DM-03 | Two players; Player 1 has completed three Defuses. | Player 2 defuses a first Kitten | The game continues: counts are per player, so four Defuses in total by different players do not end the game. | :white_check_mark: |
 | TE-DM-04 | Two players; Player 1 has completed two Defuses. | Player 1 defuses a third Kitten | Returns `DEFUSED`; one below the threshold, so the game continues and Player 2 becomes current. | :white_check_mark: |
+
+## Favor (`playCard(PlayCommand)`, `getFavorChoices(int)`, `submitFavorGift(int, int)`)
+
+Players A, B and C sit at seats 0, 1 and 2; A is current. Playing Favor puts a
+`FavorFlow` (see `FavorFlow.md`) in the pending-action slot until the target gives
+a card. The cases use the real resolver, `AttackEffect` and `SkipEffect`. "Nothing
+changes" means hands, deck, discard pile, phase and current player stay the same.
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| TE-FV-01 | Phase is `ACTIONS_ALLOWED`; A holds `[FAVOR, SKIP]`; B holds `[ATTACK, TACOCAT]`. | `playCard(PlayCommand.targeted(0, 1))` | Returns `AWAITING_FAVOR_GIFT`; Favor leaves A's hand and is the newest discard; phase is `AWAITING_FAVOR_GIFT`; the snapshot's pending Favor target is `1`; A stays current with one turn left; B's hand and the deck are unchanged. | :white_check_mark: |
+| TE-FV-02 | Same as TE-FV-01. | `playCard(0)` (Favor without a target) | Returns `REJECTED` with `INVALID_SELECTION`; nothing changes. | :white_check_mark: |
+| TE-FV-03 | Same as TE-FV-01. | `targeted(0, 0)` (A targets A) | Returns `REJECTED` with `INVALID_TARGET`; nothing changes. | :white_check_mark: |
+| TE-FV-04 | Same as TE-FV-01 (two seats). | `targeted(0, 2)` (one past the last seat) | Returns `REJECTED` with `INVALID_TARGET`; nothing changes. | :white_check_mark: |
+| TE-FV-05 | A holds `[FAVOR]`; B is eliminated and holds `[ATTACK]`; C holds `[SKIP]`. | `targeted(0, 1)` | Returns `REJECTED` with `INVALID_TARGET`; nothing changes. | :white_check_mark: |
+| TE-FV-06 | A holds `[FAVOR]`; B holds no cards. | `targeted(0, 1)` | Returns `REJECTED` with `TARGET_HAND_EMPTY`; nothing changes. | :white_check_mark: |
+| TE-FV-07 | Same as TE-FV-01. | `targeted(1, 1)` (Skip with a target) | Returns `REJECTED` with `INVALID_SELECTION`; nothing changes. | :white_check_mark: |
+| TE-FV-08 | A's Favor on B is pending. | `draw()` | Returns `REJECTED_PENDING_ACTION`; no card is drawn and the Favor stays pending. | :white_check_mark: |
+| TE-FV-09 | A's Favor on B is pending. | `playCard(0)` | Returns `REJECTED` with `ACTION_PENDING`; the Favor stays pending. | :white_check_mark: |
+| TE-FV-10 | A's Favor on B is pending. | `playCard(-1)` | Returns `REJECTED` with `ACTION_PENDING`; the Favor stays pending. | :white_check_mark: |
+| TE-FV-11 | A's Favor on B is pending. | `resolveDefuse(0)` | Returns `NOT_AWAITING_DEFUSE`; the Favor stays pending. | :white_check_mark: |
+| TE-FV-12 | A's Favor on B is pending. | `getFavorChoices(1)` (B) | Returns `[ATTACK, TACOCAT]`; the Favor stays pending. | :white_check_mark: |
+| TE-FV-13 | A's Favor on B is pending. | `getFavorChoices(0)` (A) | Returns an empty list. | :white_check_mark: |
+| TE-FV-14 | Phase is `ACTIONS_ALLOWED`; no Favor is pending. | `getFavorChoices(1)` | Returns an empty list; nothing changes. | :white_check_mark: |
+| TE-FV-15 | A's Favor on B is pending. | `submitFavorGift(1, 1)`, then `draw()` | Returns `CONTINUE_TURN`; A holds `[SKIP, TACOCAT]`; B holds `[ATTACK]`; phase is `ACTIONS_ALLOWED` with no pending target; A stays current with one turn left and can then draw, which passes the turn to B. | :white_check_mark: |
+| TE-FV-16 | A's Favor on B is pending. | `submitFavorGift(0, 0)` (A) | Returns `REJECTED` with `INVALID_RESPONDER`; the Favor stays pending. | :white_check_mark: |
+| TE-FV-17 | A's Favor on B is pending. | `submitFavorGift(1, 2)` (B's hand size) | Returns `REJECTED` with `INVALID_HAND_INDEX`; the Favor stays pending. | :white_check_mark: |
+| TE-FV-18 | Phase is `ACTIONS_ALLOWED`; no Favor is pending. | `submitFavorGift(1, 0)` | Returns `REJECTED` with `NO_PENDING_ACTION`; nothing changes. | :white_check_mark: |
+| TE-FV-19 | A holds `[DEFUSE, FAVOR]` and drew a Kitten; a Defuse position is pending. | `submitFavorGift(1, 0)` | Returns `REJECTED` with `NO_PENDING_ACTION`; the Defuse stays pending and B's hand is unchanged. | :white_check_mark: |
+| TE-FV-20 | A drew a Kitten without a Defuse; the game is over. | `submitFavorGift(1, 0)` | Returns `REJECTED` with `GAME_OVER`; B's hand is unchanged. | :white_check_mark: |
+| TE-FV-21 | A played Attack, so B is current with two turns; B holds `[FAVOR]`; C holds `[TACOCAT]`. | B plays `targeted(0, 2)`, then C calls `submitFavorGift(2, 0)` | While pending and after the gift, B stays current with two turns left; B holds `[TACOCAT]`. | :white_check_mark: |

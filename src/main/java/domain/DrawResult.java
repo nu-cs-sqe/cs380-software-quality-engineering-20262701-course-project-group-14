@@ -65,4 +65,11 @@ public final class DrawResult {
         );
     }
 
+    public static DrawResult rejectedPendingAction() {
+        return new DrawResult(
+                DrawStatus.REJECTED_PENDING_ACTION,
+                null
+        );
+    }
+
 }

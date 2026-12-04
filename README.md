@@ -98,14 +98,12 @@ English (default) and Simplified Chinese, chosen on the setup screen. See
 - `GamePlayController`: the `default` branch of the Defuse result switch
   is unreachable, because every `DefuseResult` value has its own case. It
   throws `IllegalStateException` as a guard for new enum values.
-- `GamePlayController`: the draw status and play failure switches do not
-  handle the values for actions that wait for a Nope response yet:
-  `DrawStatus.REJECTED_PENDING_ACTION` and the `PlayFailure` values
-  `ACTION_PENDING`, `NO_PENDING_ACTION`, `INVALID_RESPONDER` and
-  `NOPE_NOT_FOUND`. For these values the `default` branch is reachable and
-  throws `IllegalStateException`. No code on `main` returns them yet, so
-  the tests do not cover these branches. They get cases when Nope is
-  implemented.
+- `GamePlayController`: the play failure switch does not handle
+  `PlayFailure.NOPE_NOT_FOUND` yet. For this value the `default` branch is
+  reachable and throws `IllegalStateException`. No code on `main` returns it
+  yet, so the tests do not cover this branch. It gets a case when Nope is
+  implemented. The draw status switch's `default` branch is unreachable,
+  because every `DrawStatus` value has its own case.
 - `NopeDecision`: the contract for Nope, which is not implemented yet. It
   is covered once Nope is implemented.
 ### Mutation Testing

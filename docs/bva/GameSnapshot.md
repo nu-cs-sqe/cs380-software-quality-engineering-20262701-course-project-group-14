@@ -94,3 +94,12 @@ These cases use the local draft-engine baseline for controller integration.
 | GSP-30 | The last opponent was eliminated through `TurnEngine`. | Read the terminal snapshot. | Returns `LAST_SURVIVOR`. | :white_check_mark: |
 | GSP-31 | Player 1 completed a fourth Defuse through `TurnEngine`. | Read the terminal snapshot. | Returns `DEFUSE_MASTER`. | :white_check_mark: |
 | GSP-32 | Player 1 completed a first Defuse; the game continues. | Read the gameplay snapshot. | Returns `Optional.empty()`. | :white_check_mark: |
+
+## Method under test: `getPendingFavorTargetIndex()`
+
+Present only while a Favor waits for its target (see `docs/design/card-action-contracts.md`).
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GSP-36 | A snapshot in `AWAITING_FAVOR_GIFT` was given the pending Favor target seat `1`. | None | Returns `OptionalInt.of(1)`. | :white_check_mark: |
+| GSP-37 | A snapshot was created with `create(...)` only. | None | Returns `OptionalInt.empty()`. | :white_check_mark: |

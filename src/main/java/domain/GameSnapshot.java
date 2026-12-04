@@ -17,6 +17,7 @@ public final class GameSnapshot {
     private final int remainingTurns;
     private final CardType topDiscard;
     private final WinReason winReason;
+    private final OptionalInt pendingFavorTarget;
 
     private GameSnapshot(
             String currentPlayerName,
@@ -37,6 +38,7 @@ public final class GameSnapshot {
         this.remainingTurns = phase == TurnPhase.GAME_OVER ? 0 : 1;
         this.topDiscard = null;
         this.winReason = null;
+        this.pendingFavorTarget = OptionalInt.empty();
     }
 
     private GameSnapshot(GameSnapshot base, List<PlayerSummary> players,
@@ -63,6 +65,22 @@ public final class GameSnapshot {
         this.remainingTurns = remainingTurns;
         this.topDiscard = topDiscard;
         this.winReason = winReason;
+        this.pendingFavorTarget = base.pendingFavorTarget;
+    }
+
+    private GameSnapshot(GameSnapshot base, OptionalInt pendingFavorTarget) {
+        this.currentPlayerName = base.currentPlayerName;
+        this.currentPlayerHand = base.currentPlayerHand;
+        this.deckSize = base.deckSize;
+        this.discardPileSize = base.discardPileSize;
+        this.alivePlayerCount = base.alivePlayerCount;
+        this.phase = base.phase;
+        this.players = base.players;
+        this.currentPlayerIndex = base.currentPlayerIndex;
+        this.remainingTurns = base.remainingTurns;
+        this.topDiscard = base.topDiscard;
+        this.winReason = base.winReason;
+        this.pendingFavorTarget = pendingFavorTarget;
     }
 
     GameSnapshot withTurnDetails(List<PlayerSummary> players, int currentPlayerIndex,
@@ -72,6 +90,11 @@ public final class GameSnapshot {
 
     GameSnapshot withTopDiscard(CardType newestDiscard) {
         return new GameSnapshot(this, players, currentPlayerIndex, remainingTurns, newestDiscard);
+    }
+
+    GameSnapshot withPendingFavorTarget(OptionalInt target) {
+        return new GameSnapshot(this, Objects.requireNonNull(
+                target, "Pending Favor target must not be null."));
     }
 
     GameSnapshot withWinReason(WinReason reason) {
@@ -177,6 +200,10 @@ public final class GameSnapshot {
 
     public Optional<WinReason> getWinReason() {
         return Optional.ofNullable(winReason);
+    }
+
+    public OptionalInt getPendingFavorTargetIndex() {
+        return pendingFavorTarget;
     }
 
     public int getRemainingTurns() {
