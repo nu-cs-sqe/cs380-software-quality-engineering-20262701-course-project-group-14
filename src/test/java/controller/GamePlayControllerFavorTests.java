@@ -272,6 +272,17 @@ public class GamePlayControllerFavorTests {
         assertEquals(List.of(CardType.FAVOR, CardType.SKIP), typesOf(table.ada));
     }
 
+    // GPC-FV-19
+    @Test
+    public void PlayCard_SkipWithFavorChooser_PlaysSkipWithoutChooser() {
+        FavorTable table = new FavorTable();
+
+        table.controller.handlePlayCard(1);
+
+        assertEquals(List.of("render:Bo:ACTIONS_ALLOWED", "handoff:Bo"), table.view.events);
+        assertEquals(List.of(CardType.FAVOR), typesOf(table.ada));
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
