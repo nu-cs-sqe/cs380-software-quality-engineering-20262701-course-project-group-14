@@ -327,7 +327,12 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
 
     @Override
     public PlayResult submitFavorGift(int respondingPlayerIndex, int giftHandIndex) {
-        return PlayResult.rejected(PlayFailure.NO_PENDING_ACTION);
+        PlayResult result = ((FavorFlow) pendingAction)
+                .submitGift(respondingPlayerIndex, giftHandIndex);
+        if (result.getStatus() == PlayStatus.CONTINUE_TURN) {
+            pendingAction = null;
+        }
+        return result;
     }
 
     private void finishOneTurn() {
