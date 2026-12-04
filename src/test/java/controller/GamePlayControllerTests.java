@@ -568,6 +568,101 @@ public class GamePlayControllerTests {
         assertEquals(0, actions.commandCalls);
     }
 
+    @Test
+    public void HandlePlay_IndexPastHandWithPairChooser_UsesSingleCardPlay() {
+        PairActions actions = new PairActions(catPairSnapshot());
+        ((StubActions) actions).playResult = PlayResult.rejected(PlayFailure.INVALID_HAND_INDEX);
+        PairRecordingView view = new PairRecordingView();
+
+        new GamePlayController(actions, view).handlePlayCard(4);
+
+        assertNull(view.matchingHandIndices);
+        assertEquals(1, ((StubActions) actions).playCardCalls);
+        assertEquals(4, ((StubActions) actions).playedHandIndex);
+        assertEquals("play.invalid-hand-index", ((RecordingView) view).messageKey);
+    }
+
+    @Test
+    public void HandlePlay_CatCardWithoutMatch_UsesSingleCardPlay() {
+        PairActions actions = new PairActions(catPairSnapshot());
+        PairRecordingView view = new PairRecordingView();
+
+        new GamePlayController(actions, view).handlePlayCard(3);
+
+        assertNull(view.matchingHandIndices);
+        assertEquals(1, ((StubActions) actions).playCardCalls);
+        assertEquals(3, ((StubActions) actions).playedHandIndex);
+        assertEquals("play.card-not-playable", ((RecordingView) view).messageKey);
+    }
+
+    @Test
+    public void HandlePlay_TargetSeatNotOffered_SubmitsNoPlay() {
+        PairActions actions = new PairActions(catPairSnapshot(playerWith("Target", CardType.ATTACK)));
+        PairRecordingView view = new PairRecordingView();
+        view.secondCard = OptionalInt.of(2);
+        view.targetSeat = OptionalInt.of(0);
+
+        new GamePlayController(actions, view).handlePlayCard(0);
+
+        assertEquals(1, view.targetCandidates.size());
+        assertEquals(0, actions.commandCalls);
+        assertEquals(0, ((StubActions) actions).playCardCalls);
+        assertEquals(0, ((RecordingView) view).renderCalls);
+    }
+
+    @Test
+    public void HandlePlay_CatCardWithoutCommandActions_UsesSingleCardPlay() {
+        StubActions actions = new StubActions(catPairSnapshot());
+        actions.playResult = PlayResult.rejected(PlayFailure.INVALID_SELECTION);
+        PairRecordingView view = new PairRecordingView();
+
+        new GamePlayController(actions, view).handlePlayCard(0);
+
+        assertNull(view.matchingHandIndices);
+        assertEquals(1, actions.playCardCalls);
+        assertEquals("play.card-not-playable", ((RecordingView) view).messageKey);
+    }
+
+    @Test
+    public void HandlePlay_NegativeIndexWithPairChooser_UsesSingleCardPlay() {
+        PairActions actions = new PairActions(catPairSnapshot());
+        ((StubActions) actions).playResult = PlayResult.rejected(PlayFailure.INVALID_HAND_INDEX);
+        PairRecordingView view = new PairRecordingView();
+
+        new GamePlayController(actions, view).handlePlayCard(-1);
+
+        assertNull(view.matchingHandIndices);
+        assertEquals(-1, ((StubActions) actions).playedHandIndex);
+        assertEquals("play.invalid-hand-index", ((RecordingView) view).messageKey);
+    }
+
+    @Test
+    public void HandlePlay_NonCatCardWithPairChooser_UsesSingleCardPlay() {
+        PairActions actions = new PairActions(catPairSnapshot());
+        ((StubActions) actions).playResult = PlayResult.continueTurn(List.of());
+        PairRecordingView view = new PairRecordingView();
+
+        new GamePlayController(actions, view).handlePlayCard(1);
+
+        assertNull(view.matchingHandIndices);
+        assertEquals(1, ((StubActions) actions).playCardCalls);
+        assertEquals(1, ((StubActions) actions).playedHandIndex);
+    }
+
+    @Test
+    public void HandlePlay_SecondCardNotOffered_OpensNoTargetChooser() {
+        PairActions actions = new PairActions(catPairSnapshot(playerWith("Target", CardType.ATTACK)));
+        PairRecordingView view = new PairRecordingView();
+        view.secondCard = OptionalInt.of(1);
+
+        new GamePlayController(actions, view).handlePlayCard(0);
+
+        assertEquals(List.of(2), view.matchingHandIndices);
+        assertNull(view.targetCandidates);
+        assertEquals(0, actions.commandCalls);
+        assertEquals(0, ((StubActions) actions).playCardCalls);
+    }
+
     private static GameSnapshot catPairSnapshot(Player... others) {
         List<Player> players = new ArrayList<>();
         players.add(playerWith("Player 1", CardType.TACOCAT, CardType.SKIP,
@@ -632,6 +727,77 @@ public class GamePlayControllerTests {
             targetCandidates = List.copyOf(candidates);
             return targetSeat;
         }
+    }
+
+    @Test
+    public void HandleDraw_AfterGameOver_ShowsGameOverAndRendersFinalSnapshot() {
+        TurnActions actions = gameOverActions(CardType.SKIP);
+        RecordingView view = new RecordingView();
+
+        new GamePlayController(actions, view).handleDraw();
+
+        assertEquals("game.over", view.messageKey);
+        assertEquals(1, view.renderCalls);
+        assertEquals(TurnPhase.GAME_OVER, view.renderedSnapshot.getPhase());
+        assertEquals("Winner", view.renderedSnapshot.getCurrentPlayerName());
+        assertEquals(0, view.positionRequestCalls);
+    }
+
+    private static TurnActions gameOverActions(CardType... winnerHand) {
+        Deck deck = new Deck();
+        deck.insertAt(new Card(CardType.EXPLODING_KITTEN), 0);
+        TurnActions actions = TurnEngineFactory.create(new GameState(
+                List.of(playerWith("Player 1"), playerWith("Winner", winnerHand)), deck));
+        actions.draw();
+        return actions;
+    }
+
+    @Test
+    public void HandlePlay_CatCardAfterGameOver_ShowsGameOverWithoutPairChooser() {
+        TurnActions actions = gameOverActions(CardType.TACOCAT, CardType.TACOCAT);
+        PairRecordingView view = new PairRecordingView();
+
+        new GamePlayController(actions, view).handlePlayCard(0);
+
+        assertNull(view.matchingHandIndices);
+        assertEquals("game.over", ((RecordingView) view).messageKey);
+        assertEquals(1, ((RecordingView) view).renderCalls);
+        assertEquals(TurnPhase.GAME_OVER, ((RecordingView) view).renderedSnapshot.getPhase());
+    }
+
+    @Test
+    public void ReturnToSetupEvent_AfterGameOver_RunsSetupCallbackOnce() {
+        TurnActions actions = gameOverActions(CardType.SKIP);
+        GameOverRecordingView view = new GameOverRecordingView();
+        GamePlayController controller = new GamePlayController(actions, view);
+        List<String> events = new ArrayList<>();
+        controller.setOnReturnToSetup(() -> events.add("setup"));
+        controller.initialize();
+
+        view.returnToSetupAction.run();
+
+        assertEquals(List.of("setup"), events);
+    }
+
+    private static final class GameOverRecordingView extends RecordingView
+            implements GameOverViewPort {
+        private Runnable returnToSetupAction = () -> { };
+
+        @Override
+        public void setOnReturnToSetup(Runnable action) {
+            returnToSetupAction = action;
+        }
+    }
+
+    @Test
+    public void HandleReturnToSetup_AfterGameOverWithoutCallback_DoesNothing() {
+        TurnActions actions = gameOverActions(CardType.SKIP);
+        RecordingView view = new RecordingView();
+
+        new GamePlayController(actions, view).handleReturnToSetup();
+
+        assertEquals(0, view.renderCalls);
+        assertNull(view.messageKey);
     }
 
     @Test

@@ -90,6 +90,13 @@ the public controller entry. Each cancellation case starts with a fresh fixture.
 | GPC-CAT-07 | The legacy play entry rejects a single Cat Card with `INVALID_SELECTION`. | Click hand index `0` before the pair chooser is connected. | Shows the existing `play.card-not-playable` message and renders the latest snapshot. | :white_check_mark: |
 | GPC-CAT-08 | The selected target's hand empties before submission and the engine returns `TARGET_HAND_EMPTY`. | Confirm the original choices. | Shows the existing rejection feedback, renders the latest snapshot, and submits once. | :white_check_mark: |
 | GPC-CAT-09 | A second Cat Card matches and all other active players are empty-handed. | Choose the second card. | Shows the existing rejection feedback without opening a target chooser or submitting a play. | :white_check_mark: |
+| GPC-CAT-10 | The current hand is `[TACOCAT, SKIP, TACOCAT, BEARD_CAT]` and the pair chooser is connected. | Click hand index `4` (one past the last card). | Does not open the pair chooser; submits the single-card play with index `4` and shows `play.invalid-hand-index`. | :white_check_mark: |
+| GPC-CAT-11 | The current hand is `[TACOCAT, SKIP, TACOCAT, BEARD_CAT]` and the pair chooser is connected. | Click hand index `3` (`BEARD_CAT` has no match). | Does not open the pair chooser; submits the single-card play, which the engine rejects with `INVALID_SELECTION`, and shows `play.card-not-playable`. | :white_check_mark: |
+| GPC-CAT-12 | Seat `0` is current and seat `1` is the only eligible target. | Choose the second card, then return seat `0` from the target chooser. | Submits no play command and renders nothing, because seat `0` was not offered. | :white_check_mark: |
+| GPC-CAT-13 | The pair chooser is connected, but the turn actions do not accept play commands. | Click hand index `0` (`TACOCAT` with a match). | Does not open the pair chooser; submits the single-card play and shows `play.card-not-playable`. | :white_check_mark: |
+| GPC-CAT-14 | The current hand is `[TACOCAT, SKIP, TACOCAT, BEARD_CAT]` and the pair chooser is connected. | Click hand index `-1`. | Does not open the pair chooser; submits the single-card play with index `-1` and shows `play.invalid-hand-index`. | :white_check_mark: |
+| GPC-CAT-15 | The current hand is `[TACOCAT, SKIP, TACOCAT, BEARD_CAT]` and the pair chooser is connected. | Click hand index `1` (`SKIP`). | Does not open the pair chooser; submits the single-card play with index `1`. | :white_check_mark: |
+| GPC-CAT-16 | The current hand is `[TACOCAT, SKIP, TACOCAT, BEARD_CAT]`; only index `2` matches. | Click index `0`, then return index `1` from the second-card selection. | Opens no target chooser and submits no play, because index `1` was not offered. | :white_check_mark: |
 
 Use the same interaction for all five Cat Card types. Cover the production
 assembly and all five types in [W9-IT05](../testing/cat-pair-integration.md).
@@ -110,13 +117,17 @@ moved to the bottom, so the "top of the deck" preview must not show it.
 
 ## Gameplay events after a winner is declared
 
+Controller unit tests cover these cases with a recording view and a real turn
+engine whose last opponent has exploded.
+
 | ID | Method under test | State and input | Expected output | Implemented? |
 |---|---|---|---|---|
 | GPC-GO-01 | `handleDraw()` | The game has ended and a draw event reaches the controller. | Refreshes the terminal snapshot and preserves the winner message. | :white_check_mark: |
-| GPC-GO-02 | `handlePlayCard(int)` | The game has ended and a card click reaches the controller. | Refreshes the terminal snapshot and preserves the winner message. | :white_check_mark: |
-| GPC-GO-03 | `setOnReturnToSetup(Runnable)`, `handleReturnToSetup()` | The terminal view displays the winner. Register the setup callback and click the return button. | Runs the callback and returns to a fresh setup screen, preserving the old game. | :white_check_mark: |
+| GPC-GO-02 | `handlePlayCard(int)` | The game has ended and a click on a Cat Card with a matching pair reaches the controller. | Does not open the pair chooser; refreshes the terminal snapshot and preserves the winner message. | :white_check_mark: |
+| GPC-GO-03 | `setOnReturnToSetup(Runnable)`, `handleReturnToSetup()` | The terminal view displays the winner. Register the setup callback, initialize the controller and click the return button. | Runs the callback and returns to a fresh setup screen, preserving the old game. | :white_check_mark: |
 | GPC-GO-04 | `handleReturnToSetup()` | A game is still in progress. A return event reaches the controller. | Leaves the active game in place. | :white_check_mark: |
 | GPC-GO-05 | `setOnReturnToSetup(Runnable)` | A controller exists. Supply `null`. | Throws `NullPointerException`. | :white_check_mark: |
+| GPC-GO-06 | `handleReturnToSetup()` | The game has ended and no setup callback was registered. A return event reaches the controller. | Does nothing: no exception, render or message. | :white_check_mark: |
 
 The JavaFX smoke test continues GPC-GO-03 by entering `2` on the setup screen
 and starting a new game. It verifies that the same window shows eight starting
