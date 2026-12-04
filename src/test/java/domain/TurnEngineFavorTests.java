@@ -43,6 +43,11 @@ public class TurnEngineFavorTests {
         );
     }
 
+    private static void assertRejected(PlayFailure failure, PlayResult result) {
+        assertEquals(PlayStatus.REJECTED, result.getStatus());
+        assertEquals(failure, result.getFailure());
+    }
+
     // A holds [FAVOR, SKIP] and is current; B holds [ATTACK, TACOCAT]; the deck is [SHUFFLE, NOPE].
     private static final class FavorGame {
         private final Player a = playerWith("A", CardType.FAVOR, CardType.SKIP);
@@ -50,6 +55,15 @@ public class TurnEngineFavorTests {
         private final Deck deck = deckOf(CardType.SHUFFLE, CardType.NOPE);
         private final DiscardPile discardPile = new DiscardPile();
         private final TurnEngine engine = engineFor(discardPile, deck, a, b);
+
+        private void assertUnchanged() {
+            assertEquals(List.of(CardType.FAVOR, CardType.SKIP), typesOf(a));
+            assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(b));
+            assertEquals(2, deck.size());
+            assertEquals(0, discardPile.size());
+            assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
+            assertEquals(0, engine.getSnapshot().getCurrentPlayerIndex());
+        }
 
         private void assertWaitingForGift() {
             assertEquals(TurnPhase.AWAITING_FAVOR_GIFT, engine.getPhase());
@@ -74,5 +88,16 @@ public class TurnEngineFavorTests {
         game.assertWaitingForGift();
         assertEquals(CardType.FAVOR, game.discardPile.top().orElseThrow().getType());
         assertEquals(1, game.engine.getSnapshot().getRemainingTurns());
+    }
+
+    // TE-FV-02
+    @Test
+    public void PlayFavor_WithoutTarget_RejectsWithoutChange() {
+        FavorGame game = new FavorGame();
+
+        PlayResult result = game.engine.playCard(0);
+
+        assertRejected(PlayFailure.INVALID_SELECTION, result);
+        game.assertUnchanged();
     }
 }
