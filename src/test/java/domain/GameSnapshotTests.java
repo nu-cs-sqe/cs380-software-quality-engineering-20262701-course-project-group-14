@@ -365,4 +365,19 @@ public class GameSnapshotTests {
         assertEquals(TurnPhase.AWAITING_FAVOR_GIFT, snapshot.getPhase());
         assertEquals(List.of(CardType.SKIP), snapshot.getCurrentPlayerHand());
     }
+
+    // GSP-37
+    @Test
+    public void Create_WithoutFavorDetails_HasNoPendingFavorTarget() {
+        GameSnapshot snapshot = GameSnapshot.create(
+                "Player 1",
+                List.of(CardType.ATTACK),
+                10,
+                0,
+                2,
+                TurnPhase.ACTIONS_ALLOWED
+        );
+
+        assertEquals(OptionalInt.empty(), snapshot.getPendingFavorTargetIndex());
+    }
 }
