@@ -3,12 +3,22 @@ package domain;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class GameSnapshotTests {
+
+    @Test
+    public void GetWinReason_CreatedSnapshot_ReturnsEmpty() {
+        GameSnapshot snapshot = GameSnapshot.create("Player 1", List.of(), 10, 0, 2,
+                TurnPhase.ACTIONS_ALLOWED);
+
+        assertEquals(Optional.empty(), snapshot.getWinReason());
+    }
 
     @Test
     public void Create_WithValidValues_ReturnsMatchingSnapshot() {
@@ -297,5 +307,19 @@ public class GameSnapshotTests {
         );
 
         assertEquals(3, snapshot.getDiscardPileSize());
+    }
+
+    @Test
+    public void Create_WithoutDiscardDetails_HasNoTopDiscard() {
+        GameSnapshot snapshot = GameSnapshot.create(
+                "Player 1",
+                List.of(CardType.ATTACK),
+                10,
+                3,
+                2,
+                TurnPhase.ACTIONS_ALLOWED
+        );
+
+        assertTrue(snapshot.getTopDiscard().isEmpty());
     }
 }

@@ -7,6 +7,13 @@
 | NAV-01 | The setup screen is open and no game has started. | `"2"` | Sends the initialized two-player game to the gameplay screen. | :white_check_mark: |
 | NAV-02 | The setup screen is open and no game has started. | `"1"` | Reports the player-count error and leaves the setup screen active. | :white_check_mark: |
 
+## Methods under test: `showGameplay(Scene, GameState)` and `bindGameplayNavigation(Scene, GamePlayController)`
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| NAV-CAT-01 | A valid fixed game has a matching Cat Card pair and exactly one eligible target. | Open gameplay and click one of the two matching hand cards once. | The pair is played at once with the only eligible target: the target's card moves to the current hand, both Tacocats show on the discard pile, and the current player keeps the turn. No chooser opens. | :white_check_mark: |
+| NAV-CAT-02 | A valid fixed game has a matching Cat Card pair and two eligible targets. | Click a matching card and press Escape; click one again and press the draw pile; click one again and press the second target's seat. | While choosing, both target seats are marked targetable and both pair cards are lifted. Escape and a click away cancel without changing any hand or drawing. Pressing a seat steals from that player only, and the current player keeps the turn. | :white_check_mark: |
+
 ## Method under test: startGameplay(GameState, GamePlayViewPort)
 
 ### NAV-03 — Initialize a gameplay session
@@ -51,8 +58,18 @@
 - Input: Play Attack, then trigger the draw event twice.
 - Expected: Attack leaves Player 1's hand, and one card enters the discard pile. Player 2 stays current after the first draw and holds both drawn cards after the second. Player 1 then becomes current.
 
-## Methods under test: `showGameplay(Scene, GameState)` and `bindGameplayNavigation(Scene, GamePlayController)`
+## Method under test: `checkPlayerCount(String, IntConsumer, Consumer<String>)`
+
+The setup screen asks for the player count first and then shows one name row per player.
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
-| NAV-CAT-01 | A valid fixed game has a matching Cat Card pair and one eligible target. | Open gameplay. Cancel the inline selection and target prompt in separate attempts, then click two matching hand cards and confirm the target. | The first click highlights the matching hand cards. Cancellation preserves both hands. A confirmed pair transfers the selected card, updates the rendered hand, and keeps the current player. | :white_check_mark: |
+| NAV-09 | The setup screen is open and no game has started. | `"3"` | Reports `3` so the view can show three name rows; no error. | :white_check_mark: |
+| NAV-10 | The setup screen is open and no game has started. | `"6"` | Reports the player-count error and no count. | :white_check_mark: |
+
+## Method under test: `startNamedGame(List<String>, Consumer<GameState>, Consumer<String>)`
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| NAV-11 | The name step is open for two players. | `["Ada", "Bo"]` | Sends the initialized game to the gameplay screen; `Ada` is the current player. | :white_check_mark: |
+| NAV-12 | The name step is open for two players. | `["Ada", "ada"]` | Reports the translated duplicate-name error and opens no game. | :white_check_mark: |
