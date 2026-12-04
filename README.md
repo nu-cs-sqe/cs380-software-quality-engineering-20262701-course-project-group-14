@@ -96,3 +96,6 @@ N/A
 - `GameSetupController` does not have isolated unit tests and is
   covered by integration tests only. See the Week 6 Instructor
   Code Review Feedback for details.
+- `LanguageCatalog.load`: the `IOException` handler is not covered by
+  tests. The language files are bundled resources, so reading them does not
+  fail in a test; a missing file is covered.
