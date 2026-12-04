@@ -178,6 +178,18 @@ public class GamePlayControllerFavorTests {
                 view.events);
     }
 
+    // GPC-FV-12
+    @Test
+    public void HandlePlay_InvalidResponder_ShowsCardNotPlayable() {
+        PlainView view = new PlainView();
+
+        new GamePlayController(new RejectingActions(PlayFailure.INVALID_RESPONDER), view)
+                .handlePlayCard(0);
+
+        assertEquals(List.of("message:play.card-not-playable", "render:Ada:ACTIONS_ALLOWED"),
+                view.events);
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
