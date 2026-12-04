@@ -8,7 +8,14 @@ final class FavorFlow implements PendingAction {
     FavorFlow(Player requester, Player target, int targetIndex) {
         this.requester = requester;
         this.target = target;
+        validateTarget(targetIndex);
         this.targetIndex = targetIndex;
+    }
+
+    private void validateTarget(int index) {
+        if (index < 0) {
+            throw new IllegalArgumentException("Target index must not be negative.");
+        }
     }
 
     @Override
