@@ -250,4 +250,23 @@ public class TurnEngineFavorTests {
         assertTrue(choices.isEmpty());
         game.assertUnchanged();
     }
+
+    // TE-FV-15
+    @Test
+    public void SubmitFavorGift_ByTarget_GivesCardAndContinuesTurn() {
+        FavorGame game = new FavorGame().started();
+
+        PlayResult result = game.engine.submitFavorGift(1, 1);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(List.of(CardType.SKIP, CardType.TACOCAT), typesOf(game.a));
+        assertEquals(List.of(CardType.ATTACK), typesOf(game.b));
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, game.engine.getPhase());
+        GameSnapshot snapshot = game.engine.getSnapshot();
+        assertEquals(OptionalInt.empty(), snapshot.getPendingFavorTargetIndex());
+        assertEquals(0, snapshot.getCurrentPlayerIndex());
+        assertEquals(1, snapshot.getRemainingTurns());
+        assertEquals(DrawStatus.NORMAL_CARD_DRAWN, game.engine.draw().getStatus());
+        assertEquals(1, game.engine.getSnapshot().getCurrentPlayerIndex());
+    }
 }
