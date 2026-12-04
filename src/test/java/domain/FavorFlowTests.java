@@ -255,4 +255,18 @@ public class FavorFlowTests {
         assertEquals(List.of(CardType.SKIP), typesOf(a));
         assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(b));
     }
+
+    // FF-17
+    @Test
+    public void SubmitGift_HandIndexEqualToHandSize_RejectsWithoutChange() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK, CardType.TACOCAT);
+        FavorFlow flow = new FavorFlow(a, b, 1);
+
+        PlayResult result = flow.submitGift(1, 2);
+
+        assertRejected(PlayFailure.INVALID_HAND_INDEX, result);
+        assertEquals(List.of(CardType.SKIP), typesOf(a));
+        assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(b));
+    }
 }
