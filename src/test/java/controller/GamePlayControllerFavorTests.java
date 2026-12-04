@@ -248,6 +248,18 @@ public class GamePlayControllerFavorTests {
         assertEquals(List.of(CardType.FAVOR), typesOf(bo));
     }
 
+    // GPC-FV-17
+    @Test
+    public void PlayFavor_NegativeIndex_ShowsInvalidIndexWithoutChooser() {
+        FavorTable table = new FavorTable();
+
+        table.controller.handlePlayCard(-1);
+
+        assertEquals(List.of("message:play.invalid-hand-index", "render:Ada:ACTIONS_ALLOWED"),
+                table.view.events);
+        assertEquals(List.of(CardType.FAVOR, CardType.SKIP), typesOf(table.ada));
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
