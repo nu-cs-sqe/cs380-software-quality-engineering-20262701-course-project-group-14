@@ -361,6 +361,26 @@ public class GameSetupControllerTests {
     }
 
     @Test
+    public void StartNamedGame_WithTrailingFullWidthSpace_ThrowsDuplicateKey() {
+        GameSetupController controller = new GameSetupController();
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> controller.startNamedGame(List.of("Ada", "Ada\u3000")));
+
+        assertEquals("setup.error.name-duplicate", exception.getMessage());
+    }
+
+    @Test
+    public void StartNamedGame_WithNonBreakingSpaceOnly_ThrowsBlankKey() {
+        GameSetupController controller = new GameSetupController();
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> controller.startNamedGame(List.of("Ada", "\u00A0")));
+
+        assertEquals("setup.error.name-blank", exception.getMessage());
+    }
+
+    @Test
     public void StartGame_WithSurroundingWhitespace_ReturnsReadyGameState() {
         GameSetupController controller = new GameSetupController();
 
