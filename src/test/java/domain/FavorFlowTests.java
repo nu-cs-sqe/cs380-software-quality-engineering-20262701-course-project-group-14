@@ -38,4 +38,15 @@ public class FavorFlowTests {
         assertEquals(List.of(CardType.SKIP), typesOf(a));
         assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(b));
     }
+
+    // FF-02
+    @Test
+    public void Create_TargetAtSeatZero_KeepsTargetIndex() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK);
+
+        FavorFlow flow = new FavorFlow(a, b, 0);
+
+        assertEquals(0, flow.getTargetIndex());
+    }
 }
