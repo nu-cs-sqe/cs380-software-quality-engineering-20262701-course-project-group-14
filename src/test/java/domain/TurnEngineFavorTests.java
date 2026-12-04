@@ -319,4 +319,19 @@ public class TurnEngineFavorTests {
         assertEquals(List.of(CardType.DEFUSE, CardType.FAVOR), typesOf(a));
         assertEquals(List.of(CardType.ATTACK), typesOf(b));
     }
+
+    // TE-FV-20
+    @Test
+    public void SubmitFavorGift_AfterGameOver_RejectsGameOver() {
+        Player a = playerWith("A", CardType.FAVOR);
+        Player b = playerWith("B", CardType.ATTACK);
+        TurnEngine engine = engineFor(new DiscardPile(), deckOf(CardType.EXPLODING_KITTEN), a, b);
+        engine.draw();
+
+        PlayResult result = engine.submitFavorGift(1, 0);
+
+        assertRejected(PlayFailure.GAME_OVER, result);
+        assertEquals(TurnPhase.GAME_OVER, engine.getPhase());
+        assertEquals(List.of(CardType.ATTACK), typesOf(b));
+    }
 }
