@@ -90,6 +90,7 @@ the public controller entry. Each cancellation case starts with a fresh fixture.
 | GPC-CAT-07 | The legacy play entry rejects a single Cat Card with `INVALID_SELECTION`. | Click hand index `0` before the pair chooser is connected. | Shows the existing `play.card-not-playable` message and renders the latest snapshot. | :white_check_mark: |
 | GPC-CAT-08 | The selected target's hand empties before submission and the engine returns `TARGET_HAND_EMPTY`. | Confirm the original choices. | Shows the existing rejection feedback, renders the latest snapshot, and submits once. | :white_check_mark: |
 | GPC-CAT-09 | A second Cat Card matches and all other active players are empty-handed. | Choose the second card. | Shows the existing rejection feedback without opening a target chooser or submitting a play. | :white_check_mark: |
+| GPC-CAT-10 | The current hand is `[TACOCAT, SKIP, TACOCAT, BEARD_CAT]` and the pair chooser is connected. | Click hand index `4` (one past the last card). | Does not open the pair chooser; submits the single-card play with index `4` and shows `play.invalid-hand-index`. | :white_check_mark: |
 
 Use the same interaction for all five Cat Card types. Cover the production
 assembly and all five types in [W9-IT05](../testing/cat-pair-integration.md).
