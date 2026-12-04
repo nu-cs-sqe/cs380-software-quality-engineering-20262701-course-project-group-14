@@ -334,4 +334,27 @@ public class TurnEngineFavorTests {
         assertEquals(TurnPhase.GAME_OVER, engine.getPhase());
         assertEquals(List.of(CardType.ATTACK), typesOf(b));
     }
+
+    // TE-FV-21
+    @Test
+    public void SubmitFavorGift_DuringAttackTurns_KeepsRemainingTurns() {
+        Player a = playerWith("A", CardType.ATTACK);
+        Player b = playerWith("B", CardType.FAVOR);
+        Player c = playerWith("C", CardType.TACOCAT);
+        TurnEngine engine = engineFor(new DiscardPile(), deckOf(CardType.SHUFFLE), a, b, c);
+        engine.playCard(0);
+
+        engine.playCard(PlayCommand.targeted(0, 2));
+
+        assertEquals(2, engine.getSnapshot().getRemainingTurns());
+        assertEquals(1, engine.getSnapshot().getCurrentPlayerIndex());
+
+        PlayResult result = engine.submitFavorGift(2, 0);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(List.of(CardType.TACOCAT), typesOf(b));
+        assertTrue(c.getHand().isEmpty());
+        assertEquals(2, engine.getSnapshot().getRemainingTurns());
+        assertEquals(1, engine.getSnapshot().getCurrentPlayerIndex());
+    }
 }
