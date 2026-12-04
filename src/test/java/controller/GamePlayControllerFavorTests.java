@@ -77,6 +77,22 @@ public class GamePlayControllerFavorTests {
         assertEquals(TurnPhase.ACTIONS_ALLOWED, table.actions.getPhase());
     }
 
+    // GPC-FV-05
+    @Test
+    public void SubmitGift_TargetPicksCard_HandsItOverAndReturnsToRequester() {
+        FavorTable table = new FavorTable();
+        table.view.targetResponse = OptionalInt.of(1);
+        table.view.giftResponses.add(OptionalInt.of(1));
+
+        table.controller.handlePlayCard(0);
+
+        assertEquals(List.of("targets:[1]", "render:Ada:AWAITING_FAVOR_GIFT", "handoff:Bo",
+                "gift:Bo:[ATTACK, TACOCAT]", "message:favor.gift-given",
+                "render:Ada:ACTIONS_ALLOWED", "handoff:Ada"), table.view.events);
+        assertEquals(List.of(CardType.SKIP, CardType.TACOCAT), typesOf(table.ada));
+        assertEquals(List.of(CardType.ATTACK), typesOf(table.bo));
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
