@@ -239,4 +239,15 @@ public class TurnEngineFavorTests {
 
         assertTrue(choices.isEmpty());
     }
+
+    // TE-FV-14
+    @Test
+    public void GetFavorChoices_WithoutPendingFavor_ReturnsEmptyList() {
+        FavorGame game = new FavorGame();
+
+        List<CardType> choices = game.engine.getFavorChoices(1);
+
+        assertTrue(choices.isEmpty());
+        game.assertUnchanged();
+    }
 }
