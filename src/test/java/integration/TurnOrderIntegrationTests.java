@@ -56,6 +56,44 @@ public class TurnOrderIntegrationTests {
         assertEquals(List.of(false, true, false), eliminatedFlags(last));
     }
 
+    // W9-IT09
+    @Test
+    public void IT09_AttackedPlayerEliminated_NextPlayerGetsOneNormalTurn() {
+        Player ada = playerWith("Ada", CardType.ATTACK);
+        Player bo = playerWith("Bo", CardType.SKIP);
+        Player cy = playerWith("Cy", CardType.SKIP);
+        Deck deck = deckOf(CardType.EXPLODING_KITTEN, CardType.TACOCAT,
+                CardType.CATTERMELON);
+        GameState state = new GameState(List.of(ada, bo, cy), deck);
+        RecordingView view = new RecordingView();
+        new GamePlayController(TurnEngineFactory.create(state), view).initialize();
+
+        view.playCard.accept(0);
+
+        assertEquals(List.of("Bo"), view.handoffs);
+        assertEquals(1, view.snapshot.getCurrentPlayerIndex());
+        assertEquals(2, view.snapshot.getRemainingTurns());
+
+        view.draw.run();
+
+        assertTrue(bo.isEliminated());
+        assertEquals(List.of("Bo", "Cy"), view.handoffs);
+        assertEquals(2, view.snapshot.getCurrentPlayerIndex());
+        assertEquals(1, view.snapshot.getRemainingTurns());
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, view.snapshot.getPhase());
+
+        view.draw.run();
+
+        assertEquals(List.of("draw.player-eliminated", "draw.normal-card"), view.messages);
+        assertEquals(List.of("Bo", "Cy", "Ada"), view.handoffs);
+        assertEquals(List.of(1, 2, 0), view.currentSeats);
+        assertEquals(List.of(CardType.SKIP, CardType.TACOCAT), typesOf(cy));
+        assertEquals(0, view.snapshot.getCurrentPlayerIndex());
+        assertEquals(1, view.snapshot.getRemainingTurns());
+        assertEquals(1, view.snapshot.getDeckSize());
+        assertEquals(3, view.snapshot.getDiscardPileSize());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {
@@ -99,6 +137,7 @@ public class TurnOrderIntegrationTests {
         private final List<Integer> currentSeats = new ArrayList<>();
         private GameSnapshot snapshot;
         private Runnable draw;
+        private IntConsumer playCard;
 
         @Override
         public void setOnDraw(Runnable action) {
@@ -107,6 +146,7 @@ public class TurnOrderIntegrationTests {
 
         @Override
         public void setOnPlayCard(IntConsumer action) {
+            playCard = action;
         }
 
         @Override

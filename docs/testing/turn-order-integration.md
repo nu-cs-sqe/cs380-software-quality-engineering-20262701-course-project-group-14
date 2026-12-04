@@ -25,3 +25,20 @@ drawing an Exploding Kitten always eliminates the player.
   is eliminated, Ada's turn passes straight to Cy, and Cy's turn wraps to Ada.
 - And Bo's `ATTACK` and the Kitten are in the discard pile, Bo's hand is
   empty, two players are alive, and the game is still in `ACTIONS_ALLOWED`.
+
+## W9-IT09 — After an attacked player explodes, the next player gets one turn
+
+- Given three players: Ada holds `[ATTACK]`, Bo holds `[SKIP]` and Cy holds
+  `[SKIP]`. Ada is current.
+- And the deck is `[EXPLODING_KITTEN, TACOCAT, CATTERMELON]` from top to
+  bottom.
+- When Ada plays Attack.
+- Then the handoff screen names Bo, and Bo has two turns to take.
+- When Bo draws the Kitten.
+- Then Bo is eliminated, the remaining Attack turn is dropped, and Cy becomes
+  current with one turn in `ACTIONS_ALLOWED`.
+- When Cy draws `TACOCAT`.
+- Then the turn passes to Ada after that one normal turn; the handoff screens
+  named Bo, Cy, Ada.
+- And Ada's Attack, Bo's `SKIP` and the Kitten are in the discard pile, and
+  `CATTERMELON` is the only card left in the deck.
