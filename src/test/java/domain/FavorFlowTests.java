@@ -241,4 +241,18 @@ public class FavorFlowTests {
         assertEquals(List.of(CardType.SKIP), typesOf(a));
         assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(b));
     }
+
+    // FF-16
+    @Test
+    public void SubmitGift_NegativeHandIndex_RejectsWithoutChange() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK, CardType.TACOCAT);
+        FavorFlow flow = new FavorFlow(a, b, 1);
+
+        PlayResult result = flow.submitGift(1, -1);
+
+        assertRejected(PlayFailure.INVALID_HAND_INDEX, result);
+        assertEquals(List.of(CardType.SKIP), typesOf(a));
+        assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(b));
+    }
 }
