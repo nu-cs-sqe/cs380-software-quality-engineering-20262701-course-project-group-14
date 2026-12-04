@@ -91,4 +91,12 @@ public class DrawResultTests {
         );
     }
 
+    // DR-10
+    @Test
+    public void RejectedPendingAction_ReturnsRejectedStatusWithoutCardType() {
+        DrawResult result = DrawResult.rejectedPendingAction();
+
+        assertEquals(DrawStatus.REJECTED_PENDING_ACTION, result.getStatus());
+        assertEquals(Optional.empty(), result.getDrawnCardType());
+    }
 }

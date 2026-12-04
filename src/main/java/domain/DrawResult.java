@@ -65,4 +65,8 @@ public final class DrawResult {
         );
     }
 
+    public static DrawResult rejectedPendingAction() {
+        return rejectedPendingDefuse();
+    }
+
 }
