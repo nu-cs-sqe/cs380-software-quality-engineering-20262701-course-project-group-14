@@ -35,6 +35,20 @@ public class GamePlayControllerFavorTests {
         assertEquals(TurnPhase.ACTIONS_ALLOWED, table.actions.getPhase());
     }
 
+    // GPC-FV-02
+    @Test
+    public void PlayFavor_NoOpponentHasCards_ShowsRejectionWithoutChooser() {
+        Player ada = player("Ada", CardType.FAVOR);
+        FavorView view = new FavorView();
+        TurnActions actions = TurnEngineFactory.create(
+                new GameState(List.of(ada, player("Bo")), deckOf(CardType.SHUFFLE)));
+
+        new GamePlayController(actions, view).handlePlayCard(0);
+
+        assertEquals(List.of("message:play.card-not-playable"), view.events);
+        assertEquals(List.of(CardType.FAVOR), typesOf(ada));
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
