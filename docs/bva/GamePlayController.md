@@ -179,4 +179,4 @@ current. GPC-FV-10 to GPC-FV-12 use a stub that returns the given result.
 | GPC-FV-09 | Ada holds `[FAVOR, SKIP]`; the view has no Favor chooser. | Click hand index `0`. | The engine rejects the untargeted Favor; shows `play.card-not-playable` and renders. Nothing changes. | :white_check_mark: |
 | GPC-FV-10 | `playCard` rejects with `ACTION_PENDING`. | Click hand index `0`. | Shows `play.action-pending` and renders the latest snapshot. | :white_check_mark: |
 | GPC-FV-11 | `playCard` rejects with `NO_PENDING_ACTION`. | Click hand index `0`. | Shows `play.card-not-playable` and renders the latest snapshot. | :white_check_mark: |
-| GPC-FV-12 | `playCard` rejects with `INVALID_RESPONDER`. | Click hand index `0`. | Shows `play.card-not-playable` and renders the latest snapshot. | :x: |
+| GPC-FV-12 | `playCard` rejects with `INVALID_RESPONDER`. | Click hand index `0`. | Shows `play.card-not-playable` and renders the latest snapshot. | :white_check_mark: |

@@ -329,6 +329,7 @@ public final class GamePlayController {
             case INVALID_TARGET:
             case TARGET_HAND_EMPTY:
             case NO_PENDING_ACTION:
+            case INVALID_RESPONDER:
                 return "play.card-not-playable";
             case PRECONDITION_NOT_MET:
                 return "play.precondition-not-met";
