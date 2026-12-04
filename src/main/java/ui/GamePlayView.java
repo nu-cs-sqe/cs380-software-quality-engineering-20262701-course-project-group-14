@@ -1,6 +1,7 @@
 package ui;
 
 import controller.CatPairViewPort;
+import controller.FavorViewPort;
 import controller.GameOverViewPort;
 import controller.HandoffViewPort;
 import domain.CardType;
@@ -62,11 +63,12 @@ import javafx.util.Duration;
  * - Cat-pair combo lift & contextual unfurling parchment rule scroll
  */
 public final class GamePlayView extends StackPane
-        implements CatPairViewPort, GameOverViewPort, HandoffViewPort {
+        implements CatPairViewPort, FavorViewPort, GameOverViewPort, HandoffViewPort {
     private static final int CHRONICLE_LINES = 2;
     /** Controller message keys that also add a line to the tavern chronicle. */
     private static final Set<String> NARRATED = Set.of("draw.normal-card", "draw.player-eliminated",
-            "draw.defuse-position-required", "defuse.success", "sniff.kitten-moved", "sniff.safe");
+            "draw.defuse-position-required", "defuse.success", "sniff.kitten-moved", "sniff.safe",
+            "favor.gift-given");
     /** Played cards with their own chronicle line; other cards use the generic one. */
     private static final Set<CardType> NARRATED_PLAYS = EnumSet.of(CardType.ATTACK, CardType.SKIP);
 
@@ -74,7 +76,9 @@ public final class GamePlayView extends StackPane
             "draw.pending-defuse",
             "draw.player-eliminated",
             "draw.defuse-position-required",
-            "play.defuse-required"
+            "play.defuse-required",
+            "draw.pending-action",
+            "play.action-pending"
     );
 
     private static final String[] CAT_QUIP_KEYS = {"quip.cat.1", "quip.cat.2", "quip.cat.3", "quip.cat.4"};
@@ -209,6 +213,7 @@ public final class GamePlayView extends StackPane
     private final List<CardType> recentDiscards = new ArrayList<>();
     private boolean danger;
     private boolean turnActionsDisabled;
+    private boolean waitingForGift;
     private String currentMessage;
     private final List<String> chronicle = new ArrayList<>();
     private List<PlayerSummary> seats = List.of();
@@ -387,6 +392,7 @@ public final class GamePlayView extends StackPane
         boolean wasDanger = danger;
         danger = snapshot.getPhase() == TurnPhase.AWAITING_DEFUSE_POSITION;
         turnActionsDisabled = snapshot.getPhase() == TurnPhase.GAME_OVER;
+        waitingForGift = snapshot.getPhase() == TurnPhase.AWAITING_FAVOR_GIFT;
         boolean newlyFinished = turnActionsDisabled && winnerMessage == null;
         winnerMessage = turnActionsDisabled ? Texts.get("game.winner", playerName) : null;
         if (newlyFinished) {
@@ -447,6 +453,20 @@ public final class GamePlayView extends StackPane
             return DefusePositionDialog.show(owner, stylesheetUrl, minimum, maximum);
         } finally {
             dimOverlay.setVisible(false);
+        }
+    }
+
+    @Override
+    public OptionalInt requestFavorGift(PlayerSummary giver, List<CardType> privateHand) {
+        Window owner = getScene() == null ? null : getScene().getWindow();
+        // The table shows the requester's hand, so it stays hidden while the target chooses.
+        stageLayer.setVisible(false);
+        dimOverlay.setVisible(true);
+        try {
+            return FavorGiftDialog.show(owner, stylesheetUrl, giver.getName(), privateHand);
+        } finally {
+            dimOverlay.setVisible(false);
+            stageLayer.setVisible(true);
         }
     }
 
@@ -1040,7 +1060,8 @@ public final class GamePlayView extends StackPane
             return winnerMessage;
         }
         if (targetChoice != null) {
-            return Texts.get("chronicle.target");
+            // A pair is lifted while its target is chosen; without one the target is for Favor.
+            return Texts.get(pendingPair.isEmpty() ? "chronicle.target.favor" : "chronicle.target");
         }
         return currentMessage != null ? currentMessage : Texts.get("chronicle.prompt", playerName);
     }
@@ -1059,6 +1080,10 @@ public final class GamePlayView extends StackPane
             phaseChip.getChildren().addAll(
                     PixelArt.view(PixelArt.sprite(PixelData.WARN, 2, PixelArt.TAVERN_PALETTE)),
                     PixelArt.textView(Texts.get("phase.place-kitten"), 2, GameTheme.CREAM));
+        } else if (waitingForGift) {
+            phaseChip.getChildren().addAll(
+                    PixelArt.view(CardCatalog.icon(CardCatalog.lookup("FAVOR"), true)),
+                    PixelArt.textView(Texts.get("phase.favor-gift"), 2, GameTheme.ROLE_FAVOR));
         } else if (remainingTurns > 1) {
             phaseChip.getChildren().addAll(
                     PixelArt.view(CardCatalog.icon(CardCatalog.lookup("ATTACK"), true)),
@@ -1574,6 +1599,8 @@ public final class GamePlayView extends StackPane
             line = Texts.get("chronicle.played.pair", actor, info.displayName(), lastTargetName);
         } else if (NARRATED_PLAYS.contains(type)) {
             line = Texts.get("chronicle.played." + type.name(), actor);
+        } else if (type == CardType.FAVOR) {
+            line = Texts.get("chronicle.played.FAVOR", actor, lastTargetName);
         } else if (type == CardType.SNIFF_TEST) {
             return;
         } else {
