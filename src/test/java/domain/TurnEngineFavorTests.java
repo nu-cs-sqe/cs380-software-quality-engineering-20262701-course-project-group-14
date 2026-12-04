@@ -100,4 +100,15 @@ public class TurnEngineFavorTests {
         assertRejected(PlayFailure.INVALID_SELECTION, result);
         game.assertUnchanged();
     }
+
+    // TE-FV-03
+    @Test
+    public void PlayFavor_TargetingSelf_RejectsWithoutChange() {
+        FavorGame game = new FavorGame();
+
+        PlayResult result = game.engine.playCard(PlayCommand.targeted(0, 0));
+
+        assertRejected(PlayFailure.INVALID_TARGET, result);
+        game.assertUnchanged();
+    }
 }
