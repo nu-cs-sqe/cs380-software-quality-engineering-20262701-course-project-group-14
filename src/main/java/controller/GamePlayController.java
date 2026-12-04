@@ -333,6 +333,8 @@ public final class GamePlayController {
                 return "play.precondition-not-met";
             case DEFUSE_RESOLUTION_REQUIRED:
                 return "play.defuse-required";
+            case ACTION_PENDING:
+                return "play.action-pending";
             case NONE:
                 return null;
             default:
