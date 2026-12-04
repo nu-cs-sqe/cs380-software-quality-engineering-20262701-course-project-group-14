@@ -8,6 +8,7 @@ import domain.CommandPlayActions;
 import domain.Deck;
 import domain.DefuseResult;
 import domain.DrawResult;
+import domain.FavorActions;
 import domain.GameSnapshot;
 import domain.GameState;
 import domain.PlayCommand;
@@ -283,6 +284,20 @@ public class GamePlayControllerFavorTests {
         assertEquals(List.of(CardType.FAVOR), typesOf(table.ada));
     }
 
+    // GPC-FV-20
+    @Test
+    public void PlayFavor_EngineRejectsTarget_ShowsRejectionWithoutGiftPicker() {
+        FavorTable table = new FavorTable();
+        FavorView view = new FavorView();
+        view.targetResponse = OptionalInt.of(1);
+
+        new GamePlayController(new TargetRejectingActions(table.engine()), view).handlePlayCard(0);
+
+        assertEquals(List.of("targets:[1]", "message:play.card-not-playable",
+                "render:Ada:ACTIONS_ALLOWED"), view.events);
+        assertEquals(List.of(CardType.FAVOR, CardType.SKIP), typesOf(table.ada));
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
@@ -471,6 +486,29 @@ public class GamePlayControllerFavorTests {
         @Override
         public PlayResult playCard(PlayCommand command) {
             return engine.playCard(command);
+        }
+    }
+
+    /** Supports Favor, but the engine rejects every play command with INVALID_TARGET. */
+    private static final class TargetRejectingActions extends TurnOnlyActions
+            implements CommandPlayActions, FavorActions {
+        private TargetRejectingActions(TurnEngine engine) {
+            super(engine);
+        }
+
+        @Override
+        public PlayResult playCard(PlayCommand command) {
+            return PlayResult.rejected(PlayFailure.INVALID_TARGET);
+        }
+
+        @Override
+        public List<CardType> getFavorChoices(int respondingPlayerIndex) {
+            throw new AssertionError("No Favor is pending.");
+        }
+
+        @Override
+        public PlayResult submitFavorGift(int respondingPlayerIndex, int giftHandIndex) {
+            throw new AssertionError("No Favor is pending.");
         }
     }
 }
