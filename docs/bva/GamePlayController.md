@@ -96,6 +96,9 @@ assembly and all five types in [W9-IT05](../testing/cat-pair-integration.md).
 
 ## Gameplay events after a winner is declared
 
+Controller unit tests cover these cases with a recording view and a real turn
+engine whose last opponent has exploded.
+
 | ID | Method under test | State and input | Expected output | Implemented? |
 |---|---|---|---|---|
 | GPC-GO-01 | `handleDraw()` | The game has ended and a draw event reaches the controller. | Refreshes the terminal snapshot and preserves the winner message. | :white_check_mark: |

@@ -635,6 +635,29 @@ public class GamePlayControllerTests {
     }
 
     @Test
+    public void HandleDraw_AfterGameOver_ShowsGameOverAndRendersFinalSnapshot() {
+        TurnActions actions = gameOverActions(CardType.SKIP);
+        RecordingView view = new RecordingView();
+
+        new GamePlayController(actions, view).handleDraw();
+
+        assertEquals("game.over", view.messageKey);
+        assertEquals(1, view.renderCalls);
+        assertEquals(TurnPhase.GAME_OVER, view.renderedSnapshot.getPhase());
+        assertEquals("Winner", view.renderedSnapshot.getCurrentPlayerName());
+        assertEquals(0, view.positionRequestCalls);
+    }
+
+    private static TurnActions gameOverActions(CardType... winnerHand) {
+        Deck deck = new Deck();
+        deck.insertAt(new Card(CardType.EXPLODING_KITTEN), 0);
+        TurnActions actions = TurnEngineFactory.create(new GameState(
+                List.of(playerWith("Player 1"), playerWith("Winner", winnerHand)), deck));
+        actions.draw();
+        return actions;
+    }
+
+    @Test
     public void HandleReturnToSetup_WhilePlaying_DoesNotNavigate() {
         StubActions actions = new StubActions(createSnapshot(7));
         RecordingView view = new RecordingView();
