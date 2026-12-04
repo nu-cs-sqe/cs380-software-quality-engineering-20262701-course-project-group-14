@@ -8,6 +8,7 @@ final class FavorFlow implements PendingAction {
     private final Player requester;
     private final Player target;
     private final int targetIndex;
+    private boolean resolved;
 
     FavorFlow(Player requester, Player target, int targetIndex) {
         this.requester = Objects.requireNonNull(requester, "Requester must not be null.");
@@ -52,6 +53,9 @@ final class FavorFlow implements PendingAction {
     }
 
     PlayResult submitGift(int respondingIndex, int handIndex) {
+        if (resolved) {
+            return PlayResult.rejected(PlayFailure.NO_PENDING_ACTION);
+        }
         if (respondingIndex != targetIndex) {
             return PlayResult.rejected(PlayFailure.INVALID_RESPONDER);
         }
@@ -59,6 +63,7 @@ final class FavorFlow implements PendingAction {
             return PlayResult.rejected(PlayFailure.INVALID_HAND_INDEX);
         }
         requester.addCard(target.removeCardAt(handIndex));
+        resolved = true;
         return PlayResult.continueTurn(List.of());
     }
 }

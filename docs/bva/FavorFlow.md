@@ -41,4 +41,4 @@ slot from #56 is on `main`.
 | FF-15 | Same as FF-12. | `respondingIndex = 0` (A), `handIndex = 0` | Returns `REJECTED` with `INVALID_RESPONDER`; both hands are unchanged. | :white_check_mark: |
 | FF-16 | Same as FF-12. | `respondingIndex = 1`, `handIndex = -1` | Returns `REJECTED` with `INVALID_HAND_INDEX`; both hands are unchanged. | :white_check_mark: |
 | FF-17 | Same as FF-12. | `respondingIndex = 1`, `handIndex = 2` (B's hand size) | Returns `REJECTED` with `INVALID_HAND_INDEX`; both hands are unchanged. | :white_check_mark: |
-| FF-18 | Same as FF-12, and B already gave `ATTACK` with `handIndex = 0`. | `respondingIndex = 1`, `handIndex = 0` again | Returns `REJECTED` with `NO_PENDING_ACTION`; A keeps `[SKIP, ATTACK]`; B keeps `[TACOCAT]`. | :x: |
+| FF-18 | Same as FF-12, and B already gave `ATTACK` with `handIndex = 0`. | `respondingIndex = 1`, `handIndex = 0` again | Returns `REJECTED` with `NO_PENDING_ACTION`; A keeps `[SKIP, ATTACK]`; B keeps `[TACOCAT]`. | :white_check_mark: |
