@@ -169,8 +169,23 @@ public final class GamePlayController {
 
     private void askForGift(PlayerSummary giver) {
         FavorActions favorActions = (FavorActions) actions;
-        ((FavorViewPort) view).requestFavorGift(
-                giver, favorActions.getFavorChoices(giver.getPlayerIndex()));
+        int seat = giver.getPlayerIndex();
+        OptionalInt gift = ((FavorViewPort) view).requestFavorGift(
+                giver, favorActions.getFavorChoices(seat));
+        if (gift.isEmpty()) {
+            return;
+        }
+        PlayResult result = favorActions.submitFavorGift(seat, gift.getAsInt());
+        showPlayFailure(result.getFailure());
+        boolean given = result.getStatus() == PlayStatus.CONTINUE_TURN;
+        if (given) {
+            view.showMessage("favor.gift-given");
+        }
+        GameSnapshot after = actions.getSnapshot();
+        view.render(after);
+        if (given) {
+            handOffTo(after.getCurrentPlayerName(), () -> { });
+        }
     }
 
     private boolean requestCatPair(int handIndex) {
