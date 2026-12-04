@@ -56,6 +56,11 @@ public class TurnEngineFavorTests {
         private final DiscardPile discardPile = new DiscardPile();
         private final TurnEngine engine = engineFor(discardPile, deck, a, b);
 
+        private FavorGame started() {
+            engine.playCard(PlayCommand.targeted(0, 1));
+            return this;
+        }
+
         private void assertUnchanged() {
             assertEquals(List.of(CardType.FAVOR, CardType.SKIP), typesOf(a));
             assertEquals(List.of(CardType.ATTACK, CardType.TACOCAT), typesOf(b));
@@ -167,5 +172,16 @@ public class TurnEngineFavorTests {
 
         assertRejected(PlayFailure.INVALID_SELECTION, result);
         game.assertUnchanged();
+    }
+
+    // TE-FV-08
+    @Test
+    public void Draw_WhileFavorPending_RejectsPendingAction() {
+        FavorGame game = new FavorGame().started();
+
+        DrawResult result = game.engine.draw();
+
+        assertEquals(DrawStatus.REJECTED_PENDING_ACTION, result.getStatus());
+        game.assertWaitingForGift();
     }
 }
