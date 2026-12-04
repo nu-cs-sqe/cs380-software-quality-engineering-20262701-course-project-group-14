@@ -658,6 +658,19 @@ public class GamePlayControllerTests {
     }
 
     @Test
+    public void HandlePlay_CatCardAfterGameOver_ShowsGameOverWithoutPairChooser() {
+        TurnActions actions = gameOverActions(CardType.TACOCAT, CardType.TACOCAT);
+        PairRecordingView view = new PairRecordingView();
+
+        new GamePlayController(actions, view).handlePlayCard(0);
+
+        assertNull(view.matchingHandIndices);
+        assertEquals("game.over", ((RecordingView) view).messageKey);
+        assertEquals(1, ((RecordingView) view).renderCalls);
+        assertEquals(TurnPhase.GAME_OVER, ((RecordingView) view).renderedSnapshot.getPhase());
+    }
+
+    @Test
     public void HandleReturnToSetup_WhilePlaying_DoesNotNavigate() {
         StubActions actions = new StubActions(createSnapshot(7));
         RecordingView view = new RecordingView();
