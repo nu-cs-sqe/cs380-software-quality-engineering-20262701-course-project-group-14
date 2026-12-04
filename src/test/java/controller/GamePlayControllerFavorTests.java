@@ -122,6 +122,19 @@ public class GamePlayControllerFavorTests {
         assertEquals(List.of(CardType.SKIP, CardType.ATTACK), typesOf(table.ada));
     }
 
+    // GPC-FV-08
+    @Test
+    public void Draw_WhileGiftPending_ShowsPendingMessageAndReopensGiftPicker() {
+        FavorTable table = new FavorTable().waitingForGift();
+
+        table.controller.handleDraw();
+
+        assertEquals(List.of("message:draw.pending-action", "render:Ada:AWAITING_FAVOR_GIFT",
+                "handoff:Bo", "gift:Bo:[ATTACK, TACOCAT]"), table.view.events);
+        assertEquals(List.of(CardType.SKIP), typesOf(table.ada));
+        assertEquals(TurnPhase.AWAITING_FAVOR_GIFT, table.actions.getPhase());
+    }
+
     // ---- helpers ----
 
     private static Player player(String name, CardType... hand) {
