@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.OptionalInt;
 import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -92,7 +93,15 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
                 discardPile.size(), Math.toIntExact(alivePlayers), getPhase())
                 .withTurnDetails(summaries, players.indexOf(currentPlayer), remainingTurns)
                 .withTopDiscard(discardPile.top().map(Card::getType).orElse(null))
-                .withWinReason(winReason);
+                .withWinReason(winReason)
+                .withPendingFavorTarget(pendingFavorTarget());
+    }
+
+    private OptionalInt pendingFavorTarget() {
+        if (pendingAction instanceof FavorFlow) {
+            return OptionalInt.of(((FavorFlow) pendingAction).getTargetIndex());
+        }
+        return OptionalInt.empty();
     }
 
     private static PlayerSummary playerSummary(int seat, Player player) {
@@ -226,11 +235,22 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
         if (handIndex >= hand.size()) {
             return PlayResult.rejected(PlayFailure.INVALID_HAND_INDEX);
         }
+        if (hand.get(handIndex).getType() == CardType.FAVOR
+                && command.getTargetPlayerIndex().isPresent()) {
+            return playFavor(player, handIndex, command.getTargetPlayerIndex().getAsInt());
+        }
         if (hand.get(handIndex).getType().isCatCard()
                 || command.getTargetPlayerIndex().isPresent()) {
             return PlayResult.rejected(PlayFailure.INVALID_SELECTION);
         }
         return playRegisteredEffect(player, handIndex);
+    }
+
+    private PlayResult playFavor(Player player, int handIndex, int seat) {
+        Player target = state.getPlayers().get(seat);
+        discardPile.discard(player.removeCardAt(handIndex));
+        pendingAction = new FavorFlow(player, target, seat);
+        return PlayResult.awaitingFavorGift();
     }
 
     private PlayResult playCatPair(PlayCommand command) {

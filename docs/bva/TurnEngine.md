@@ -167,7 +167,7 @@ changes" means hands, deck, discard pile, phase and current player stay the same
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
-| TE-FV-01 | Phase is `ACTIONS_ALLOWED`; A holds `[FAVOR, SKIP]`; B holds `[ATTACK, TACOCAT]`. | `playCard(PlayCommand.targeted(0, 1))` | Returns `AWAITING_FAVOR_GIFT`; Favor leaves A's hand and is the newest discard; phase is `AWAITING_FAVOR_GIFT`; the snapshot's pending Favor target is `1`; A stays current with one turn left; B's hand and the deck are unchanged. | :x: |
+| TE-FV-01 | Phase is `ACTIONS_ALLOWED`; A holds `[FAVOR, SKIP]`; B holds `[ATTACK, TACOCAT]`. | `playCard(PlayCommand.targeted(0, 1))` | Returns `AWAITING_FAVOR_GIFT`; Favor leaves A's hand and is the newest discard; phase is `AWAITING_FAVOR_GIFT`; the snapshot's pending Favor target is `1`; A stays current with one turn left; B's hand and the deck are unchanged. | :white_check_mark: |
 | TE-FV-02 | Same as TE-FV-01. | `playCard(0)` (Favor without a target) | Returns `REJECTED` with `INVALID_SELECTION`; nothing changes. | :x: |
 | TE-FV-03 | Same as TE-FV-01. | `targeted(0, 0)` (A targets A) | Returns `REJECTED` with `INVALID_TARGET`; nothing changes. | :x: |
 | TE-FV-04 | Same as TE-FV-01 (two seats). | `targeted(0, 2)` (one past the last seat) | Returns `REJECTED` with `INVALID_TARGET`; nothing changes. | :x: |
