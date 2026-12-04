@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -346,5 +347,22 @@ public class GameSnapshotTests {
         );
 
         assertTrue(snapshot.getTopDiscard().isEmpty());
+    }
+
+    // GSP-36
+    @Test
+    public void WithPendingFavorTarget_ReturnsTargetSeat() {
+        GameSnapshot snapshot = GameSnapshot.create(
+                "Player 1",
+                List.of(CardType.SKIP),
+                10,
+                1,
+                2,
+                TurnPhase.AWAITING_FAVOR_GIFT
+        ).withPendingFavorTarget(OptionalInt.of(1));
+
+        assertEquals(OptionalInt.of(1), snapshot.getPendingFavorTargetIndex());
+        assertEquals(TurnPhase.AWAITING_FAVOR_GIFT, snapshot.getPhase());
+        assertEquals(List.of(CardType.SKIP), snapshot.getCurrentPlayerHand());
     }
 }

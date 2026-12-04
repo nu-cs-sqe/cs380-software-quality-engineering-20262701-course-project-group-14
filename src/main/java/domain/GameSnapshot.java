@@ -74,6 +74,10 @@ public final class GameSnapshot {
         return new GameSnapshot(this, players, currentPlayerIndex, remainingTurns, newestDiscard);
     }
 
+    GameSnapshot withPendingFavorTarget(OptionalInt target) {
+        return this;
+    }
+
     GameSnapshot withWinReason(WinReason reason) {
         return new GameSnapshot(this, players, currentPlayerIndex, remainingTurns, topDiscard, reason);
     }
@@ -177,6 +181,10 @@ public final class GameSnapshot {
 
     public Optional<WinReason> getWinReason() {
         return Optional.ofNullable(winReason);
+    }
+
+    public OptionalInt getPendingFavorTargetIndex() {
+        return OptionalInt.empty();
     }
 
     public int getRemainingTurns() {
