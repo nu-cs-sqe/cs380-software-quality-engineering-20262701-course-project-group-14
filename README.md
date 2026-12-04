@@ -31,10 +31,10 @@
 - `NopeDecision`: the contract for Nope, which is not implemented yet. It
   is covered once Nope is implemented.
 ### Mutation Testing
-- PIT targets `domain` and `controller`; enums without behavior are excluded
-  (see `build.gradle.kts`).
-- `GameSetupController.startGame`: the two "removed call to
-  `Deck::shuffle`" mutants survive. The controller creates its own `Deck`,
+- PIT targets `domain`, `controller` and `localization`; enums without
+  behavior are excluded (see `build.gradle.kts`).
+- `GameSetupController`: the two "removed call to `Deck::shuffle`"
+  mutants in game setup survive. The controller creates its own `Deck`,
   so a test cannot control the random order; the tests check card counts,
   hands and Defuse placement instead, which shuffling does not change.
 - `GameState.advanceCurrentPlayer`: one mutant times out (the negated loop
