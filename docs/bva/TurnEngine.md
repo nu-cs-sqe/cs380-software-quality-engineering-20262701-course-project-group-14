@@ -171,7 +171,7 @@ changes" means hands, deck, discard pile, phase and current player stay the same
 | TE-FV-02 | Same as TE-FV-01. | `playCard(0)` (Favor without a target) | Returns `REJECTED` with `INVALID_SELECTION`; nothing changes. | :white_check_mark: |
 | TE-FV-03 | Same as TE-FV-01. | `targeted(0, 0)` (A targets A) | Returns `REJECTED` with `INVALID_TARGET`; nothing changes. | :white_check_mark: |
 | TE-FV-04 | Same as TE-FV-01 (two seats). | `targeted(0, 2)` (one past the last seat) | Returns `REJECTED` with `INVALID_TARGET`; nothing changes. | :white_check_mark: |
-| TE-FV-05 | A holds `[FAVOR]`; B is eliminated and holds `[ATTACK]`; C holds `[SKIP]`. | `targeted(0, 1)` | Returns `REJECTED` with `INVALID_TARGET`; nothing changes. | :x: |
+| TE-FV-05 | A holds `[FAVOR]`; B is eliminated and holds `[ATTACK]`; C holds `[SKIP]`. | `targeted(0, 1)` | Returns `REJECTED` with `INVALID_TARGET`; nothing changes. | :white_check_mark: |
 | TE-FV-06 | A holds `[FAVOR]`; B holds no cards. | `targeted(0, 1)` | Returns `REJECTED` with `TARGET_HAND_EMPTY`; nothing changes. | :x: |
 | TE-FV-07 | Same as TE-FV-01. | `targeted(1, 1)` (Skip with a target) | Returns `REJECTED` with `INVALID_SELECTION`; nothing changes. | :x: |
 | TE-FV-08 | A's Favor on B is pending. | `draw()` | Returns `REJECTED_PENDING_ACTION`; no card is drawn and the Favor stays pending. | :x: |

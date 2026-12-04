@@ -255,7 +255,7 @@ public final class TurnEngine implements TurnActions, CommandPlayActions {
             return PlayResult.rejected(PlayFailure.INVALID_TARGET);
         }
         Player target = players.get(seat);
-        if (target == player) {
+        if (target == player || target.isEliminated()) {
             return PlayResult.rejected(PlayFailure.INVALID_TARGET);
         }
         discardPile.discard(player.removeCardAt(handIndex));
