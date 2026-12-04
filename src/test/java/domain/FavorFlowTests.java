@@ -103,4 +103,19 @@ public class FavorFlowTests {
 
         assertEquals("Target must be another player.", exception.getMessage());
     }
+
+    // FF-07
+    @Test
+    public void Create_EliminatedTarget_Throws() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK);
+        b.eliminate();
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> new FavorFlow(a, b, 1)
+        );
+
+        assertEquals("Target must still be in the game.", exception.getMessage());
+    }
 }
