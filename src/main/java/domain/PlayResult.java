@@ -50,7 +50,11 @@ public final class PlayResult {
     }
 
     public static PlayResult awaitingFavorGift() {
-        return turnEnded();
+        return new PlayResult(
+                PlayStatus.AWAITING_FAVOR_GIFT,
+                PlayFailure.NONE,
+                List.of()
+        );
     }
 
     public static PlayResult rejected(PlayFailure failure) {

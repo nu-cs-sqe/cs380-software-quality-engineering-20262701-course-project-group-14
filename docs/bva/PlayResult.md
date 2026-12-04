@@ -49,4 +49,4 @@
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
-| PR-16 | No result exists. | None | Returns a result with status `AWAITING_FAVOR_GIFT`, failure `NONE`, and an empty revealed-card list. | :x: |
+| PR-16 | No result exists. | None | Returns a result with status `AWAITING_FAVOR_GIFT`, failure `NONE`, and an empty revealed-card list. | :white_check_mark: |
