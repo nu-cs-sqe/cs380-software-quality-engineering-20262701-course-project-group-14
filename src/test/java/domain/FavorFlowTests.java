@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -170,5 +171,27 @@ public class FavorFlowTests {
         List<CardType> choices = flow.getChoices(0);
 
         assertTrue(choices.isEmpty());
+    }
+
+    // FF-12
+    @Test
+    public void SubmitGift_FirstCard_MovesItToRequester() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK, CardType.TACOCAT);
+        Card skip = a.getHand().get(0);
+        Card attack = b.getHand().get(0);
+        Card tacocat = b.getHand().get(1);
+        FavorFlow flow = new FavorFlow(a, b, 1);
+
+        PlayResult result = flow.submitGift(1, 0);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(PlayFailure.NONE, result.getFailure());
+        assertTrue(result.getRevealedCards().isEmpty());
+        assertEquals(2, a.getHand().size());
+        assertSame(skip, a.getHand().get(0));
+        assertSame(attack, a.getHand().get(1));
+        assertEquals(1, b.getHand().size());
+        assertSame(tacocat, b.getHand().get(0));
     }
 }

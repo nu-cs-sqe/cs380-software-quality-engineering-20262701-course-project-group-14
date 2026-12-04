@@ -50,4 +50,8 @@ final class FavorFlow implements PendingAction {
         }
         return List.copyOf(choices);
     }
+
+    PlayResult submitGift(int respondingIndex, int handIndex) {
+        return PlayResult.rejected(PlayFailure.NO_PENDING_ACTION);
+    }
 }
