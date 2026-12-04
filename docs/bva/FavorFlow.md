@@ -20,7 +20,7 @@ slot from #56 is on `main`.
 | FF-04 | B holds `[ATTACK]`. | `requester = null` | Throws `NullPointerException` with `"Requester must not be null."` | :white_check_mark: |
 | FF-05 | A holds `[SKIP]`. | `target = null` | Throws `NullPointerException` with `"Target must not be null."` | :white_check_mark: |
 | FF-06 | A holds `[SKIP]`. | `requester = A`, `target = A`, `targetIndex = 0` | Throws `IllegalArgumentException` with `"Target must be another player."` | :white_check_mark: |
-| FF-07 | A holds `[SKIP]`; B is eliminated and holds `[ATTACK]`. | `target = B` | Throws `IllegalArgumentException` with `"Target must still be in the game."` | :x: |
+| FF-07 | A holds `[SKIP]`; B is eliminated and holds `[ATTACK]`. | `target = B` | Throws `IllegalArgumentException` with `"Target must still be in the game."` | :white_check_mark: |
 | FF-08 | A holds `[SKIP]`; B holds no cards. | `target = B` | Throws `IllegalArgumentException` with `"Target must have a card to give."` | :x: |
 | FF-09 | A holds `[SKIP]`; B holds only `[ATTACK]` (one card). | `target = B` | Phase is `AWAITING_FAVOR_GIFT`; B's hand is unchanged. | :x: |
 

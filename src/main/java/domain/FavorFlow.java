@@ -21,6 +21,9 @@ final class FavorFlow implements PendingAction {
         if (target == requester) {
             throw new IllegalArgumentException("Target must be another player.");
         }
+        if (target.isEliminated()) {
+            throw new IllegalArgumentException("Target must still be in the game.");
+        }
     }
 
     @Override
