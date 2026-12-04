@@ -122,4 +122,23 @@ public class TurnEngineFavorTests {
         assertRejected(PlayFailure.INVALID_TARGET, result);
         game.assertUnchanged();
     }
+
+    // TE-FV-05
+    @Test
+    public void PlayFavor_EliminatedTarget_RejectsWithoutChange() {
+        Player a = playerWith("A", CardType.FAVOR);
+        Player b = playerWith("B", CardType.ATTACK);
+        Player c = playerWith("C", CardType.SKIP);
+        b.eliminate();
+        DiscardPile discardPile = new DiscardPile();
+        TurnEngine engine = engineFor(discardPile, deckOf(CardType.SHUFFLE), a, b, c);
+
+        PlayResult result = engine.playCard(PlayCommand.targeted(0, 1));
+
+        assertRejected(PlayFailure.INVALID_TARGET, result);
+        assertEquals(List.of(CardType.FAVOR), typesOf(a));
+        assertEquals(List.of(CardType.ATTACK), typesOf(b));
+        assertEquals(0, discardPile.size());
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
+    }
 }
