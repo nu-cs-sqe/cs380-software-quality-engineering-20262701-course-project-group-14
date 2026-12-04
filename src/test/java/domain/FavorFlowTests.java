@@ -132,4 +132,16 @@ public class FavorFlowTests {
 
         assertEquals("Target must have a card to give.", exception.getMessage());
     }
+
+    // FF-09
+    @Test
+    public void Create_TargetWithOneCard_AwaitsFavorGift() {
+        Player a = playerWith("A", CardType.SKIP);
+        Player b = playerWith("B", CardType.ATTACK);
+
+        FavorFlow flow = new FavorFlow(a, b, 1);
+
+        assertEquals(TurnPhase.AWAITING_FAVOR_GIFT, flow.getPhase());
+        assertEquals(List.of(CardType.ATTACK), typesOf(b));
+    }
 }
