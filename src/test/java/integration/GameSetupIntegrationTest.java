@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class GameSetupIntegrationTest {
 
     @ParameterizedTest(name = "{0} players")
-    @CsvSource({"2, 35", "3, 29", "4, 23", "5, 16"})
+    @CsvSource({"2, 39", "3, 33", "4, 27", "5, 20"})
     public void StartGame_WithValidPlayerCount_GameIsReadyForFirstTurn(
             int playerCount, int expectedDeckSize) {
         GameSetupController controller = new GameSetupController();

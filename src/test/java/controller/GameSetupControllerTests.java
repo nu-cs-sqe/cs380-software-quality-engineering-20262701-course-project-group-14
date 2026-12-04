@@ -50,6 +50,20 @@ public class GameSetupControllerTests {
 
     }
     @Test
+    public void StartGame_WithMinimumPlayerCount_AddsFourSniffTestsToDrawPile() {
+        GameSetupController controller = new GameSetupController();
+
+        GameState gameState = controller.startGame("2");
+
+        assertEquals(4, gameState.getDeck().countOf(CardType.SNIFF_TEST));
+        assertEquals(39, gameState.getDeck().size());
+        for (Player player : gameState.getPlayers()) {
+            assertTrue(player.getHand().stream()
+                    .noneMatch(card -> card.getType() == CardType.SNIFF_TEST));
+        }
+    }
+
+    @Test
     public void StartGame_WithThreePlayers_ReturnsReadyGameState() {
         GameSetupController controller = new GameSetupController();
 
