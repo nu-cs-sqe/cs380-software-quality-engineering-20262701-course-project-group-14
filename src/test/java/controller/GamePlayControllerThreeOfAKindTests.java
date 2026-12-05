@@ -1,0 +1,129 @@
+package controller;
+
+import domain.Card;
+import domain.CardType;
+import domain.Deck;
+import domain.GameSnapshot;
+import domain.GameState;
+import domain.Player;
+import domain.PlayerSummary;
+import domain.TurnEngineFactory;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.function.IntConsumer;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class GamePlayControllerThreeOfAKindTests {
+
+    @Test
+    public void HandlePlay_PickTwoMatchingTacocats_PlaysThreeOfAKindAndShowsReceived() {
+        ComboView view = new ComboView();
+        view.picked = Optional.of(List.of(2, 3));
+        view.target = OptionalInt.of(1);
+        view.name = Optional.of(CardType.DEFUSE);
+        Player ada = player("Ada", CardType.TACOCAT, CardType.SKIP, CardType.TACOCAT, CardType.TACOCAT);
+        Player bo = player("Bo", CardType.ATTACK, CardType.DEFUSE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "pick:0:[2, 3]", "target:[1]", "name:Bo",
+                "message:triple.received", "render:Ada"), view.events);
+        assertEquals(List.of(CardType.SKIP, CardType.DEFUSE), typesOf(ada));
+        assertEquals(List.of(CardType.ATTACK), typesOf(bo));
+    }
+
+    private static GamePlayController start(GamePlayViewPort view, Player... players) {
+        Deck deck = new Deck();
+        for (CardType type : CardType.values()) {
+            deck.removeCards(type, deck.countOf(type));
+        }
+        deck.addCards(List.of(new Card(CardType.SHUFFLE)));
+        GamePlayController controller = new GamePlayController(
+                TurnEngineFactory.create(new GameState(List.of(players), deck)), view);
+        controller.initialize();
+        return controller;
+    }
+
+    private static Player player(String name, CardType... types) {
+        Player player = new Player(name);
+        for (CardType type : types) {
+            player.addCard(new Card(type));
+        }
+        return player;
+    }
+
+    private static List<CardType> typesOf(Player player) {
+        List<CardType> types = new ArrayList<>();
+        for (Card card : player.getHand()) {
+            types.add(card.getType());
+        }
+        return types;
+    }
+
+    /** Answers the three-of-a-kind questions from queues and records what it was asked. */
+    private static class ComboView implements ThreeOfAKindViewPort {
+        final List<String> events = new ArrayList<>();
+        Optional<List<Integer>> picked = Optional.empty();
+        OptionalInt target = OptionalInt.empty();
+        Optional<CardType> name = Optional.empty();
+
+        @Override
+        public Optional<List<Integer>> requestMatchingCards(int clickedIndex, List<Integer> candidates) {
+            events.add("pick:" + clickedIndex + ":" + candidates);
+            return picked;
+        }
+
+        @Override
+        public OptionalInt requestTargetPlayer(List<PlayerSummary> candidates) {
+            List<Integer> seats = new ArrayList<>();
+            for (PlayerSummary candidate : candidates) {
+                seats.add(candidate.getPlayerIndex());
+            }
+            events.add("target:" + seats);
+            return target;
+        }
+
+        @Override
+        public Optional<CardType> requestCardName(PlayerSummary owner, List<CardType> names) {
+            events.add("name:" + owner.getName());
+            return name;
+        }
+
+        @Override
+        public void setOnDraw(Runnable action) {
+        }
+
+        @Override
+        public void setOnPlayCard(IntConsumer action) {
+        }
+
+        @Override
+        public void setOnChooseDefusePosition(Runnable action) {
+        }
+
+        @Override
+        public void render(GameSnapshot snapshot) {
+            events.add("render:" + snapshot.getCurrentPlayerName());
+        }
+
+        @Override
+        public void showMessage(String messageKey) {
+            events.add("message:" + messageKey);
+        }
+
+        @Override
+        public void showFutureCards(List<CardType> cards) {
+            events.add("future:" + cards);
+        }
+
+        @Override
+        public OptionalInt requestDefusePosition(int minimum, int maximum) {
+            throw new AssertionError("No Defuse in these scenarios.");
+        }
+    }
+}

@@ -189,3 +189,19 @@ current. GPC-FV-10 to GPC-FV-12 use a stub that returns the given result.
 | GPC-FV-19 | Same as GPC-FV-01. | Click hand index `1` (`SKIP`). | Opens no target chooser; plays Skip, renders Bo's turn and shows the handoff screen for `Bo`. | :white_check_mark: |
 | GPC-FV-20 | Same hands as GPC-FV-01; the engine rejects the targeted Favor with `INVALID_TARGET`. | Click `0` and choose seat `1`. | Shows `play.card-not-playable` and renders Ada's turn; no handoff screen or gift picker. | :white_check_mark: |
 | GPC-FV-21 | Same as GPC-FV-01; the view has the Favor chooser but no handoff screen. | Click `0`, choose seat `1`, then pick gift index `1`. | Asks Bo for the gift directly, without a handoff screen. Bo gives Tacocat, `favor.gift-given` is shown, and Ada's turn is rendered. | :white_check_mark: |
+
+## Method under test: `handlePlayCard(int handIndex)` for three of a kind
+
+When the clicked card has at least two other cards with the same title and the
+view implements `ThreeOfAKindViewPort`, the player picks the matching cards by
+hand (the view offers the other cards with that title). The number of cards
+decides the play: one non-cat card is a single play, two Cat Cards are a pair,
+and any three cards with the same title are three of a kind. For three of a
+kind the controller asks for a target among the other active players with cards
+and for a card name, then submits `PlayCommand.triple`. The engine checks the
+combo (`ThreeOfAKind.md`). These cases use the real engine from
+`TurnEngineFactory` and a recording view.
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GPC-T3-01 | Ada holds `[TACOCAT, SKIP, TACOCAT, TACOCAT]`; Bo holds `[ATTACK, DEFUSE]`; the view supports three of a kind. | Click index `0`, pick indices `2` and `3`, choose seat `1` and name `DEFUSE` | Offers candidates `[2, 3]`, then the target chooser with seat `1`, then the card names for Bo; submits `triple(0, 2, 3, 1, DEFUSE)`; shows `triple.received` and renders Ada with `[SKIP, DEFUSE]`. | :white_check_mark: |

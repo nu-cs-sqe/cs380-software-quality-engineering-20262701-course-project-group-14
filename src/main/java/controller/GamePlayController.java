@@ -14,6 +14,7 @@ import domain.PlayStatus;
 import domain.PlayerSummary;
 import domain.TurnActions;
 import domain.TurnPhase;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.OptionalInt;
@@ -79,7 +80,8 @@ public final class GamePlayController {
     }
 
     public void handlePlayCard(int handIndex) {
-        if (resumeFavorGift() || requestFavor(handIndex) || requestCatPair(handIndex)) {
+        if (resumeFavorGift() || requestThreeOfAKind(handIndex) || requestFavor(handIndex)
+                || requestCatPair(handIndex)) {
             return;
         }
         GameSnapshot before = actions.getSnapshot();
@@ -201,6 +203,45 @@ public final class GamePlayController {
         if (given) {
             handOffTo(after.getCurrentPlayerName(), () -> { });
         }
+    }
+
+    private boolean requestThreeOfAKind(int handIndex) {
+        if (!(view instanceof ThreeOfAKindViewPort) || !(actions instanceof CommandPlayActions)) {
+            return false;
+        }
+        GameSnapshot snapshot = actions.getSnapshot();
+        List<CardType> hand = snapshot.getCurrentPlayerHand();
+        if (snapshot.getPhase() != TurnPhase.ACTIONS_ALLOWED
+                || handIndex < 0 || handIndex >= hand.size()) {
+            return false;
+        }
+        List<Integer> matches = matchingCards(hand, handIndex);
+        if (matches.size() < 2) {
+            return false;
+        }
+        ThreeOfAKindViewPort comboView = (ThreeOfAKindViewPort) view;
+        List<Integer> picked = comboView.requestMatchingCards(handIndex, matches).orElseThrow();
+        playThreeOfAKind(snapshot, handIndex, picked);
+        return true;
+    }
+
+    private void playThreeOfAKind(GameSnapshot snapshot, int handIndex, List<Integer> picked) {
+        ThreeOfAKindViewPort comboView = (ThreeOfAKindViewPort) view;
+        List<PlayerSummary> targets = eligibleTargets(snapshot);
+        int seat = comboView.requestTargetPlayer(targets).getAsInt();
+        CardType name = comboView.requestCardName(snapshot.getPlayers().get(seat), nameableCards())
+                .orElseThrow();
+        CommandPlayActions commandActions = (CommandPlayActions) actions;
+        commandActions.playCard(PlayCommand.triple(handIndex, picked.get(0), picked.get(1), seat, name));
+        view.showMessage("triple.received");
+        view.render(actions.getSnapshot());
+    }
+
+    /** Every card a player can name for three of a kind; nobody holds an Exploding Kitten. */
+    private static List<CardType> nameableCards() {
+        return Arrays.stream(CardType.values())
+                .filter(type -> type != CardType.EXPLODING_KITTEN)
+                .collect(Collectors.toUnmodifiableList());
     }
 
     private boolean requestCatPair(int handIndex) {
