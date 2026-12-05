@@ -1,7 +1,6 @@
 # Original Card Proposal: Time Reversal
 
-> Status: Proposed by Sifan Liu. To be confirmed by the team.
-
+> Status: Implemented by Sifan Liu; deck composition remains open to team review.
 ## Card
 
 | Field         | Value                                                         |
@@ -58,7 +57,7 @@ In every successful play:
 - Cards below the first three positions remain in their original order.
 
 ## Nope
-
+The following describes the proposed interaction; Nope is not implemented yet. The following describes the proposed interaction; Nope is not implemented yet.
 Time Reversal can be Noped like other action cards. The played Time Reversal
 remains in the discard pile, but the draw pile is not reversed and no cards are
 shown. If an even number of Nope cards restores the effect, Time Reversal
@@ -83,12 +82,12 @@ resolves once after the response window closes.
 ## Deck composition
 
 The standard deck built by `Deck()` remains the 56-card Original Edition deck.
-`TIME_REVERSAL` is added to `Deck.ORIGINAL_CARDS`, so the constructor does not
-include it automatically. Copies are added during game setup together with the
-team's other original cards after the team confirms the shared deck recipe.
+`TIME_REVERSAL` is listed in `Deck.ORIGINAL_CARDS`, so the constructor does not
+include it automatically.
 
-The proposal is to add four Time Reversal cards per game, matching the proposed
-number of Sniff Test and Cat Tax cards.
+During game setup, four Time Reversal cards are added after the starting hands
+are dealt and before the final shuffle. Their number and the shared original-card
+deck recipe remain open to team review.
 
 ## Implementation outline
 
