@@ -64,6 +64,7 @@ Design notes: `docs/design/original-card-sniff-test.md`.
 |---|---|---|
 | `./gradlew test` | Unit and integration tests | `build/reports/tests/test/index.html` |
 | `CS380_RUN_JAVAFX_SMOKE=1 ./gradlew test` | Also runs the JavaFX smoke tests (opens real windows) | same |
+| `./gradlew runFixed --args="<game> [language]"` | Opens the game on a fixed game for manual checks: `defuse`, `sniff`, `cards`, `defuse-master` | `docs/testing/fixed-games.md` |
 | `./gradlew jacocoTestReport` | Code coverage | `build/reports/jacoco/test/html/index.html` |
 | `./gradlew pitest` | Mutation testing of `domain`, `controller` and `localization` | `build/reports/pitest/index.html` |
 | `./gradlew build` | Everything CI runs on pull requests | — |
