@@ -2,7 +2,7 @@
 
 `PlayCommand` validates only the non-negative shape of a selection. It does
 not inspect a hand or game state. `TurnEngine` is responsible for bounds,
-distinct pair indices, matching card types, and legal targets.
+distinct pair and triple indices, matching card types, and legal targets.
 
 ## Method under test: `single(int handIndex)`
 
@@ -53,3 +53,5 @@ the player names. `TurnEngine` checks the cards and the target.
 | `getFirstHandIndex()` | PC-01, PC-02, PC-04, PC-05, PC-08, PC-09, PC-10 |
 | `getSecondHandIndex()` | PC-01, PC-02, PC-04, PC-05, PC-08, PC-09, PC-10 |
 | `getTargetPlayerIndex()` | PC-01, PC-02, PC-04, PC-05, PC-08, PC-09, PC-10 |
+| `getThirdHandIndex()` | PC-15, PC-16, PC-19 |
+| `getRequestedCard()` | PC-15, PC-16 |
