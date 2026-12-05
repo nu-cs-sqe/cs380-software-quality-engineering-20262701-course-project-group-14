@@ -124,6 +124,13 @@ class TurnEngineThreeOfAKindTests {
         assertRejectionPreservesGame(state, PlayCommand.triple(0, 1, 2, 2, CardType.DEFUSE), PlayFailure.INVALID_TARGET);
     }
 
+    @Test
+    void PlayCard_WithEmptyTargetHand_RejectsWithoutChangingState() {
+        GameState state = twoPlayers(threeTacocats(), playerWith("Bo"));
+
+        assertRejectionPreservesGame(state, PlayCommand.triple(0, 1, 2, 1, CardType.DEFUSE), PlayFailure.TARGET_HAND_EMPTY);
+    }
+
     private static Player playerWith(String name, Card... hand) {
         Player player = new Player(name);
         for (Card card : hand) {
