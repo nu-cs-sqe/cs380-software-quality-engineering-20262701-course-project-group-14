@@ -1,0 +1,32 @@
+package ui;
+
+import domain.FixedGameStateBuilder;
+import domain.GameState;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** Fixed games that {@code ./gradlew runFixed} can start; see docs/testing/fixed-games.md. */
+final class FixedGames {
+    static final String DEFAULT_NAME = "defuse";
+    private static final Map<String, Supplier<GameState>> GAMES = new LinkedHashMap<>();
+
+    static {
+        GAMES.put("defuse", FixedGames::defuse);
+        GAMES.put("sniff", FixedGames::defuse);
+        GAMES.put("cards", FixedGames::defuse);
+        GAMES.put("defuse-master", FixedGames::defuse);
+    }
+
+    private FixedGames() {
+    }
+
+    static List<String> names() {
+        return List.copyOf(GAMES.keySet());
+    }
+
+    private static GameState defuse() {
+        return new FixedGameStateBuilder().player("Ada").build();
+    }
+}
