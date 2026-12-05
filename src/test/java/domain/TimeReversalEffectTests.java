@@ -136,6 +136,20 @@ public class TimeReversalEffectTests {
         assertEquals(originalHand, player.getHand());
     }
 
+    @Test
+    public void Play_WithEmptyDeck_RevealsNothingAndPreservesDeck() {
+        Deck deck = Deck.fromTopToBottom(List.of());
+        Player player = playerHolding(new Card(CardType.TIME_REVERSAL));
+        List<Card> originalHand = List.copyOf(player.getHand());
+
+        EffectOutcome outcome = new TimeReversalEffect().play(player, deck);
+
+        assertFalse(outcome.endsTurn());
+        assertEquals(List.of(), outcome.getRevealedCards());
+        assertEquals(0, deck.size());
+        assertEquals(originalHand, player.getHand());
+    }
+
     private static Player playerHolding(Card... cards) {
         Player player = new Player("Player 1");
         for (Card card : cards) {
