@@ -131,6 +131,21 @@ class TurnEngineThreeOfAKindTests {
         assertRejectionPreservesGame(state, PlayCommand.triple(0, 1, 2, 1, CardType.DEFUSE), PlayFailure.TARGET_HAND_EMPTY);
     }
 
+    @Test
+    void PlayCard_WithTwoNamedCardsAtTarget_TakesOnlyTheFirst() {
+        Card firstDefuse = new Card(CardType.DEFUSE);
+        Card secondDefuse = new Card(CardType.DEFUSE);
+        Player ada = threeTacocats();
+        Player bo = playerWith("Bo", firstDefuse, new Card(CardType.ATTACK), secondDefuse);
+        TurnEngine engine = engineFor(twoPlayers(ada, bo));
+
+        engine.playCard(PlayCommand.triple(0, 1, 2, 1, CardType.DEFUSE));
+
+        assertEquals(List.of(firstDefuse), ada.getHand());
+        assertEquals(2, bo.getHand().size());
+        assertSame(secondDefuse, bo.getHand().get(1));
+    }
+
     private static Player playerWith(String name, Card... hand) {
         Player player = new Player(name);
         for (Card card : hand) {

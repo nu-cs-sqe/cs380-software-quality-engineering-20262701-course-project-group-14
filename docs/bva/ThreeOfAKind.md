@@ -25,3 +25,4 @@ current player sees it. Pairs still require Cat Cards (`CatPairPlay.md`).
 | T3-08 | Ada holds three Tacocats; Bo (seat 1) is eliminated; a third player holds a Defuse. | `triple(0, 1, 2, 1, DEFUSE)` | Returns `REJECTED / INVALID_TARGET`; nothing changes. | :white_check_mark: |
 | T3-09 | Two players; Ada holds three Tacocats. | `triple(0, 1, 2, 2, DEFUSE)` (seat equals the player count) | Returns `REJECTED / INVALID_TARGET`; nothing changes. | :white_check_mark: |
 | T3-10 | Ada holds three Tacocats; Bo has no cards. | `triple(0, 1, 2, 1, DEFUSE)` | Returns `REJECTED / TARGET_HAND_EMPTY`, as for a pair: a player with no cards cannot be chosen. Nothing changes. | :white_check_mark: |
+| T3-11 | Bo holds `[DEFUSE, ATTACK, DEFUSE]`. | `triple(0, 1, 2, 1, DEFUSE)` | Exactly one Defuse moves (Bo's first one); Bo keeps `[ATTACK, DEFUSE]`. | :white_check_mark: |
