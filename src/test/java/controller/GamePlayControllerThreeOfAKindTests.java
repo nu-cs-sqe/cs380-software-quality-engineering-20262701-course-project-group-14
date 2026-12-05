@@ -178,6 +178,32 @@ public class GamePlayControllerThreeOfAKindTests {
         assertEquals(3, ada.getHand().size());
     }
 
+    @Test
+    public void HandlePlay_ThreeOfAKind_OffersEveryCardExceptTheExplodingKitten() {
+        NamesView view = new NamesView();
+        view.picked = Optional.of(List.of(1, 2));
+        view.target = OptionalInt.of(1);
+        Player ada = player("Ada", CardType.TACOCAT, CardType.TACOCAT, CardType.TACOCAT);
+        Player bo = player("Bo", CardType.DEFUSE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        List<CardType> expected = new ArrayList<>(List.of(CardType.values()));
+        expected.remove(CardType.EXPLODING_KITTEN);
+        assertEquals(expected, view.offered);
+    }
+
+    private static final class NamesView extends ComboView {
+        private List<CardType> offered;
+
+        @Override
+        public Optional<CardType> requestCardName(PlayerSummary owner, List<CardType> names) {
+            offered = List.copyOf(names);
+            return Optional.empty();
+        }
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
