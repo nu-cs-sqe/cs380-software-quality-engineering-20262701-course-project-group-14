@@ -240,6 +240,10 @@ public final class GamePlayController {
     private void playThreeOfAKind(GameSnapshot snapshot, int handIndex, List<Integer> picked) {
         ThreeOfAKindViewPort comboView = (ThreeOfAKindViewPort) view;
         List<PlayerSummary> targets = eligibleTargets(snapshot);
+        if (targets.isEmpty()) {
+            showPlayFailure(PlayFailure.TARGET_HAND_EMPTY);
+            return;
+        }
         int seat = comboView.requestTargetPlayer(targets).getAsInt();
         CardType name = comboView.requestCardName(snapshot.getPlayers().get(seat), nameableCards())
                 .orElseThrow();
