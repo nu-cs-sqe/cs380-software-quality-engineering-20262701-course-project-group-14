@@ -98,6 +98,26 @@ public class GamePlayControllerThreeOfAKindTests {
         assertEquals(List.of(CardType.SKIP, CardType.SKIP), typesOf(ada));
     }
 
+    @Test
+    public void HandlePlay_OnlyTwoMatchingCats_DoesNotOpenTheSelection() {
+        PairComboView view = new PairComboView();
+        Player ada = player("Ada", CardType.TACOCAT, CardType.SKIP, CardType.TACOCAT);
+        Player bo = player("Bo", CardType.DEFUSE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "second:0:[2]"), view.events);
+    }
+
+    private static final class PairComboView extends ComboView implements CatPairViewPort {
+        @Override
+        public void requestSecondCard(int firstHandIndex, List<Integer> candidates,
+                                      IntConsumer onMatchSelected) {
+            events.add("second:" + firstHandIndex + ":" + candidates);
+        }
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
