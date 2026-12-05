@@ -157,4 +157,15 @@ public class PlayCommandTests {
                 exception.getMessage()
         );
     }
+
+    @Test
+    public void Triple_WithThreeIndicesTargetAndCard_PreservesSelections() {
+        PlayCommand command = PlayCommand.triple(0, 1, 2, 1, CardType.DEFUSE);
+
+        assertEquals(0, command.getFirstHandIndex());
+        assertEquals(1, command.getSecondHandIndex().orElseThrow());
+        assertEquals(2, command.getThirdHandIndex().orElseThrow());
+        assertEquals(1, command.getTargetPlayerIndex().orElseThrow());
+        assertEquals(CardType.DEFUSE, command.getRequestedCard().orElseThrow());
+    }
 }

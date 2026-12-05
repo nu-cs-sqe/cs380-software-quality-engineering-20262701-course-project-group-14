@@ -1,20 +1,35 @@
 package domain;
 
+import java.util.Optional;
 import java.util.OptionalInt;
 
 public final class PlayCommand {
     private final int firstHandIndex;
     private final OptionalInt secondHandIndex;
     private final OptionalInt targetPlayerIndex;
+    private final OptionalInt thirdHandIndex;
+    private final CardType requestedCard;
 
     private PlayCommand(
             int firstHandIndex,
             OptionalInt secondHandIndex,
             OptionalInt targetPlayerIndex
     ) {
+        this(firstHandIndex, secondHandIndex, targetPlayerIndex, OptionalInt.empty(), null);
+    }
+
+    private PlayCommand(
+            int firstHandIndex,
+            OptionalInt secondHandIndex,
+            OptionalInt targetPlayerIndex,
+            OptionalInt thirdHandIndex,
+            CardType requestedCard
+    ) {
         this.firstHandIndex = firstHandIndex;
         this.secondHandIndex = secondHandIndex;
         this.targetPlayerIndex = targetPlayerIndex;
+        this.thirdHandIndex = thirdHandIndex;
+        this.requestedCard = requestedCard;
     }
 
     public static PlayCommand single(int handIndex) {
@@ -54,12 +69,39 @@ public final class PlayCommand {
         );
     }
 
+    public static PlayCommand triple(
+            int firstHandIndex,
+            int secondHandIndex,
+            int thirdHandIndex,
+            int targetPlayerIndex,
+            CardType requestedCard
+    ) {
+        requireNonNegativeHandIndex(firstHandIndex);
+        requireNonNegativeSecondHandIndex(secondHandIndex);
+        requireNonNegativeTargetPlayerIndex(targetPlayerIndex);
+        return new PlayCommand(
+                firstHandIndex,
+                OptionalInt.of(secondHandIndex),
+                OptionalInt.of(targetPlayerIndex),
+                OptionalInt.of(thirdHandIndex),
+                requestedCard
+        );
+    }
+
     public int getFirstHandIndex() {
         return firstHandIndex;
     }
 
     public OptionalInt getSecondHandIndex() {
         return secondHandIndex;
+    }
+
+    public OptionalInt getThirdHandIndex() {
+        return thirdHandIndex;
+    }
+
+    public Optional<CardType> getRequestedCard() {
+        return Optional.ofNullable(requestedCard);
     }
 
     public OptionalInt getTargetPlayerIndex() {

@@ -33,6 +33,15 @@ distinct pair indices, matching card types, and legal targets.
 | PC-13 | No command exists. | `firstHandIndex = 0`, `secondHandIndex = 1`, `targetPlayerIndex = -1` | Throws `IllegalArgumentException` with `"Target player index must not be negative."`; no command is created. | :white_check_mark: |
 | PC-14 | No command exists. | `firstHandIndex = 1`, `secondHandIndex = 0`, `targetPlayerIndex = 0` | Creates the command; `0` is the smallest valid second hand index. | :white_check_mark: |
 
+## Method under test: `triple(int firstHandIndex, int secondHandIndex, int thirdHandIndex, int targetPlayerIndex, CardType requestedCard)`
+
+Three of a kind: three cards with the same title, a target seat and the card
+the player names. `TurnEngine` checks the cards and the target.
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| PC-15 | No command exists. | `triple(0, 1, 2, 1, DEFUSE)` | Creates a command with hand indices `0`, `1`, `2`, target seat `1` and requested card `DEFUSE`. | :white_check_mark: |
+
 ## Getter coverage
 
 | Public method | Covered by |
