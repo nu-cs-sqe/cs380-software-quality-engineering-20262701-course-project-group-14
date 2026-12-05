@@ -21,3 +21,4 @@ current player sees it. Pairs still require Cat Cards (`CatPairPlay.md`).
 | T3-04 | Ada holds `[SKIP, SKIP, SKIP]` (not Cat Cards); Bo holds `[DEFUSE]`. | `triple(0, 1, 2, 1, DEFUSE)` | Any three cards with the same title form the combo and Skip's own effect is ignored: Ada takes the Defuse and stays current with one turn left. | :white_check_mark: |
 | T3-05 | Ada holds three Tacocats. | `triple(0, 0, 1, 1, DEFUSE)` | Returns `REJECTED / INVALID_SELECTION`: one card cannot be used twice; nothing changes. | :white_check_mark: |
 | T3-06 | Ada holds three cards. | `triple(0, 1, 3, 1, DEFUSE)` (third index equals the hand size) | Returns `REJECTED / INVALID_HAND_INDEX`; nothing changes. | :white_check_mark: |
+| T3-07 | Ada (seat 0) holds three Tacocats. | `triple(0, 1, 2, 0, DEFUSE)` (Ada names herself) | Returns `REJECTED / INVALID_TARGET`; nothing changes. | :white_check_mark: |

@@ -254,7 +254,12 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
                 return PlayResult.rejected(PlayFailure.INVALID_SELECTION);
             }
         }
-        Player target = state.getPlayers().get(command.getTargetPlayerIndex().getAsInt());
+        int seat = command.getTargetPlayerIndex().getAsInt();
+        PlayFailure failure = targetFailure(player, seat);
+        if (failure != PlayFailure.NONE) {
+            return PlayResult.rejected(failure);
+        }
+        Player target = state.getPlayers().get(seat);
         discardPile.discardAll(removeCards(player, picked));
         CardType requested = command.getRequestedCard().orElseThrow();
         List<Card> targetHand = target.getHand();
