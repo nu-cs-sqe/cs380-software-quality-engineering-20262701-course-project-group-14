@@ -109,6 +109,8 @@ public final class GamePlayController {
     private void presentCatTaxResult(PlayResult result) {
         if (result.getStatus() == PlayStatus.CONTINUE_TURN) {
             view.showMessage("cattax.collected");
+        } else if (result.getFailure() == PlayFailure.PRECONDITION_NOT_MET) {
+            view.showMessage("cattax.no-payer");
         } else {
             showPlayFailure(result.getFailure());
         }
