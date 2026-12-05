@@ -3,6 +3,7 @@ package domain;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -239,6 +240,9 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         Player player = state.getCurrentPlayer();
         List<Integer> picked = List.of(command.getFirstHandIndex(),
                 command.getSecondHandIndex().getAsInt(), command.getThirdHandIndex().getAsInt());
+        if (new HashSet<>(picked).size() != picked.size()) {
+            return PlayResult.rejected(PlayFailure.INVALID_SELECTION);
+        }
         CardType title = player.getHand().get(picked.get(0)).getType();
         for (int index : picked) {
             if (player.getHand().get(index).getType() != title) {

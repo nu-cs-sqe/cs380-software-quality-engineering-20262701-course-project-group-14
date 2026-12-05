@@ -86,6 +86,13 @@ class TurnEngineThreeOfAKindTests {
         assertEquals(3, engine.getSnapshot().getDiscardPileSize());
     }
 
+    @Test
+    void PlayCard_WithDuplicateIndex_RejectsWithoutChangingState() {
+        GameState state = twoPlayers(threeTacocats(), targetWithDefuse());
+
+        assertRejectionPreservesGame(state, PlayCommand.triple(0, 0, 1, 1, CardType.DEFUSE), PlayFailure.INVALID_SELECTION);
+    }
+
     private static Player playerWith(String name, Card... hand) {
         Player player = new Player(name);
         for (Card card : hand) {
@@ -128,5 +135,10 @@ class TurnEngineThreeOfAKindTests {
 
     private static Player targetWithDefuse() {
         return playerWith("Bo", new Card(CardType.ATTACK), new Card(CardType.DEFUSE));
+    }
+
+    private static Player threeTacocats() {
+        return playerWith("Ada", new Card(CardType.TACOCAT), new Card(CardType.TACOCAT),
+                new Card(CardType.TACOCAT));
     }
 }
