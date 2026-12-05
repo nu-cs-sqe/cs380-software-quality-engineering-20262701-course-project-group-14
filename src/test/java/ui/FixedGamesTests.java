@@ -9,6 +9,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FixedGamesTests {
@@ -65,6 +66,15 @@ public class FixedGamesTests {
         assertEquals(List.of(CardType.SKIP), typesOf(state.getPlayers().get(1)));
         assertEquals(List.of(CardType.EXPLODING_KITTEN, CardType.TACOCAT, CardType.CATTERMELON,
                 CardType.BEARD_CAT, CardType.HAIRY_POTATO_CAT), deckOf(state));
+    }
+
+    @Test
+    public void Create_UnknownName_ThrowsWithTheNamesToChooseFrom() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> FixedGames.create("nope"));
+
+        assertEquals("Unknown fixed game \"nope\". Choose one of: defuse, sniff, cards, defuse-master.",
+                exception.getMessage());
     }
 
     private static List<CardType> typesOf(Player player) {

@@ -12,3 +12,4 @@ game for a manual check is in `docs/testing/fixed-games.md`.
 | FG-03 | None | `create("sniff")` | Ada `[SNIFF_TEST, SKIP]` is current, Bo holds `[SKIP]`, and the deck is `[EXPLODING_KITTEN, TACOCAT, CATTERMELON]`. | :white_check_mark: |
 | FG-04 | None | `create("cards")` | Ada `[ATTACK, SKIP, FAVOR, SNIFF_TEST, TACOCAT, TACOCAT, DEFUSE]` is current, Bo holds `[CATTERMELON, BEARD_CAT, SKIP]`, Cy is eliminated, and the deck is `[TACOCAT, EXPLODING_KITTEN, SKIP, ATTACK, CATTERMELON, HAIRY_POTATO_CAT]`. | :white_check_mark: |
 | FG-05 | None | `create("defuse-master")` | Ada holds `[DEFUSE, DEFUSE, DEFUSE, DEFUSE, SKIP]`, Bo holds `[SKIP]`, and the deck is `[EXPLODING_KITTEN, TACOCAT, CATTERMELON, BEARD_CAT, HAIRY_POTATO_CAT]`. | :white_check_mark: |
+| FG-06 | None | `create("nope")` | Throws `IllegalArgumentException` with `"Unknown fixed game \"nope\". Choose one of: defuse, sniff, cards, defuse-master."`. | :white_check_mark: |

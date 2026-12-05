@@ -28,7 +28,12 @@ final class FixedGames {
     }
 
     static GameState create(String name) {
-        return GAMES.get(name).get();
+        Supplier<GameState> game = GAMES.get(name);
+        if (game == null) {
+            throw new IllegalArgumentException("Unknown fixed game \"" + name + "\". Choose one of: "
+                    + String.join(", ", GAMES.keySet()) + ".");
+        }
+        return game.get();
     }
 
     private static GameState sniff() {
