@@ -219,3 +219,4 @@ combo (`ThreeOfAKind.md`). These cases use the real engine from
 | GPC-T3-13 | The engine rejects the submitted triple with `INVALID_TARGET` (for example after a state change). | Pick both, choose seat `1` and `DEFUSE` | Shows the usual rejection feedback `play.card-not-playable`, not `triple.missed`, and renders the latest snapshot. | :white_check_mark: |
 | GPC-T3-14 | Ada holds three Tacocats. | Click index `3` (one past the last card) | Does not open the card selection; the single-card play is rejected with `play.invalid-hand-index`. | :white_check_mark: |
 | GPC-T3-15 | Ada holds three Tacocats. | Click index `-1` | Does not open the card selection; the single-card play is rejected with `play.invalid-hand-index`. | :white_check_mark: |
+| GPC-T3-16 | Ada exploded, so Bo (holding three Tacocats) has won. | Click index `0` | Does not open the card selection; the play is rejected with `game.over`. | :white_check_mark: |

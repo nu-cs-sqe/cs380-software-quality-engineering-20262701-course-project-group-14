@@ -354,6 +354,26 @@ public class GamePlayControllerThreeOfAKindTests {
         assertEquals(List.of("render:Ada", "message:play.invalid-hand-index", "render:Ada"), view.events);
     }
 
+    @Test
+    public void HandlePlay_AfterGameOver_DoesNotOpenTheSelection() {
+        ComboView view = new ComboView();
+        Player ada = player("Ada");
+        Player bo = player("Bo", CardType.TACOCAT, CardType.TACOCAT, CardType.TACOCAT);
+        Deck deck = new Deck();
+        for (CardType type : CardType.values()) {
+            deck.removeCards(type, deck.countOf(type));
+        }
+        deck.addCards(List.of(new Card(CardType.EXPLODING_KITTEN)));
+        TurnActions engine = TurnEngineFactory.create(new GameState(List.of(ada, bo), deck));
+        engine.draw();
+        GamePlayController controller = new GamePlayController(engine, view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("message:game.over", "render:Bo"), view.events);
+        assertEquals(3, bo.getHand().size());
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
