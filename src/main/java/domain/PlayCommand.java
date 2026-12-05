@@ -78,6 +78,11 @@ public final class PlayCommand {
     ) {
         requireNonNegativeHandIndex(firstHandIndex);
         requireNonNegativeSecondHandIndex(secondHandIndex);
+        if (thirdHandIndex < 0) {
+            throw new IllegalArgumentException(
+                    "Third hand index must not be negative."
+            );
+        }
         requireNonNegativeTargetPlayerIndex(targetPlayerIndex);
         return new PlayCommand(
                 firstHandIndex,
