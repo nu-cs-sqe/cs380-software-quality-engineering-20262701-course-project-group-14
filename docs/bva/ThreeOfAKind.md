@@ -22,3 +22,4 @@ current player sees it. Pairs still require Cat Cards (`CatPairPlay.md`).
 | T3-05 | Ada holds three Tacocats. | `triple(0, 0, 1, 1, DEFUSE)` | Returns `REJECTED / INVALID_SELECTION`: one card cannot be used twice; nothing changes. | :white_check_mark: |
 | T3-06 | Ada holds three cards. | `triple(0, 1, 3, 1, DEFUSE)` (third index equals the hand size) | Returns `REJECTED / INVALID_HAND_INDEX`; nothing changes. | :white_check_mark: |
 | T3-07 | Ada (seat 0) holds three Tacocats. | `triple(0, 1, 2, 0, DEFUSE)` (Ada names herself) | Returns `REJECTED / INVALID_TARGET`; nothing changes. | :white_check_mark: |
+| T3-08 | Ada holds three Tacocats; Bo (seat 1) is eliminated; a third player holds a Defuse. | `triple(0, 1, 2, 1, DEFUSE)` | Returns `REJECTED / INVALID_TARGET`; nothing changes. | :white_check_mark: |
