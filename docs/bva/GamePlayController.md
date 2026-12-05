@@ -126,7 +126,7 @@ play, so it can explain a successful tax or why no one can pay.
 | GPC-CT-01 | The current hand is `[CAT_TAX]`; `playCard` returns `CONTINUE_TURN`. | Click hand index `0`. | Shows `cattax.collected`, shows no preview, and renders the latest snapshot. | :white_check_mark: |
 | GPC-CT-02 | The current hand is `[CAT_TAX]`; `playCard` rejects with `PRECONDITION_NOT_MET`. | Click hand index `0`. | Shows `cattax.no-payer` instead of the generic precondition message, and renders. | :white_check_mark: |
 | GPC-CT-03 | The current hand is `[CAT_TAX]`; `playCard` rejects with `GAME_OVER`. | Click hand index `0`. | Shows the usual failure message `game.over`, and renders. | :white_check_mark: |
-| GPC-CT-04 | The current hand is `[CAT_TAX]` (size `1`); `playCard` rejects with `INVALID_HAND_INDEX`. | Click hand index `1`, equal to the hand size. | Does not read past the hand; shows only `play.invalid-hand-index` and renders. | :x: |
+| GPC-CT-04 | The current hand is `[CAT_TAX]` (size `1`); `playCard` rejects with `INVALID_HAND_INDEX`. | Click hand index `1`, equal to the hand size. | Does not read past the hand; shows only `play.invalid-hand-index` and renders. | :white_check_mark: |
 
 ## Gameplay events after a winner is declared
 
