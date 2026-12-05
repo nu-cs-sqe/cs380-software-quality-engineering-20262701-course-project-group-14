@@ -228,8 +228,13 @@ public final class GamePlayController {
                 || new HashSet<>(picked.get()).size() != picked.get().size()) {
             return true;
         }
-        if (picked.get().isEmpty()) {
+        boolean catCard = hand.get(handIndex).isCatCard();
+        if (picked.get().isEmpty() && !catCard) {
             return false;
+        }
+        if (picked.get().isEmpty()) {
+            showPlayFailure(PlayFailure.INVALID_SELECTION);
+            return true;
         }
         if (picked.get().size() == 1) {
             chooseCatPairTarget(snapshot, handIndex, picked.get().get(0), comboView::requestTargetPlayer);
