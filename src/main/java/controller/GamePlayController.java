@@ -15,6 +15,7 @@ import domain.PlayerSummary;
 import domain.TurnActions;
 import domain.TurnPhase;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -223,7 +224,8 @@ public final class GamePlayController {
         }
         ThreeOfAKindViewPort comboView = (ThreeOfAKindViewPort) view;
         Optional<List<Integer>> picked = comboView.requestMatchingCards(handIndex, matches);
-        if (picked.isEmpty()) {
+        if (picked.isEmpty() || !matches.containsAll(picked.get())
+                || new HashSet<>(picked.get()).size() != picked.get().size()) {
             return true;
         }
         if (picked.get().isEmpty()) {

@@ -221,3 +221,4 @@ combo (`ThreeOfAKind.md`). These cases use the real engine from
 | GPC-T3-15 | Ada holds three Tacocats. | Click index `-1` | Does not open the card selection; the single-card play is rejected with `play.invalid-hand-index`. | :white_check_mark: |
 | GPC-T3-16 | Ada exploded, so Bo (holding three Tacocats) has won. | Click index `0` | Does not open the card selection; the play is rejected with `game.over`. | :white_check_mark: |
 | GPC-T3-17 | Ada holds three Tacocats; the turn actions accept no play commands. | Click index `0` | Does not open the card selection; the single Tacocat is rejected with `play.card-not-playable`. | :white_check_mark: |
+| GPC-T3-18 | Ada holds `[TACOCAT x3, SKIP]`. | Click index `0`; the view returns index `3` (the Skip, not a candidate) | Ignores the selection: asks nothing else and plays nothing. | :white_check_mark: |
