@@ -189,4 +189,17 @@ public class PlayCommandTests {
                 exception.getMessage()
         );
     }
+
+    @Test
+    public void Triple_WithNullRequestedCard_ThrowsNullPointerException() {
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> PlayCommand.triple(0, 1, 2, 1, null)
+        );
+
+        assertEquals(
+                "Requested card must not be null.",
+                exception.getMessage()
+        );
+    }
 }

@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 
@@ -89,7 +90,7 @@ public final class PlayCommand {
                 OptionalInt.of(secondHandIndex),
                 OptionalInt.of(targetPlayerIndex),
                 OptionalInt.of(thirdHandIndex),
-                requestedCard
+                Objects.requireNonNull(requestedCard, "Requested card must not be null.")
         );
     }
 
