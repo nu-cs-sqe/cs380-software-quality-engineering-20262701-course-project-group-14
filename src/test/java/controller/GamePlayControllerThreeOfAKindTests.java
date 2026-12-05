@@ -330,6 +330,18 @@ public class GamePlayControllerThreeOfAKindTests {
         }
     }
 
+    @Test
+    public void HandlePlay_IndexPastTheHand_DoesNotOpenTheSelection() {
+        ComboView view = new ComboView();
+        Player ada = player("Ada", CardType.TACOCAT, CardType.TACOCAT, CardType.TACOCAT);
+        Player bo = player("Bo", CardType.DEFUSE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(3);
+
+        assertEquals(List.of("render:Ada", "message:play.invalid-hand-index", "render:Ada"), view.events);
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
