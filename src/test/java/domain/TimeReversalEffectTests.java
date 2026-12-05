@@ -24,6 +24,19 @@ public class TimeReversalEffectTests {
         assertEquals(originalDeck, deck.peekTop(deck.size()));
     }
 
+    @Test
+    public void CanPlay_WithEmptyDeck_ReturnsTrueWithoutMutation() {
+        Deck deck = Deck.fromTopToBottom(List.of());
+        Player player = playerHolding(new Card(CardType.TIME_REVERSAL));
+        List<Card> originalHand = List.copyOf(player.getHand());
+
+        boolean result = new TimeReversalEffect().canPlay(player, deck);
+
+        assertTrue(result);
+        assertEquals(originalHand, player.getHand());
+        assertEquals(0, deck.size());
+    }
+
     private static Player playerHolding(Card... cards) {
         Player player = new Player("Player 1");
         for (Card card : cards) {

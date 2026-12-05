@@ -11,7 +11,7 @@ cards, reveals the resulting order and keeps the current turn.
 | ID    | State of the system                                          | Input                 | Expected output                                                                          | Implemented? |
 |-------|--------------------------------------------------------------|-----------------------|------------------------------------------------------------------------------------------|--------------|
 | TR-01 | Deck is `[ATTACK, SKIP, FAVOR]`; player holds Time Reversal. | Valid player and deck | Returns `true`; deck and hand remain unchanged.                                          | Yes          |
-| TR-02 | Deck is empty; player holds Time Reversal.                   | Valid player and deck | Returns `true`; deck and hand remain unchanged.                                          | No           |
+| TR-02 | Deck is empty; player holds Time Reversal.                   | Valid player and deck | Returns `true`; deck and hand remain unchanged.                                          | Yes          |
 | TR-03 | Deck is `[ATTACK, SKIP, FAVOR]`.                             | `player = null`       | Throws `NullPointerException` with `"Player must not be null."`; deck remains unchanged. | No           |
 | TR-04 | Player holds Time Reversal.                                  | `deck = null`         | Throws `NullPointerException` with `"Deck must not be null."`; hand remains unchanged.   | No           |
 
