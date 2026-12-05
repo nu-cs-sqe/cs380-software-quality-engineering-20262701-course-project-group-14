@@ -225,3 +225,4 @@ combo (`ThreeOfAKind.md`). These cases use the real engine from
 | GPC-T3-19 | Ada holds three Tacocats; the view also supports pairs. | Click index `0` and confirm without picking another card | A single Cat Card cannot be played: shows `play.card-not-playable` and does not start the automatic pair flow. | :white_check_mark: |
 | GPC-T3-20 | Ada holds `[SKIP x3]`. | Click index `0` and pick index `1` (two Skips) | Pairs need Cat Cards: shows `play.card-not-playable`, asks for no target and plays nothing. | :white_check_mark: |
 | GPC-T3-21 | Ada holds four Tacocats. | Click index `0` and pick all three others | Four cards are not a combo: shows `play.card-not-playable` and plays nothing. | :white_check_mark: |
+| GPC-T3-22 | Ada holds three Tacocats. | Click index `0`; the view returns index `1` twice | Ignores the selection: asks nothing else and plays nothing. | :white_check_mark: |
