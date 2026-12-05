@@ -213,3 +213,4 @@ combo (`ThreeOfAKind.md`). These cases use the real engine from
 | GPC-T3-07 | Ada holds three Tacocats; Bo has no cards. | Pick both other Tacocats | Shows the existing rejection feedback (`TARGET_HAND_EMPTY`) without opening the target or name chooser; nothing is played. | :white_check_mark: |
 | GPC-T3-08 | Ada holds three Tacocats; Bo holds a card. | Pick both other Tacocats, then close the target chooser | Does not ask for a name and plays nothing. | :white_check_mark: |
 | GPC-T3-09 | As GPC-T3-08. | Pick both, choose seat `1`, then close the name chooser | Plays nothing; both hands are unchanged. | :white_check_mark: |
+| GPC-T3-10 | As GPC-T3-08. | Pick both, then return seat `0` (Ada herself, not offered) | Does not ask for a name and plays nothing. | :white_check_mark: |

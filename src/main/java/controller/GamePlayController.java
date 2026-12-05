@@ -245,7 +245,7 @@ public final class GamePlayController {
             return;
         }
         OptionalInt target = comboView.requestTargetPlayer(targets);
-        if (target.isEmpty()) {
+        if (target.isEmpty() || !includesSeat(targets, target.getAsInt())) {
             return;
         }
         int seat = target.getAsInt();
