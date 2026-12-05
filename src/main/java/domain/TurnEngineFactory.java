@@ -30,7 +30,8 @@ public final class TurnEngineFactory {
                         CardType.SKIP, new SkipEffect(),
                         CardType.SEE_THE_FUTURE, new SeeTheFutureEffect(),
                         CardType.SHUFFLE, new ShuffleEffect(),
-                        CardType.SNIFF_TEST, new SniffTestEffect()
+                        CardType.SNIFF_TEST, new SniffTestEffect(),
+                        CardType.TIME_REVERSAL, new TimeReversalEffect()
                 ),
                 random
         );
