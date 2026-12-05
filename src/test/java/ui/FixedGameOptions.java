@@ -7,6 +7,7 @@ import localization.Language;
 
 /** The fixed game and optional language given to {@code ./gradlew runFixed --args="<game> [language]"}. */
 final class FixedGameOptions {
+    static final String USAGE = "Usage: ./gradlew runFixed --args=\"<game> [language]\"";
     private final String gameName;
     private final Language language;
 
@@ -16,6 +17,9 @@ final class FixedGameOptions {
     }
 
     static FixedGameOptions parse(List<String> args, List<Language> languages) {
+        if (args.size() > 2) {
+            throw new IllegalArgumentException(USAGE);
+        }
         String gameName = args.isEmpty() ? FixedGames.DEFAULT_NAME : args.get(0);
         FixedGames.create(gameName);
         Language language = args.size() > 1 ? findLanguage(args.get(1), languages) : null;

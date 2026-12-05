@@ -27,3 +27,4 @@ ones on the setup screen (`en`, `zh-CN`).
 | FGO-03 | None | `["sniff", "zh-CN"]` | Game `sniff`; language `zh-CN`. | :white_check_mark: |
 | FGO-04 | None | `["sniff", "fr"]` | Throws `IllegalArgumentException` with `"Unknown language \"fr\". Choose one of: en, zh-CN."`. | :white_check_mark: |
 | FGO-05 | None | `["nope"]` | Throws the `FixedGames` unknown-game message (FG-06) before any window opens. | :white_check_mark: |
+| FGO-06 | None | `["sniff", "en", "extra"]` | Throws `IllegalArgumentException` with `"Usage: ./gradlew runFixed --args=\"<game> [language]\""`. | :white_check_mark: |

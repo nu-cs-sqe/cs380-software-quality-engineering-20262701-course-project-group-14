@@ -51,6 +51,15 @@ public class FixedGameOptionsTests {
                 exception.getMessage());
     }
 
+    @Test
+    public void Parse_WithThreeArguments_ThrowsUsage() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> FixedGameOptions.parse(List.of("sniff", "en", "extra"), LANGUAGES));
+
+        assertEquals(FixedGameOptions.USAGE, exception.getMessage());
+        assertEquals("Usage: ./gradlew runFixed --args=\"<game> [language]\"", FixedGameOptions.USAGE);
+    }
+
     private static final List<Language> LANGUAGES = List.of(
             new Language("en", "English"), new Language("zh-CN", "Simplified Chinese"));
 }
