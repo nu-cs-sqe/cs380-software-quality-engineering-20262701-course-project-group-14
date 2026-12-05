@@ -28,7 +28,7 @@ public final class FixedGameStateBuilder {
     }
 
     public FixedGameStateBuilder deck(CardType... topToBottom) {
-        deck = List.of(topToBottom);
+        deck = checkedTypes(topToBottom);
         return this;
     }
 
