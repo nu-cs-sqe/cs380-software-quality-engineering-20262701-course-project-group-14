@@ -5,7 +5,10 @@
 player, for integration tests and for `./gradlew runFixed`. Decks are written
 from top to bottom. Every `build()` creates new `Player` and `Card` objects.
 
-## Method under test: `build()`
+## Methods under test: `player`, `eliminatedPlayer`, `deck`, `currentPlayer` and `build()`
+
+Argument checks happen when the method is called (FGB-07, FGB-09 to FGB-11); seat checks happen in
+`build()`, after all players are known (FGB-05, FGB-06, FGB-08).
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
