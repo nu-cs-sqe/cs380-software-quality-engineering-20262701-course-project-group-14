@@ -1,5 +1,6 @@
 package ui;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import localization.Language;
@@ -16,15 +17,20 @@ final class FixedGameOptions {
 
     static FixedGameOptions parse(List<String> args, List<Language> languages) {
         String gameName = args.isEmpty() ? FixedGames.DEFAULT_NAME : args.get(0);
-        Language language = null;
-        if (args.size() > 1) {
-            for (Language candidate : languages) {
-                if (candidate.getCode().equals(args.get(1))) {
-                    language = candidate;
-                }
-            }
-        }
+        Language language = args.size() > 1 ? findLanguage(args.get(1), languages) : null;
         return new FixedGameOptions(gameName, language);
+    }
+
+    private static Language findLanguage(String code, List<Language> languages) {
+        List<String> codes = new ArrayList<>();
+        for (Language candidate : languages) {
+            if (candidate.getCode().equals(code)) {
+                return candidate;
+            }
+            codes.add(candidate.getCode());
+        }
+        throw new IllegalArgumentException("Unknown language \"" + code + "\". Choose one of: "
+                + String.join(", ", codes) + ".");
     }
 
     String getGameName() {

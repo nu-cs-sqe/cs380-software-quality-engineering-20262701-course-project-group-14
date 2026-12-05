@@ -6,6 +6,7 @@ import localization.Language;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class FixedGameOptionsTests {
 
@@ -31,6 +32,14 @@ public class FixedGameOptionsTests {
 
         assertEquals("sniff", options.getGameName());
         assertEquals("zh-CN", options.getLanguage().orElseThrow().getCode());
+    }
+
+    @Test
+    public void Parse_WithUnknownLanguage_ThrowsWithTheCodesToChooseFrom() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> FixedGameOptions.parse(List.of("sniff", "fr"), LANGUAGES));
+
+        assertEquals("Unknown language \"fr\". Choose one of: en, zh-CN.", exception.getMessage());
     }
 
     private static final List<Language> LANGUAGES = List.of(
