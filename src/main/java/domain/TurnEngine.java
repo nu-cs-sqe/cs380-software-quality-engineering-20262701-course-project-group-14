@@ -154,7 +154,7 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         if (deck.size() == 0) {
             return DrawResult.emptyDeck();
         }
-        Card topCard = deck.peekTopCard();
+        Card topCard = deck.peekTop(1).get(0);
         if (topCard.getType() == CardType.EXPLODING_KITTEN) {
             return drawKitten(deck, topCard);
         }
