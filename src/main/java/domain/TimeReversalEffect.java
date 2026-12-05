@@ -15,6 +15,7 @@ public final class TimeReversalEffect implements CardEffect {
 
     @Override
     public EffectOutcome play(Player player, Deck deck) {
+        Objects.requireNonNull(player, "Player must not be null.");
         deck.reverseTop(3);
         List<CardType> revealedCards = deck.peekTop(3).stream()
                 .map(Card::getType)
