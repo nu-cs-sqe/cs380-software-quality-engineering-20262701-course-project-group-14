@@ -244,7 +244,11 @@ public final class GamePlayController {
             showPlayFailure(PlayFailure.TARGET_HAND_EMPTY);
             return;
         }
-        int seat = comboView.requestTargetPlayer(targets).getAsInt();
+        OptionalInt target = comboView.requestTargetPlayer(targets);
+        if (target.isEmpty()) {
+            return;
+        }
+        int seat = target.getAsInt();
         CardType name = comboView.requestCardName(snapshot.getPlayers().get(seat), nameableCards())
                 .orElseThrow();
         CommandPlayActions commandActions = (CommandPlayActions) actions;

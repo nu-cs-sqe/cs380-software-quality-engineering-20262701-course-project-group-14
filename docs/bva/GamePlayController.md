@@ -211,3 +211,4 @@ combo (`ThreeOfAKind.md`). These cases use the real engine from
 | GPC-T3-05 | Ada holds `[SKIP x3]` (not Cat Cards); Bo holds `[DEFUSE]`. | Click index `2` and confirm without picking another card | Plays the clicked Skip as a single card: the turn passes to Bo and Ada keeps two Skips. | :white_check_mark: |
 | GPC-T3-06 | Ada holds `[TACOCAT, SKIP, TACOCAT]`: only two Tacocats. | Click index `0` | Does not open the card selection; keeps the existing pair flow with candidate `[2]`. | :white_check_mark: |
 | GPC-T3-07 | Ada holds three Tacocats; Bo has no cards. | Pick both other Tacocats | Shows the existing rejection feedback (`TARGET_HAND_EMPTY`) without opening the target or name chooser; nothing is played. | :white_check_mark: |
+| GPC-T3-08 | Ada holds three Tacocats; Bo holds a card. | Pick both other Tacocats, then close the target chooser | Does not ask for a name and plays nothing. | :white_check_mark: |
