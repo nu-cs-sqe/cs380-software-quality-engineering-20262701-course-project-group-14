@@ -1,6 +1,6 @@
 # Original Card Proposal: Cat Tax
 
-> Status: Proposed by Qingyang Xu. To be confirmed by the team.
+> Status: Proposed by Qingyang Xu. Confirmed by the team: 4 copies per game.
 
 ## Card
 
@@ -69,13 +69,15 @@ other active player has more cards by then, no card moves and the turn continues
 - `CatTaxEffect` implements `CardEffect`. Its constructor receives the players
   in turn order and a `RandomSource`, so the interface does not change.
 - `canPlay` runs before Cat Tax leaves the hand, and `play` runs after it leaves.
-- Registration in `TurnEngineFactory`, the card face, and messages will be added
-  after the turn engine is on `main`. Nope support will follow the Nope window.
+- Registration in `TurnEngineFactory` (`TEF-13`, `TEF-14`), the card face, and
+  the messages `cattax.collected` and `cattax.no-payer` (`GPC-CT-01` to
+  `GPC-CT-04`) are done. Nope support will follow the Nope window.
 - Add `CAT_TAX` to `Deck.ORIGINAL_CARDS` so the standard deck stays at 56 cards.
 - Use a fixed `RandomSource` in tests.
 
 ## Needs team confirmation
 
-1. **Copies per game.** Proposal: 4 copies, the same number proposed for Sniff Test.
+1. **Copies per game.** Confirmed: 4 copies, added to the draw pile during setup
+   together with the 4 Sniff Tests (`GSC-34`, `GSC-35`).
 2. **Ties.** Confirm that the first tied player in turn order pays.
 3. **Nope.** Confirm the rules above when the Nope window is designed.

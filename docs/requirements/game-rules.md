@@ -29,9 +29,9 @@ The linked rulebook defines the complete gameplay, card effects, and special com
 | Total                |                           |     56 |
 
 Original cards invented by the team are not part of this 56-card deck. They
-are added during setup (step 5). The team uses **4 Sniff Test** cards per game
-(`docs/design/original-card-sniff-test.md`); Cat Tax
-(`docs/design/original-card-cat-tax.md`) is not added to the game yet.
+are added during setup (step 5). The team uses **4 Sniff Test** cards
+(`docs/design/original-card-sniff-test.md`) and **4 Cat Tax** cards
+(`docs/design/original-card-cat-tax.md`) per game.
 
 ### Game Setup
 
@@ -41,22 +41,22 @@ are added during setup (step 5). The team uses **4 Sniff Test** cards per game
     - **2–3 players:** return two; exclude the others.
     - **4–5 players:** return all remaining Defuses.
 4. Shuffle and deal seven additional cards to each player.
-5. Add one fewer Exploding Kitten than the number of players, and add the 4 Sniff Test cards. Exclude unused Exploding Kittens.
+5. Add one fewer Exploding Kitten than the number of players, and add the 4 Sniff Test and 4 Cat Tax cards. Exclude unused Exploding Kittens.
 6. Shuffle again to prepare the draw pile.
 7. Choose the first player. Play proceeds clockwise.
 
-Each player starts with eight cards, including **at least one Defuse**, **no Exploding Kittens** and **no Sniff Tests**. Additional Defuses may appear among the seven dealt cards.
+Each player starts with eight cards, including **at least one Defuse**, **no Exploding Kittens** and **no original cards**. Additional Defuses may appear among the seven dealt cards.
 
 ## Derived Setup Counts
 
 These counts follow from the composition and setup procedure above.
 
-| Players | Defuses returned before dealing | Cards before dealing seven per player | Exploding Kittens added afterward | Sniff Tests added afterward | Final draw pile |
-|---------|---------------------------------|---------------------------------------|-----------------------------------|-----------------------------|-----------------|
-| 2       | 2                               | 48                                    | 1                                 | 4                           | 39              |
-| 3       | 2                               | 48                                    | 2                                 | 4                           | 33              |
-| 4       | 2                               | 48                                    | 3                                 | 4                           | 27              |
-| 5       | 1                               | 47                                    | 4                                 | 4                           | 20              |
+| Players | Defuses returned before dealing | Cards before dealing seven per player | Exploding Kittens added afterward | Sniff Tests added afterward | Cat Tax cards added afterward | Final draw pile |
+|---------|---------------------------------|---------------------------------------|-----------------------------------|-----------------------------|-------------------------------|-----------------|
+| 2       | 2                               | 48                                    | 1                                 | 4                           | 4                             | 43              |
+| 3       | 2                               | 48                                    | 2                                 | 4                           | 4                             | 37              |
+| 4       | 2                               | 48                                    | 3                                 | 4                           | 4                             | 31              |
+| 5       | 1                               | 47                                    | 4                                 | 4                           | 4                             | 24              |
 
 ### Additional Win Condition: Defuse Master
 
