@@ -68,6 +68,24 @@ class TurnEngineThreeOfAKindTests {
         assertRejectionPreservesGame(state, PlayCommand.triple(0, 1, 2, 1, CardType.DEFUSE), PlayFailure.INVALID_SELECTION);
     }
 
+    @Test
+    void PlayCard_WithThreeSkips_IgnoresSkipAndKeepsTurn() {
+        Card defuse = new Card(CardType.DEFUSE);
+        Player ada = playerWith("Ada", new Card(CardType.SKIP), new Card(CardType.SKIP),
+                new Card(CardType.SKIP));
+        Player bo = playerWith("Bo", defuse);
+        GameState state = twoPlayers(ada, bo);
+        TurnEngine engine = engineFor(state);
+
+        PlayResult result = engine.playCard(PlayCommand.triple(0, 1, 2, 1, CardType.DEFUSE));
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(List.of(defuse), ada.getHand());
+        assertSame(ada, state.getCurrentPlayer());
+        assertEquals(1, engine.getSnapshot().getRemainingTurns());
+        assertEquals(3, engine.getSnapshot().getDiscardPileSize());
+    }
+
     private static Player playerWith(String name, Card... hand) {
         Player player = new Player(name);
         for (Card card : hand) {
