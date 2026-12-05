@@ -18,4 +18,13 @@
         <Field name="deck"/>
         <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
     </Match>
+
+    <!--
+      FGB-09 passes a null player name on purpose to check that the test fixture
+      FixedGameStateBuilder rejects it.
+    -->
+    <Match>
+        <Class name="domain.FixedGameStateBuilderTests"/>
+        <Bug pattern="NP_NULL_PARAM_DEREF_ALL_TARGETS_DANGEROUS"/>
+    </Match>
 </FindBugsFilter>

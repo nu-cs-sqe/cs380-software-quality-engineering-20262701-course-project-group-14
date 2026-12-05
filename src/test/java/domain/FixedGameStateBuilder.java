@@ -2,6 +2,7 @@ package domain;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /** Builds a game state with chosen hands and draw-pile order for tests and manual checks. */
 public final class FixedGameStateBuilder {
@@ -20,7 +21,7 @@ public final class FixedGameStateBuilder {
     }
 
     private FixedGameStateBuilder addSeat(String name, CardType[] hand, boolean out) {
-        names.add(name);
+        names.add(Objects.requireNonNull(name, "Player name must not be null."));
         hands.add(List.of(hand));
         eliminated.add(out);
         return this;
