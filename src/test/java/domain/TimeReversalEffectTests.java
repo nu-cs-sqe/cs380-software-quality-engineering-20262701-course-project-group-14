@@ -4,6 +4,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -66,6 +67,33 @@ public class TimeReversalEffectTests {
 
         assertEquals("Deck must not be null.", exception.getMessage());
         assertEquals(originalHand, player.getHand());
+    }
+
+    @Test
+    public void Play_WithFourCards_ReversesTopThreeAndRevealsNewOrder() {
+        Card attack = new Card(CardType.ATTACK);
+        Card skip = new Card(CardType.SKIP);
+        Card favor = new Card(CardType.FAVOR);
+        Card defuse = new Card(CardType.DEFUSE);
+        Deck deck = Deck.fromTopToBottom(
+                List.of(attack, skip, favor, defuse)
+        );
+        Player player = playerHolding(new Card(CardType.TIME_REVERSAL));
+        List<Card> originalHand = List.copyOf(player.getHand());
+
+        EffectOutcome outcome = new TimeReversalEffect().play(player, deck);
+
+        assertFalse(outcome.endsTurn());
+        assertEquals(
+                List.of(CardType.FAVOR, CardType.SKIP, CardType.ATTACK),
+                outcome.getRevealedCards()
+        );
+        assertEquals(
+                List.of(favor, skip, attack, defuse),
+                deck.peekTop(4)
+        );
+        assertEquals(originalHand, player.getHand());
+        assertEquals(4, deck.size());
     }
 
     private static Player playerHolding(Card... cards) {
