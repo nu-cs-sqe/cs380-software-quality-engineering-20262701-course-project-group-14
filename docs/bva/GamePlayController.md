@@ -189,3 +189,40 @@ current. GPC-FV-10 to GPC-FV-12 use a stub that returns the given result.
 | GPC-FV-19 | Same as GPC-FV-01. | Click hand index `1` (`SKIP`). | Opens no target chooser; plays Skip, renders Bo's turn and shows the handoff screen for `Bo`. | :white_check_mark: |
 | GPC-FV-20 | Same hands as GPC-FV-01; the engine rejects the targeted Favor with `INVALID_TARGET`. | Click `0` and choose seat `1`. | Shows `play.card-not-playable` and renders Ada's turn; no handoff screen or gift picker. | :white_check_mark: |
 | GPC-FV-21 | Same as GPC-FV-01; the view has the Favor chooser but no handoff screen. | Click `0`, choose seat `1`, then pick gift index `1`. | Asks Bo for the gift directly, without a handoff screen. Bo gives Tacocat, `favor.gift-given` is shown, and Ada's turn is rendered. | :white_check_mark: |
+
+## Method under test: `handlePlayCard(int handIndex)` for three of a kind
+
+When the clicked card has at least two other cards with the same title and the
+view implements `ThreeOfAKindViewPort`, the player picks the matching cards by
+hand (the view offers the other cards with that title). The number of cards
+decides the play: one non-cat card is a single play, two Cat Cards are a pair,
+and any three cards with the same title are three of a kind. For three of a
+kind the controller asks for a target among the other active players with cards
+and for a card name, then submits `PlayCommand.triple`. The engine checks the
+combo (`ThreeOfAKind.md`). These cases use the real engine from
+`TurnEngineFactory` and a recording view.
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GPC-T3-01 | Ada holds `[TACOCAT, SKIP, TACOCAT, TACOCAT]`; Bo holds `[ATTACK, DEFUSE]`; the view supports three of a kind. | Click index `0`, pick indices `2` and `3`, choose seat `1` and name `DEFUSE` | Offers candidates `[2, 3]`, then the target chooser with seat `1`, then the card names for Bo; submits `triple(0, 2, 3, 1, DEFUSE)`; shows `triple.received` and renders Ada with `[SKIP, DEFUSE]`. | :white_check_mark: |
+| GPC-T3-02 | Ada holds three Tacocats and `SKIP`; Bo holds `[ATTACK, DEFUSE]`. | Pick both other Tacocats, choose seat `1`, name `NOPE` | Submits the triple; shows `triple.missed`; Ada keeps only `[SKIP]` and Bo keeps both cards. | :white_check_mark: |
+| GPC-T3-03 | Ada holds three Tacocats. | Click index `1` and cancel the card selection (Esc) | Offers candidates `[0, 2]`, then asks nothing else, submits nothing and does not render again. | :white_check_mark: |
+| GPC-T3-04 | Ada holds three Tacocats; Bo holds `[DEFUSE]`. | Click index `0`, pick only index `2`, choose seat `1` | Two Cat Cards make a pair: submits `pair(0, 2, 1)` without asking for a name; Ada keeps the Tacocat at index `1` and takes Bo's Defuse. | :white_check_mark: |
+| GPC-T3-05 | Ada holds `[SKIP x3]` (not Cat Cards); Bo holds `[DEFUSE]`. | Click index `2` and confirm without picking another card | Plays the clicked Skip as a single card: the turn passes to Bo and Ada keeps two Skips. | :white_check_mark: |
+| GPC-T3-06 | Ada holds `[TACOCAT, SKIP, TACOCAT]`: only two Tacocats. | Click index `0` | Does not open the card selection; keeps the existing pair flow with candidate `[2]`. | :white_check_mark: |
+| GPC-T3-07 | Ada holds three Tacocats; Bo has no cards. | Pick both other Tacocats | Shows the existing rejection feedback (`TARGET_HAND_EMPTY`) without opening the target or name chooser; nothing is played. | :white_check_mark: |
+| GPC-T3-08 | Ada holds three Tacocats; Bo holds a card. | Pick both other Tacocats, then close the target chooser | Does not ask for a name and plays nothing. | :white_check_mark: |
+| GPC-T3-09 | As GPC-T3-08. | Pick both, choose seat `1`, then close the name chooser | Plays nothing; both hands are unchanged. | :white_check_mark: |
+| GPC-T3-10 | As GPC-T3-08. | Pick both, then return seat `0` (Ada herself, not offered) | Does not ask for a name and plays nothing. | :white_check_mark: |
+| GPC-T3-11 | As GPC-T3-08. | Pick both and choose seat `1` | The name chooser offers every card type in `CardType` order except `EXPLODING_KITTEN`, which no player can hold. | :white_check_mark: |
+| GPC-T3-12 | Ada holds three Tacocats; the view supports pairs but not three of a kind. | Click index `0` | Keeps the existing pair flow (candidates `[1, 2]`) without opening the card selection. | :white_check_mark: |
+| GPC-T3-13 | The engine rejects the submitted triple with `INVALID_TARGET` (for example after a state change). | Pick both, choose seat `1` and `DEFUSE` | Shows the usual rejection feedback `play.card-not-playable`, not `triple.missed`, and renders the latest snapshot. | :white_check_mark: |
+| GPC-T3-14 | Ada holds three Tacocats. | Click index `3` (one past the last card) | Does not open the card selection; the single-card play is rejected with `play.invalid-hand-index`. | :white_check_mark: |
+| GPC-T3-15 | Ada holds three Tacocats. | Click index `-1` | Does not open the card selection; the single-card play is rejected with `play.invalid-hand-index`. | :white_check_mark: |
+| GPC-T3-16 | Ada exploded, so Bo (holding three Tacocats) has won. | Click index `0` | Does not open the card selection; the play is rejected with `game.over`. | :white_check_mark: |
+| GPC-T3-17 | Ada holds three Tacocats; the turn actions accept no play commands. | Click index `0` | Does not open the card selection; the single Tacocat is rejected with `play.card-not-playable`. | :white_check_mark: |
+| GPC-T3-18 | Ada holds `[TACOCAT x3, SKIP]`. | Click index `0`; the view returns index `3` (the Skip, not a candidate) | Ignores the selection: asks nothing else and plays nothing. | :white_check_mark: |
+| GPC-T3-19 | Ada holds three Tacocats; the view also supports pairs. | Click index `0` and confirm without picking another card | A single Cat Card cannot be played: shows `play.card-not-playable` and does not start the automatic pair flow. | :white_check_mark: |
+| GPC-T3-20 | Ada holds `[SKIP x3]`. | Click index `0` and pick index `1` (two Skips) | Pairs need Cat Cards: shows `play.card-not-playable`, asks for no target and plays nothing. | :white_check_mark: |
+| GPC-T3-21 | Ada holds four Tacocats. | Click index `0` and pick all three others | Four cards are not a combo: shows `play.card-not-playable` and plays nothing. | :white_check_mark: |
+| GPC-T3-22 | Ada holds three Tacocats. | Click index `0`; the view returns index `1` twice | Ignores the selection: asks nothing else and plays nothing. | :white_check_mark: |

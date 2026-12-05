@@ -14,9 +14,13 @@ import domain.PlayStatus;
 import domain.PlayerSummary;
 import domain.TurnActions;
 import domain.TurnPhase;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -79,7 +83,8 @@ public final class GamePlayController {
     }
 
     public void handlePlayCard(int handIndex) {
-        if (resumeFavorGift() || requestFavor(handIndex) || requestCatPair(handIndex)) {
+        if (resumeFavorGift() || requestThreeOfAKind(handIndex) || requestFavor(handIndex)
+                || requestCatPair(handIndex)) {
             return;
         }
         GameSnapshot before = actions.getSnapshot();
@@ -203,6 +208,78 @@ public final class GamePlayController {
         }
     }
 
+    private boolean requestThreeOfAKind(int handIndex) {
+        if (!(view instanceof ThreeOfAKindViewPort) || !(actions instanceof CommandPlayActions)) {
+            return false;
+        }
+        GameSnapshot snapshot = actions.getSnapshot();
+        List<CardType> hand = snapshot.getCurrentPlayerHand();
+        if (snapshot.getPhase() != TurnPhase.ACTIONS_ALLOWED
+                || handIndex < 0 || handIndex >= hand.size()) {
+            return false;
+        }
+        List<Integer> matches = matchingCards(hand, handIndex);
+        if (matches.size() < 2) {
+            return false;
+        }
+        ThreeOfAKindViewPort comboView = (ThreeOfAKindViewPort) view;
+        Optional<List<Integer>> picked = comboView.requestMatchingCards(handIndex, matches);
+        if (picked.isEmpty() || !matches.containsAll(picked.get())
+                || new HashSet<>(picked.get()).size() != picked.get().size()) {
+            return true;
+        }
+        boolean catCard = hand.get(handIndex).isCatCard();
+        if (picked.get().isEmpty() && !catCard) {
+            return false;
+        }
+        if (picked.get().isEmpty() || picked.get().size() == 1 && !catCard
+                || picked.get().size() > 2) {
+            showPlayFailure(PlayFailure.INVALID_SELECTION);
+            return true;
+        }
+        if (picked.get().size() == 1) {
+            chooseCatPairTarget(snapshot, handIndex, picked.get().get(0), comboView::requestTargetPlayer);
+            return true;
+        }
+        playThreeOfAKind(snapshot, handIndex, picked.get());
+        return true;
+    }
+
+    private void playThreeOfAKind(GameSnapshot snapshot, int handIndex, List<Integer> picked) {
+        ThreeOfAKindViewPort comboView = (ThreeOfAKindViewPort) view;
+        List<PlayerSummary> targets = eligibleTargets(snapshot);
+        if (targets.isEmpty()) {
+            showPlayFailure(PlayFailure.TARGET_HAND_EMPTY);
+            return;
+        }
+        OptionalInt target = comboView.requestTargetPlayer(targets);
+        if (target.isEmpty() || !includesSeat(targets, target.getAsInt())) {
+            return;
+        }
+        int seat = target.getAsInt();
+        Optional<CardType> name = comboView.requestCardName(
+                snapshot.getPlayers().get(seat), nameableCards());
+        if (name.isEmpty()) {
+            return;
+        }
+        CommandPlayActions commandActions = (CommandPlayActions) actions;
+        PlayResult result = commandActions.playCard(
+                PlayCommand.triple(handIndex, picked.get(0), picked.get(1), seat, name.get()));
+        if (result.getStatus() == PlayStatus.CONTINUE_TURN) {
+            view.showMessage(result.getRevealedCards().isEmpty() ? "triple.missed" : "triple.received");
+        } else {
+            showPlayFailure(result.getFailure());
+        }
+        view.render(actions.getSnapshot());
+    }
+
+    /** Every card a player can name for three of a kind; nobody holds an Exploding Kitten. */
+    private static List<CardType> nameableCards() {
+        return Arrays.stream(CardType.values())
+                .filter(type -> type != CardType.EXPLODING_KITTEN)
+                .collect(Collectors.toUnmodifiableList());
+    }
+
     private boolean requestCatPair(int handIndex) {
         if (!(view instanceof CatPairViewPort) || !(actions instanceof CommandPlayActions)) {
             return false;
@@ -221,20 +298,20 @@ public final class GamePlayController {
         CatPairViewPort choiceView = (CatPairViewPort) view;
         choiceView.requestSecondCard(handIndex, matchingIndices, secondIndex -> {
             if (matchingIndices.contains(secondIndex)) {
-                chooseCatPairTarget(snapshot, handIndex, secondIndex);
+                chooseCatPairTarget(snapshot, handIndex, secondIndex, choiceView::requestTargetPlayer);
             }
         });
         return true;
     }
 
-    private void chooseCatPairTarget(GameSnapshot snapshot, int firstIndex, int secondIndex) {
-        CatPairViewPort choiceView = (CatPairViewPort) view;
+    private void chooseCatPairTarget(GameSnapshot snapshot, int firstIndex, int secondIndex,
+                                     Function<List<PlayerSummary>, OptionalInt> chooseTarget) {
         List<PlayerSummary> targets = eligibleTargets(snapshot);
         if (targets.isEmpty()) {
             showPlayFailure(PlayFailure.TARGET_HAND_EMPTY);
             return;
         }
-        OptionalInt target = choiceView.requestTargetPlayer(targets);
+        OptionalInt target = chooseTarget.apply(targets);
         if (target.isEmpty() || !includesSeat(targets, target.getAsInt())) {
             return;
         }

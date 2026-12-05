@@ -53,6 +53,21 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
 Whichever condition is met first ends the game. The rules are in
 `docs/requirements/game-rules.md`.
 
+## Special Combos
+- **Three of a kind** (Original Edition): play any three cards with the same
+  title, pick another player and name a card. If they have that card, they
+  must give one to you; otherwise you get nothing. The cards' own effects are
+  ignored and your turn continues. In the game, click one of the cards: the
+  other cards with that title light up. Click them to add them (click again to
+  remove one), then click the raised card or press Enter; Esc cancels. With
+  three or more Cat Cards of one kind, picking two plays a pair. BVA:
+  `docs/bva/ThreeOfAKind.md`.
+- **Pair**: two matching Cat Cards steal a random card (see Cards). The
+  rulebook also allows a pair of any two cards with the same title; we keep
+  pairs to Cat Cards.
+- "Five different cards" is not part of the 2022 Original Edition rulebook,
+  so the game does not offer it.
+
 ## Original Card: Sniff Test
 The current player sniffs the top card of the draw pile. If it is an Exploding
 Kitten, the Kitten moves to the bottom of the draw pile; otherwise nothing

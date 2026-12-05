@@ -1,6 +1,9 @@
 package domain;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -227,7 +230,57 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         if (command.getSecondHandIndex().isEmpty()) {
             return playSingleCommand(command);
         }
+        if (command.getThirdHandIndex().isPresent()) {
+            return playThreeOfAKind(command);
+        }
         return playCatPair(command);
+    }
+
+    private PlayResult playThreeOfAKind(PlayCommand command) {
+        Player player = state.getCurrentPlayer();
+        List<Integer> picked = List.of(command.getFirstHandIndex(),
+                command.getSecondHandIndex().getAsInt(), command.getThirdHandIndex().getAsInt());
+        for (int index : picked) {
+            if (index >= player.getHand().size()) {
+                return PlayResult.rejected(PlayFailure.INVALID_HAND_INDEX);
+            }
+        }
+        if (new HashSet<>(picked).size() != picked.size()) {
+            return PlayResult.rejected(PlayFailure.INVALID_SELECTION);
+        }
+        CardType title = player.getHand().get(picked.get(0)).getType();
+        for (int index : picked) {
+            if (player.getHand().get(index).getType() != title) {
+                return PlayResult.rejected(PlayFailure.INVALID_SELECTION);
+            }
+        }
+        int seat = command.getTargetPlayerIndex().getAsInt();
+        PlayFailure failure = targetFailure(player, seat);
+        if (failure != PlayFailure.NONE) {
+            return PlayResult.rejected(failure);
+        }
+        Player target = state.getPlayers().get(seat);
+        discardPile.discardAll(removeCards(player, picked));
+        CardType requested = command.getRequestedCard().orElseThrow();
+        List<Card> targetHand = target.getHand();
+        for (int index = 0; index < targetHand.size(); index++) {
+            if (targetHand.get(index).getType() == requested) {
+                player.addCard(target.removeCardAt(index));
+                return PlayResult.continueTurn(List.of(requested));
+            }
+        }
+        return PlayResult.continueTurn(List.of());
+    }
+
+    // Removes the cards at the given hand indices and returns them in hand order.
+    private static List<Card> removeCards(Player player, List<Integer> indices) {
+        List<Integer> descending = new ArrayList<>(indices);
+        descending.sort(Collections.reverseOrder());
+        List<Card> removed = new ArrayList<>();
+        for (int index : descending) {
+            removed.add(0, player.removeCardAt(index));
+        }
+        return removed;
     }
 
     private PlayFailure pendingFailure() {
