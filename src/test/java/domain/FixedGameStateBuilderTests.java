@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -141,6 +142,25 @@ public class FixedGameStateBuilderTests {
                 () -> builder.deck(CardType.EXPLODING_KITTEN, null));
 
         assertEquals("Card type must not be null.", exception.getMessage());
+    }
+
+    @Test
+    public void Build_CalledTwice_ReturnsIndependentStatesWithTheSameStart() {
+        FixedGameStateBuilder builder = new FixedGameStateBuilder()
+                .player("Ada", CardType.SKIP)
+                .player("Bo")
+                .deck(CardType.TACOCAT, CardType.ATTACK);
+        GameState first = builder.build();
+        GameState second = builder.build();
+
+        first.getDeck().drawCard();
+        first.getPlayers().get(1).addCard(new Card(CardType.DEFUSE));
+
+        assertNotSame(first.getPlayers().get(0), second.getPlayers().get(0));
+        assertNotSame(first.getPlayers().get(0).getHand().get(0), second.getPlayers().get(0).getHand().get(0));
+        assertEquals(2, second.getDeck().size());
+        assertEquals(CardType.TACOCAT, second.getDeck().drawCard().getType());
+        assertTrue(second.getPlayers().get(1).getHand().isEmpty());
     }
 
     private static List<CardType> typesOf(Player player) {

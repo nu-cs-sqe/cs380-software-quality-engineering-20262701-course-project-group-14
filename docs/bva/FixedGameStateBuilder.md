@@ -20,3 +20,4 @@ from top to bottom. Every `build()` creates new `Player` and `Card` objects.
 | FGB-09 | An empty builder. | `player(null, SKIP)` | Throws `NullPointerException` with `"Player name must not be null."`. | :white_check_mark: |
 | FGB-10 | An empty builder. | `player("Ada", SKIP, null)` | Throws `NullPointerException` with `"Card type must not be null."`. | :white_check_mark: |
 | FGB-11 | A builder with one player. | `deck(EXPLODING_KITTEN, null)` | Throws `NullPointerException` with `"Card type must not be null."`. | :white_check_mark: |
+| FGB-12 | A builder with Ada `[SKIP]`, Bo `[]` and deck `[TACOCAT, ATTACK]`. | `build()` twice; draw from the first deck and give the first Bo a card | The second state has new player and card objects and still starts with Ada `[SKIP]`, Bo `[]` and deck `[TACOCAT, ATTACK]`. | :white_check_mark: |
