@@ -163,6 +163,23 @@ class TurnEngineThreeOfAKindTests {
         assertEquals(CardType.BEARD_CAT, engine.getSnapshot().getTopDiscard().orElseThrow());
     }
 
+    @Test
+    void PlayCard_WithDefusePending_RejectsTriple() {
+        Player ada = playerWith("Ada", new Card(CardType.TACOCAT), new Card(CardType.TACOCAT),
+                new Card(CardType.TACOCAT), new Card(CardType.DEFUSE));
+        Player bo = targetWithDefuse();
+        GameState state = new GameState(List.of(ada, bo),
+                Deck.fromTopToBottom(List.of(new Card(CardType.EXPLODING_KITTEN))));
+        TurnEngine engine = engineFor(state);
+        assertEquals(DrawStatus.DEFUSE_POSITION_REQUIRED, engine.draw().getStatus());
+
+        PlayResult result = engine.playCard(PlayCommand.triple(0, 1, 2, 1, CardType.DEFUSE));
+
+        assertEquals(PlayFailure.DEFUSE_RESOLUTION_REQUIRED, result.getFailure());
+        assertEquals(4, ada.getHand().size());
+        assertEquals(TurnPhase.AWAITING_DEFUSE_POSITION, engine.getPhase());
+    }
+
     private static Player playerWith(String name, Card... hand) {
         Player player = new Player(name);
         for (Card card : hand) {
