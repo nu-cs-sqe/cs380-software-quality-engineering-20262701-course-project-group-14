@@ -205,3 +205,4 @@ combo (`ThreeOfAKind.md`). These cases use the real engine from
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | GPC-T3-01 | Ada holds `[TACOCAT, SKIP, TACOCAT, TACOCAT]`; Bo holds `[ATTACK, DEFUSE]`; the view supports three of a kind. | Click index `0`, pick indices `2` and `3`, choose seat `1` and name `DEFUSE` | Offers candidates `[2, 3]`, then the target chooser with seat `1`, then the card names for Bo; submits `triple(0, 2, 3, 1, DEFUSE)`; shows `triple.received` and renders Ada with `[SKIP, DEFUSE]`. | :white_check_mark: |
+| GPC-T3-02 | Ada holds three Tacocats and `SKIP`; Bo holds `[ATTACK, DEFUSE]`. | Pick both other Tacocats, choose seat `1`, name `NOPE` | Submits the triple; shows `triple.missed`; Ada keeps only `[SKIP]` and Bo keeps both cards. | :white_check_mark: |

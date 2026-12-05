@@ -232,8 +232,9 @@ public final class GamePlayController {
         CardType name = comboView.requestCardName(snapshot.getPlayers().get(seat), nameableCards())
                 .orElseThrow();
         CommandPlayActions commandActions = (CommandPlayActions) actions;
-        commandActions.playCard(PlayCommand.triple(handIndex, picked.get(0), picked.get(1), seat, name));
-        view.showMessage("triple.received");
+        PlayResult result = commandActions.playCard(
+                PlayCommand.triple(handIndex, picked.get(0), picked.get(1), seat, name));
+        view.showMessage(result.getRevealedCards().isEmpty() ? "triple.missed" : "triple.received");
         view.render(actions.getSnapshot());
     }
 

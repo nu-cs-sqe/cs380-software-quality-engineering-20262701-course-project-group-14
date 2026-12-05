@@ -37,6 +37,23 @@ public class GamePlayControllerThreeOfAKindTests {
         assertEquals(List.of(CardType.ATTACK), typesOf(bo));
     }
 
+    @Test
+    public void HandlePlay_ThreeOfAKindNamingMissingCard_ShowsMissed() {
+        ComboView view = new ComboView();
+        view.picked = Optional.of(List.of(1, 2));
+        view.target = OptionalInt.of(1);
+        view.name = Optional.of(CardType.NOPE);
+        Player ada = player("Ada", CardType.TACOCAT, CardType.TACOCAT, CardType.TACOCAT, CardType.SKIP);
+        Player bo = player("Bo", CardType.ATTACK, CardType.DEFUSE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals("message:triple.missed", view.events.get(4));
+        assertEquals(List.of(CardType.SKIP), typesOf(ada));
+        assertEquals(List.of(CardType.ATTACK, CardType.DEFUSE), typesOf(bo));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
