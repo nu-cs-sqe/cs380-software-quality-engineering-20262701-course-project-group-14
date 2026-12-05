@@ -18,3 +18,4 @@ from top to bottom. Every `build()` creates new `Player` and `Card` objects.
 | FGB-07 | A builder with one player. | `currentPlayer(-1)` | Throws `IllegalArgumentException` with `"Seat must not be negative."`. | :white_check_mark: |
 | FGB-08 | A builder with a deck and no players. | `build()` | Throws `IllegalStateException` with `"At least one player is required."`. | :white_check_mark: |
 | FGB-09 | An empty builder. | `player(null, SKIP)` | Throws `NullPointerException` with `"Player name must not be null."`. | :white_check_mark: |
+| FGB-10 | An empty builder. | `player("Ada", SKIP, null)` | Throws `NullPointerException` with `"Card type must not be null."`. | :white_check_mark: |

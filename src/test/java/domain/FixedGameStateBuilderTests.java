@@ -123,6 +123,16 @@ public class FixedGameStateBuilderTests {
         assertEquals("Player name must not be null.", exception.getMessage());
     }
 
+    @Test
+    public void Player_WithNullCardType_ThrowsNullPointerException() {
+        FixedGameStateBuilder builder = new FixedGameStateBuilder();
+
+        NullPointerException exception = assertThrows(NullPointerException.class,
+                () -> builder.player("Ada", CardType.SKIP, null));
+
+        assertEquals("Card type must not be null.", exception.getMessage());
+    }
+
     private static List<CardType> typesOf(Player player) {
         List<CardType> types = new ArrayList<>();
         for (Card card : player.getHand()) {

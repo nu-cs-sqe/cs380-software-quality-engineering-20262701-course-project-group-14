@@ -22,7 +22,7 @@ public final class FixedGameStateBuilder {
 
     private FixedGameStateBuilder addSeat(String name, CardType[] hand, boolean out) {
         names.add(Objects.requireNonNull(name, "Player name must not be null."));
-        hands.add(List.of(hand));
+        hands.add(checkedTypes(hand));
         eliminated.add(out);
         return this;
     }
@@ -69,6 +69,14 @@ public final class FixedGameStateBuilder {
             player.eliminate();
         }
         return player;
+    }
+
+    private static List<CardType> checkedTypes(CardType[] types) {
+        List<CardType> checked = new ArrayList<>();
+        for (CardType type : types) {
+            checked.add(Objects.requireNonNull(type, "Card type must not be null."));
+        }
+        return List.copyOf(checked);
     }
 
     private static List<Card> cardsOf(List<CardType> types) {
