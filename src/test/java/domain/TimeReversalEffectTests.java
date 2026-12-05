@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class TimeReversalEffectTests {
 
@@ -35,6 +36,22 @@ public class TimeReversalEffectTests {
         assertTrue(result);
         assertEquals(originalHand, player.getHand());
         assertEquals(0, deck.size());
+    }
+
+    @Test
+    public void CanPlay_WithNullPlayer_ThrowsWithoutChangingDeck() {
+        Card attack = new Card(CardType.ATTACK);
+        Card skip = new Card(CardType.SKIP);
+        Deck deck = Deck.fromTopToBottom(List.of(attack, skip));
+        List<Card> originalDeck = deck.peekTop(deck.size());
+
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new TimeReversalEffect().canPlay(null, deck)
+        );
+
+        assertEquals("Player must not be null.", exception.getMessage());
+        assertEquals(originalDeck, deck.peekTop(deck.size()));
     }
 
     private static Player playerHolding(Card... cards) {
