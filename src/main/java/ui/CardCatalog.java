@@ -56,7 +56,7 @@ final class CardCatalog {
     }
 
     // Cards whose effects are not registered in TurnEngineFactory yet.
-    static final Set<String> NOT_WIRED_YET = Set.of("NOPE", "SHUFFLE");
+    static final Set<String> NOT_WIRED_YET = Set.of("NOPE");
     // Cards that are never played from the hand; the engine uses them automatically.
     static final Set<String> AUTOMATIC = Set.of("DEFUSE", "EXPLODINGKITTEN");
 

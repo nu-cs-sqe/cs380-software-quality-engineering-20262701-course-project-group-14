@@ -12,4 +12,11 @@ public class CardCatalogTests {
 
         assertTrue(CardCatalog.isWired(info));
     }
+
+    @Test
+    public void IsWired_WithShuffle_ReturnsTrue() {
+        CardCatalog.Info info = CardCatalog.lookup("SHUFFLE");
+
+        assertTrue(CardCatalog.isWired(info));
+    }
 }
