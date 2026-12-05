@@ -1,6 +1,7 @@
 package domain;
 
 import java.util.List;
+import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -174,6 +175,39 @@ public class TurnEngineFactoryTests {
     }
 
     @Test
+    public void Create_WithShuffle_ReordersDeckAndKeepsTurn() {
+        Player first = new Player("Player 1");
+        Player second = new Player("Player 2");
+        first.addCard(new Card(CardType.SHUFFLE));
+
+        Card attack = new Card(CardType.ATTACK);
+        Card skip = new Card(CardType.SKIP);
+        Card favor = new Card(CardType.FAVOR);
+        Card seeTheFuture = new Card(CardType.SEE_THE_FUTURE);
+        Deck deck = orderedDeckWithZeroRandom(
+                attack,
+                skip,
+                favor,
+                seeTheFuture
+        );
+        GameState state = new GameState(List.of(first, second), deck);
+        TurnActions actions = TurnEngineFactory.create(state);
+
+        PlayResult result = actions.playCard(0);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(List.of(), result.getRevealedCards());
+        assertEquals(0, first.getHand().size());
+        assertEquals(1, actions.getSnapshot().getDiscardPileSize());
+        assertSame(first, state.getCurrentPlayer());
+        assertEquals(4, deck.size());
+        assertEquals(
+                List.of(skip, favor, seeTheFuture, attack),
+                deck.peekTop(4)
+        );
+    }
+
+    @Test
     public void Create_WithRandomAndNullState_RejectsState() {
         NullPointerException exception = assertThrows(NullPointerException.class,
                 () -> TurnEngineFactory.create(null, bound -> 0));
@@ -194,5 +228,23 @@ public class TurnEngineFactoryTests {
             deck.removeCards(type, deck.countOf(type));
         }
         return deck;
+    }
+
+    private static Deck orderedDeckWithZeroRandom(Card... cards) {
+        Deck deck = new Deck(new ZeroRandom());
+        for (CardType type : CardType.values()) {
+            deck.removeCards(type, deck.countOf(type));
+        }
+        deck.addCards(List.of(cards));
+        return deck;
+    }
+
+    private static final class ZeroRandom extends Random {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public int nextInt(int bound) {
+            return 0;
+        }
     }
 }
