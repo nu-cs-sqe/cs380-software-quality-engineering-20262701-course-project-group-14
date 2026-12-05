@@ -180,6 +180,23 @@ class TurnEngineThreeOfAKindTests {
         assertEquals(TurnPhase.AWAITING_DEFUSE_POSITION, engine.getPhase());
     }
 
+    @Test
+    void PlayCard_AfterGameOver_RejectsTriple() {
+        Player ada = playerWith("Ada", new Card(CardType.SKIP));
+        Player bo = playerWith("Bo", new Card(CardType.TACOCAT), new Card(CardType.TACOCAT),
+                new Card(CardType.TACOCAT));
+        GameState state = new GameState(List.of(ada, bo),
+                Deck.fromTopToBottom(List.of(new Card(CardType.EXPLODING_KITTEN))));
+        TurnEngine engine = engineFor(state);
+        engine.draw();
+
+        PlayResult result = engine.playCard(PlayCommand.triple(0, 1, 2, 0, CardType.SKIP));
+
+        assertEquals(PlayFailure.GAME_OVER, result.getFailure());
+        assertEquals(3, bo.getHand().size());
+        assertEquals(TurnPhase.GAME_OVER, engine.getPhase());
+    }
+
     private static Player playerWith(String name, Card... hand) {
         Player player = new Player(name);
         for (Card card : hand) {

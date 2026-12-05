@@ -28,3 +28,4 @@ current player sees it. Pairs still require Cat Cards (`CatPairPlay.md`).
 | T3-11 | Bo holds `[DEFUSE, ATTACK, DEFUSE]`. | `triple(0, 1, 2, 1, DEFUSE)` | Exactly one Defuse moves (Bo's first one); Bo keeps `[ATTACK, DEFUSE]`. | :white_check_mark: |
 | T3-12 | Ada holds `[BEARD_CAT, SKIP, BEARD_CAT, BEARD_CAT, FAVOR]`. | `triple(3, 0, 2, 1, ATTACK)` | Removes exactly the three Beard Cats in any index order; Ada keeps `[SKIP, FAVOR]` and gets Bo's Attack; the top discard is a Beard Cat. | :white_check_mark: |
 | T3-13 | Ada drew a Kitten and must choose where to put it back. | A valid `triple(...)` | Returns `REJECTED / DEFUSE_RESOLUTION_REQUIRED`; Ada keeps her cards and the Defuse stays pending. | :white_check_mark: |
+| T3-14 | Ada exploded, so Bo has won. | Bo submits a valid-looking `triple(0, 1, 2, 0, SKIP)` | Returns `REJECTED / GAME_OVER`; Bo keeps his cards. | :white_check_mark: |
