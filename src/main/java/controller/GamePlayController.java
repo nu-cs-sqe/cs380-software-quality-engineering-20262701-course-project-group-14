@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -225,6 +226,10 @@ public final class GamePlayController {
         if (picked.isEmpty()) {
             return true;
         }
+        if (picked.get().size() == 1) {
+            chooseCatPairTarget(snapshot, handIndex, picked.get().get(0), comboView::requestTargetPlayer);
+            return true;
+        }
         playThreeOfAKind(snapshot, handIndex, picked.get());
         return true;
     }
@@ -267,20 +272,20 @@ public final class GamePlayController {
         CatPairViewPort choiceView = (CatPairViewPort) view;
         choiceView.requestSecondCard(handIndex, matchingIndices, secondIndex -> {
             if (matchingIndices.contains(secondIndex)) {
-                chooseCatPairTarget(snapshot, handIndex, secondIndex);
+                chooseCatPairTarget(snapshot, handIndex, secondIndex, choiceView::requestTargetPlayer);
             }
         });
         return true;
     }
 
-    private void chooseCatPairTarget(GameSnapshot snapshot, int firstIndex, int secondIndex) {
-        CatPairViewPort choiceView = (CatPairViewPort) view;
+    private void chooseCatPairTarget(GameSnapshot snapshot, int firstIndex, int secondIndex,
+                                     Function<List<PlayerSummary>, OptionalInt> chooseTarget) {
         List<PlayerSummary> targets = eligibleTargets(snapshot);
         if (targets.isEmpty()) {
             showPlayFailure(PlayFailure.TARGET_HAND_EMPTY);
             return;
         }
-        OptionalInt target = choiceView.requestTargetPlayer(targets);
+        OptionalInt target = chooseTarget.apply(targets);
         if (target.isEmpty() || !includesSeat(targets, target.getAsInt())) {
             return;
         }

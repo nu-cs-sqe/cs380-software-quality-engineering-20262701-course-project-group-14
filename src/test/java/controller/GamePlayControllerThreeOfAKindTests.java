@@ -68,6 +68,22 @@ public class GamePlayControllerThreeOfAKindTests {
         assertEquals(1, bo.getHand().size());
     }
 
+    @Test
+    public void HandlePlay_PickOneMoreCat_PlaysAPairAgainstTheChosenTarget() {
+        ComboView view = new ComboView();
+        view.picked = Optional.of(List.of(2));
+        view.target = OptionalInt.of(1);
+        Player ada = player("Ada", CardType.TACOCAT, CardType.TACOCAT, CardType.TACOCAT);
+        Player bo = player("Bo", CardType.DEFUSE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "pick:0:[1, 2]", "target:[1]", "render:Ada"), view.events);
+        assertEquals(List.of(CardType.TACOCAT, CardType.DEFUSE), typesOf(ada));
+        assertEquals(List.of(), typesOf(bo));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
