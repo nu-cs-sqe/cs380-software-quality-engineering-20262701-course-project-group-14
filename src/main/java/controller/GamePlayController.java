@@ -232,7 +232,7 @@ public final class GamePlayController {
         if (picked.get().isEmpty() && !catCard) {
             return false;
         }
-        if (picked.get().isEmpty()) {
+        if (picked.get().isEmpty() || picked.get().size() == 1 && !catCard) {
             showPlayFailure(PlayFailure.INVALID_SELECTION);
             return true;
         }

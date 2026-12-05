@@ -455,6 +455,21 @@ public class GamePlayControllerThreeOfAKindTests {
         assertEquals(3, ada.getHand().size());
     }
 
+    @Test
+    public void HandlePlay_TwoSkips_ShowsFeedbackBecauseOnlyCatsPair() {
+        ComboView view = new ComboView();
+        view.picked = Optional.of(List.of(1));
+        Player ada = player("Ada", CardType.SKIP, CardType.SKIP, CardType.SKIP);
+        Player bo = player("Bo", CardType.DEFUSE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "pick:0:[1, 2]", "message:play.card-not-playable"),
+                view.events);
+        assertEquals(3, ada.getHand().size());
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
