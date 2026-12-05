@@ -202,4 +202,14 @@ public class PlayCommandTests {
                 exception.getMessage()
         );
     }
+
+    @Test
+    public void Triple_WithDuplicateIndices_PreservesCommandForEngineValidation() {
+        PlayCommand command = PlayCommand.triple(1, 1, 0, 2, CardType.NOPE);
+
+        assertEquals(1, command.getFirstHandIndex());
+        assertEquals(1, command.getSecondHandIndex().orElseThrow());
+        assertEquals(0, command.getThirdHandIndex().orElseThrow());
+        assertEquals(2, command.getTargetPlayerIndex().orElseThrow());
+    }
 }

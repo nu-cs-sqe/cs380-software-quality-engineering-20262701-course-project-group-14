@@ -44,6 +44,7 @@ the player names. `TurnEngine` checks the cards and the target.
 | PC-16 | No command exists. | `single(0)` | The command has no third hand index and no requested card; `pair` and `targeted` commands behave the same. | :white_check_mark: |
 | PC-17 | No command exists. | `triple(0, 1, -1, 1, DEFUSE)` | Throws `IllegalArgumentException` with `"Third hand index must not be negative."`; no command is created. | :white_check_mark: |
 | PC-18 | No command exists. | `triple(0, 1, 2, 1, null)` | Throws `NullPointerException` with `"Requested card must not be null."`; no command is created. | :white_check_mark: |
+| PC-19 | No command exists. | `triple(1, 1, 0, 2, NOPE)` | Creates the command; `0` is a valid third index and the engine later rejects the duplicate indices. | :white_check_mark: |
 
 ## Getter coverage
 
