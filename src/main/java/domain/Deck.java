@@ -104,6 +104,12 @@ public class Deck {
         return List.copyOf(cards.subList(0, end));
     }
 
+    public void reverseTop(int count) {
+        if (count < 0) {
+            throw new IllegalArgumentException("Count must not be negative");
+        }
+    }
+
     public void insertAt(Card card, int position) {
         Objects.requireNonNull(card, "Card must not be null");
         if (position < 0 || position > cards.size()) {

@@ -1,0 +1,28 @@
+package domain;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+public class DeckReversalTests {
+
+    @Test
+    public void ReverseTop_WithNegativeCount_ThrowsWithoutMutation() {
+        Card attack = new Card(CardType.ATTACK);
+        Card skip = new Card(CardType.SKIP);
+        Card favor = new Card(CardType.FAVOR);
+        Deck deck = Deck.fromTopToBottom(List.of(attack, skip, favor));
+        List<Card> originalOrder = deck.peekTop(deck.size());
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> deck.reverseTop(-1)
+        );
+
+        assertEquals("Count must not be negative", exception.getMessage());
+        assertEquals(originalOrder, deck.peekTop(deck.size()));
+        assertEquals(3, deck.size());
+    }
+}
