@@ -96,6 +96,26 @@ public class TimeReversalEffectTests {
         assertEquals(4, deck.size());
     }
 
+    @Test
+    public void Play_WithTwoCards_ReversesAndRevealsBothCards() {
+        Card attack = new Card(CardType.ATTACK);
+        Card skip = new Card(CardType.SKIP);
+        Deck deck = Deck.fromTopToBottom(List.of(attack, skip));
+        Player player = playerHolding(new Card(CardType.TIME_REVERSAL));
+        List<Card> originalHand = List.copyOf(player.getHand());
+
+        EffectOutcome outcome = new TimeReversalEffect().play(player, deck);
+
+        assertFalse(outcome.endsTurn());
+        assertEquals(
+                List.of(CardType.SKIP, CardType.ATTACK),
+                outcome.getRevealedCards()
+        );
+        assertEquals(List.of(skip, attack), deck.peekTop(2));
+        assertEquals(originalHand, player.getHand());
+        assertEquals(2, deck.size());
+    }
+
     private static Player playerHolding(Card... cards) {
         Player player = new Player("Player 1");
         for (Card card : cards) {
