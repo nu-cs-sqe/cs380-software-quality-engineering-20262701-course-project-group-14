@@ -108,6 +108,8 @@ public class Deck {
         if (count < 0) {
             throw new IllegalArgumentException("Count must not be negative");
         }
+        int end = Math.min(count, cards.size());
+        Collections.reverse(cards.subList(0, end));
     }
 
     public void insertAt(Card card, int position) {
