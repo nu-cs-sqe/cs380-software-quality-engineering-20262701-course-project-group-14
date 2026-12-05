@@ -14,3 +14,12 @@ game for a manual check is in `docs/testing/fixed-games.md`.
 | FG-05 | None | `create("defuse-master")` | Ada holds `[DEFUSE, DEFUSE, DEFUSE, DEFUSE, SKIP]`, Bo holds `[SKIP]`, and the deck is `[EXPLODING_KITTEN, TACOCAT, CATTERMELON, BEARD_CAT, HAIRY_POTATO_CAT]`. | :white_check_mark: |
 | FG-06 | None | `create("nope")` | Throws `IllegalArgumentException` with `"Unknown fixed game \"nope\". Choose one of: defuse, sniff, cards, defuse-master."`. | :white_check_mark: |
 | FG-07 | `create("defuse")` was called and a card was drawn from that game. | `create("defuse")` again | Returns a new game whose deck still has 3 cards with the Kitten on top, so every run starts the same way. | :white_check_mark: |
+
+## Method under test: `FixedGameOptions.parse(List<String> args, List<Language> languages)`
+
+Reads `./gradlew runFixed --args="<game> [language]"`. The languages are the
+ones on the setup screen (`en`, `zh-CN`).
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| FGO-01 | None | `[]` | Game `defuse`; no language, so the default language stays. | :white_check_mark: |
