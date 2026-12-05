@@ -156,6 +156,23 @@ public class TurnEngineFactoryTests {
         assertSame(first, state.getCurrentPlayer());
     }
 
+    @Test
+    public void Create_WithCatTaxAndNoRicherPlayer_RejectsAndKeepsHands() {
+        Player first = playerWith("Player 1", CardType.CAT_TAX, CardType.SKIP);
+        Player second = playerWith("Player 2", CardType.ATTACK);
+        GameState state = new GameState(List.of(first, second), emptyDeck());
+        TurnActions actions = TurnEngineFactory.create(state, bound -> 0);
+
+        PlayResult result = actions.playCard(0);
+
+        assertEquals(PlayStatus.REJECTED, result.getStatus());
+        assertEquals(PlayFailure.PRECONDITION_NOT_MET, result.getFailure());
+        assertEquals(List.of(CardType.CAT_TAX, CardType.SKIP), typesOf(first));
+        assertEquals(List.of(CardType.ATTACK), typesOf(second));
+        assertEquals(0, actions.getSnapshot().getDiscardPileSize());
+        assertSame(first, state.getCurrentPlayer());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {
