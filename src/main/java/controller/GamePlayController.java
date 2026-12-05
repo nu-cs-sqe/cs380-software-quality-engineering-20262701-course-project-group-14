@@ -17,6 +17,7 @@ import domain.TurnPhase;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -220,8 +221,11 @@ public final class GamePlayController {
             return false;
         }
         ThreeOfAKindViewPort comboView = (ThreeOfAKindViewPort) view;
-        List<Integer> picked = comboView.requestMatchingCards(handIndex, matches).orElseThrow();
-        playThreeOfAKind(snapshot, handIndex, picked);
+        Optional<List<Integer>> picked = comboView.requestMatchingCards(handIndex, matches);
+        if (picked.isEmpty()) {
+            return true;
+        }
+        playThreeOfAKind(snapshot, handIndex, picked.get());
         return true;
     }
 
