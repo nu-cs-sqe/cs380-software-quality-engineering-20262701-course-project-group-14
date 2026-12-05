@@ -249,11 +249,14 @@ public final class GamePlayController {
             return;
         }
         int seat = target.getAsInt();
-        CardType name = comboView.requestCardName(snapshot.getPlayers().get(seat), nameableCards())
-                .orElseThrow();
+        Optional<CardType> name = comboView.requestCardName(
+                snapshot.getPlayers().get(seat), nameableCards());
+        if (name.isEmpty()) {
+            return;
+        }
         CommandPlayActions commandActions = (CommandPlayActions) actions;
         PlayResult result = commandActions.playCard(
-                PlayCommand.triple(handIndex, picked.get(0), picked.get(1), seat, name));
+                PlayCommand.triple(handIndex, picked.get(0), picked.get(1), seat, name.get()));
         view.showMessage(result.getRevealedCards().isEmpty() ? "triple.missed" : "triple.received");
         view.render(actions.getSnapshot());
     }
