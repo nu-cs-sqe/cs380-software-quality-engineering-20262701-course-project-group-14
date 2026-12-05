@@ -77,6 +77,17 @@ public class FixedGamesTests {
                 exception.getMessage());
     }
 
+    @Test
+    public void Create_CalledTwice_ReturnsTheSameStartInNewObjects() {
+        GameState first = FixedGames.create("defuse");
+        first.getDeck().drawCard();
+
+        GameState second = FixedGames.create("defuse");
+
+        assertEquals(3, second.getDeck().size());
+        assertEquals(CardType.EXPLODING_KITTEN, second.getDeck().peekTop(1).get(0).getType());
+    }
+
     private static List<CardType> typesOf(Player player) {
         List<CardType> types = new ArrayList<>();
         for (Card card : player.getHand()) {
