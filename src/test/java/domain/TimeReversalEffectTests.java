@@ -167,6 +167,20 @@ public class TimeReversalEffectTests {
         assertEquals(originalDeck, deck.peekTop(deck.size()));
     }
 
+    @Test
+    public void Play_WithNullDeck_ThrowsWithoutChangingPlayer() {
+        Player player = playerHolding(new Card(CardType.TIME_REVERSAL));
+        List<Card> originalHand = List.copyOf(player.getHand());
+
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new TimeReversalEffect().play(player, null)
+        );
+
+        assertEquals("Deck must not be null.", exception.getMessage());
+        assertEquals(originalHand, player.getHand());
+    }
+
     private static Player playerHolding(Card... cards) {
         Player player = new Player("Player 1");
         for (Card card : cards) {
