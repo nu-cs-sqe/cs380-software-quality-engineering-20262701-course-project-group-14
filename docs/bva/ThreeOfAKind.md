@@ -1,0 +1,18 @@
+# BVA: Three of a Kind
+
+Original Edition special combo (rulebook, "Three of a kind"): "When you play 3
+matching cards (any 3 cards with the same title), you get to pick a player and
+name a card. If they have that card, they must give one to you. If they don't
+have it, you get nothing. Ignore the instructions on the cards when you play a
+combo."
+
+`TurnEngine.playCard(PlayCommand.triple(first, second, third, target, requestedCard))`
+handles it. The three cards go to the discard pile in hand order and the turn
+continues. A received card is reported as the only revealed card, so only the
+current player sees it. Pairs still require Cat Cards (`CatPairPlay.md`).
+
+## Method under test: `TurnEngine.playCard(PlayCommand)` with a triple command
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| T3-01 | Ada holds `[TACOCAT, TACOCAT, TACOCAT, SKIP]`; Bo (seat 1) holds `[ATTACK, DEFUSE]`. | `triple(0, 1, 2, 1, DEFUSE)` | Returns `CONTINUE_TURN / NONE` revealing `[DEFUSE]`; Ada holds `[SKIP, DEFUSE]`, Bo holds `[ATTACK]`; the three Tacocats are discarded; Ada stays current with one turn left; the deck is unchanged. | :white_check_mark: |

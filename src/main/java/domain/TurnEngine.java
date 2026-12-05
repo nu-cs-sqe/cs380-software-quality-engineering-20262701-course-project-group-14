@@ -1,5 +1,7 @@
 package domain;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -227,7 +229,38 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         if (command.getSecondHandIndex().isEmpty()) {
             return playSingleCommand(command);
         }
+        if (command.getThirdHandIndex().isPresent()) {
+            return playThreeOfAKind(command);
+        }
         return playCatPair(command);
+    }
+
+    private PlayResult playThreeOfAKind(PlayCommand command) {
+        Player player = state.getCurrentPlayer();
+        List<Integer> picked = List.of(command.getFirstHandIndex(),
+                command.getSecondHandIndex().getAsInt(), command.getThirdHandIndex().getAsInt());
+        Player target = state.getPlayers().get(command.getTargetPlayerIndex().getAsInt());
+        discardPile.discardAll(removeCards(player, picked));
+        CardType requested = command.getRequestedCard().orElseThrow();
+        List<Card> targetHand = target.getHand();
+        for (int index = 0; index < targetHand.size(); index++) {
+            if (targetHand.get(index).getType() == requested) {
+                player.addCard(target.removeCardAt(index));
+                break;
+            }
+        }
+        return PlayResult.continueTurn(List.of(requested));
+    }
+
+    // Removes the cards at the given hand indices and returns them in hand order.
+    private static List<Card> removeCards(Player player, List<Integer> indices) {
+        List<Integer> descending = new ArrayList<>(indices);
+        descending.sort(Collections.reverseOrder());
+        List<Card> removed = new ArrayList<>();
+        for (int index : descending) {
+            removed.add(0, player.removeCardAt(index));
+        }
+        return removed;
     }
 
     private PlayFailure pendingFailure() {
