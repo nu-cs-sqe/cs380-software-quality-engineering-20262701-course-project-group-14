@@ -37,6 +37,27 @@ class TurnEngineThreeOfAKindTests {
         assertEquals(1, deck.size());
     }
 
+    @Test
+    void PlayCard_WithNamedCardMissing_DiscardsTripleAndTakesNothing() {
+        Card kept = new Card(CardType.SKIP);
+        Card attack = new Card(CardType.ATTACK);
+        Card defuse = new Card(CardType.DEFUSE);
+        Player ada = playerWith("Ada", new Card(CardType.TACOCAT), new Card(CardType.TACOCAT),
+                new Card(CardType.TACOCAT), kept);
+        Player bo = playerWith("Bo", attack, defuse);
+        GameState state = twoPlayers(ada, bo);
+        TurnEngine engine = engineFor(state);
+
+        PlayResult result = engine.playCard(PlayCommand.triple(0, 1, 2, 1, CardType.NOPE));
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(List.of(), result.getRevealedCards());
+        assertEquals(List.of(kept), ada.getHand());
+        assertEquals(List.of(attack, defuse), bo.getHand());
+        assertEquals(3, engine.getSnapshot().getDiscardPileSize());
+        assertSame(ada, state.getCurrentPlayer());
+    }
+
     private static Player playerWith(String name, Card... hand) {
         Player player = new Player(name);
         for (Card card : hand) {
@@ -49,5 +70,10 @@ class TurnEngineThreeOfAKindTests {
         DiscardPile discard = new DiscardPile();
         return new TurnEngine(state, discard, new ExplodingKittenResolver(discard),
                 Map.of(), bound -> 0);
+    }
+
+    private static GameState twoPlayers(Player current, Player target) {
+        return new GameState(List.of(current, target),
+                Deck.fromTopToBottom(List.of(new Card(CardType.SHUFFLE))));
     }
 }

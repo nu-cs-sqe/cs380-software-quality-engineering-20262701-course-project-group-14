@@ -16,3 +16,4 @@ current player sees it. Pairs still require Cat Cards (`CatPairPlay.md`).
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | T3-01 | Ada holds `[TACOCAT, TACOCAT, TACOCAT, SKIP]`; Bo (seat 1) holds `[ATTACK, DEFUSE]`. | `triple(0, 1, 2, 1, DEFUSE)` | Returns `CONTINUE_TURN / NONE` revealing `[DEFUSE]`; Ada holds `[SKIP, DEFUSE]`, Bo holds `[ATTACK]`; the three Tacocats are discarded; Ada stays current with one turn left; the deck is unchanged. | :white_check_mark: |
+| T3-02 | Ada holds three Tacocats and `SKIP`; Bo holds `[ATTACK, DEFUSE]`. | `triple(0, 1, 2, 1, NOPE)` | Returns `CONTINUE_TURN` with no revealed card; the three Tacocats are discarded and no card moves between Ada and Bo. | :white_check_mark: |

@@ -246,10 +246,10 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         for (int index = 0; index < targetHand.size(); index++) {
             if (targetHand.get(index).getType() == requested) {
                 player.addCard(target.removeCardAt(index));
-                break;
+                return PlayResult.continueTurn(List.of(requested));
             }
         }
-        return PlayResult.continueTurn(List.of(requested));
+        return PlayResult.continueTurn(List.of());
     }
 
     // Removes the cards at the given hand indices and returns them in hand order.
