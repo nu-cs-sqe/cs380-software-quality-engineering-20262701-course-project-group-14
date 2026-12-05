@@ -1,5 +1,6 @@
 package ui;
 
+import domain.CardType;
 import domain.FixedGameStateBuilder;
 import domain.GameState;
 import java.util.LinkedHashMap;
@@ -26,7 +27,15 @@ final class FixedGames {
         return List.copyOf(GAMES.keySet());
     }
 
+    static GameState create(String name) {
+        return GAMES.get(name).get();
+    }
+
     private static GameState defuse() {
-        return new FixedGameStateBuilder().player("Ada").build();
+        return new FixedGameStateBuilder()
+                .player("Ada", CardType.DEFUSE, CardType.SKIP, CardType.ATTACK)
+                .player("Bo", CardType.SKIP, CardType.TACOCAT)
+                .deck(CardType.EXPLODING_KITTEN, CardType.CATTERMELON, CardType.BEARD_CAT)
+                .build();
     }
 }

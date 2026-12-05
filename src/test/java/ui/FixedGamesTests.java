@@ -1,5 +1,10 @@
 package ui;
 
+import domain.Card;
+import domain.CardType;
+import domain.GameState;
+import domain.Player;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -11,5 +16,33 @@ public class FixedGamesTests {
     public void Names_ListsTheFixedGamesWithDefuseFirst() {
         assertEquals(List.of("defuse", "sniff", "cards", "defuse-master"), FixedGames.names());
         assertEquals("defuse", FixedGames.DEFAULT_NAME);
+    }
+
+    @Test
+    public void Create_Defuse_GivesAdaTheOnlyDefuseWithAKittenOnTop() {
+        GameState state = FixedGames.create("defuse");
+
+        assertEquals(List.of(CardType.DEFUSE, CardType.SKIP, CardType.ATTACK),
+                typesOf(state.getPlayers().get(0)));
+        assertEquals(List.of(CardType.SKIP, CardType.TACOCAT), typesOf(state.getPlayers().get(1)));
+        assertEquals(List.of(CardType.EXPLODING_KITTEN, CardType.CATTERMELON, CardType.BEARD_CAT),
+                deckOf(state));
+        assertEquals("Ada", state.getCurrentPlayer().getName());
+    }
+
+    private static List<CardType> typesOf(Player player) {
+        List<CardType> types = new ArrayList<>();
+        for (Card card : player.getHand()) {
+            types.add(card.getType());
+        }
+        return types;
+    }
+
+    private static List<CardType> deckOf(GameState state) {
+        List<CardType> types = new ArrayList<>();
+        for (Card card : state.getDeck().peekTop(state.getDeck().size())) {
+            types.add(card.getType());
+        }
+        return types;
     }
 }
