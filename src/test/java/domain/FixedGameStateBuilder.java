@@ -8,6 +8,7 @@ public final class FixedGameStateBuilder {
     private final List<String> names = new ArrayList<>();
     private final List<List<CardType>> hands = new ArrayList<>();
     private List<CardType> deck = List.of();
+    private int currentSeat;
 
     public FixedGameStateBuilder player(String name, CardType... hand) {
         names.add(name);
@@ -20,6 +21,11 @@ public final class FixedGameStateBuilder {
         return this;
     }
 
+    public FixedGameStateBuilder currentPlayer(int seat) {
+        currentSeat = seat;
+        return this;
+    }
+
     public GameState build() {
         List<Player> players = new ArrayList<>();
         for (int seat = 0; seat < names.size(); seat++) {
@@ -29,7 +35,12 @@ public final class FixedGameStateBuilder {
             }
             players.add(player);
         }
-        return new GameState(players, Deck.fromTopToBottom(cardsOf(deck)));
+        GameState state = new GameState(players, Deck.fromTopToBottom(cardsOf(deck)));
+        Player current = players.get(currentSeat);
+        for (int step = 0; step < players.size() && state.getCurrentPlayer() != current; step++) {
+            state.advanceCurrentPlayer();
+        }
+        return state;
     }
 
     private static List<Card> cardsOf(List<CardType> types) {

@@ -39,6 +39,17 @@ public class FixedGameStateBuilderTests {
         assertEquals(List.of(), typesOf(state.getPlayers().get(1)));
     }
 
+    @Test
+    public void Build_WithSecondSeatCurrent_MakesSecondPlayerCurrent() {
+        GameState state = new FixedGameStateBuilder()
+                .player("Ada", CardType.SKIP)
+                .player("Bo", CardType.ATTACK)
+                .currentPlayer(1)
+                .build();
+
+        assertSame(state.getPlayers().get(1), state.getCurrentPlayer());
+    }
+
     private static List<CardType> typesOf(Player player) {
         List<CardType> types = new ArrayList<>();
         for (Card card : player.getHand()) {
