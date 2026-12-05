@@ -168,4 +168,12 @@ public class PlayCommandTests {
         assertEquals(1, command.getTargetPlayerIndex().orElseThrow());
         assertEquals(CardType.DEFUSE, command.getRequestedCard().orElseThrow());
     }
+
+    @Test
+    public void Single_WithIndexZero_HasNoThirdIndexOrRequestedCard() {
+        PlayCommand command = PlayCommand.single(0);
+
+        assertTrue(command.getThirdHandIndex().isEmpty());
+        assertTrue(command.getRequestedCard().isEmpty());
+    }
 }

@@ -41,6 +41,7 @@ the player names. `TurnEngine` checks the cards and the target.
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | PC-15 | No command exists. | `triple(0, 1, 2, 1, DEFUSE)` | Creates a command with hand indices `0`, `1`, `2`, target seat `1` and requested card `DEFUSE`. | :white_check_mark: |
+| PC-16 | No command exists. | `single(0)` | The command has no third hand index and no requested card; `pair` and `targeted` commands behave the same. | :white_check_mark: |
 
 ## Getter coverage
 
