@@ -84,6 +84,20 @@ public class GamePlayControllerThreeOfAKindTests {
         assertEquals(List.of(), typesOf(bo));
     }
 
+    @Test
+    public void HandlePlay_ThreeSkipsPickingNone_PlaysASingleSkip() {
+        ComboView view = new ComboView();
+        view.picked = Optional.of(List.of());
+        Player ada = player("Ada", CardType.SKIP, CardType.SKIP, CardType.SKIP);
+        Player bo = player("Bo", CardType.DEFUSE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(2);
+
+        assertEquals(List.of("render:Ada", "pick:2:[0, 1]", "render:Bo"), view.events);
+        assertEquals(List.of(CardType.SKIP, CardType.SKIP), typesOf(ada));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {

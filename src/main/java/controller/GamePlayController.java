@@ -226,6 +226,9 @@ public final class GamePlayController {
         if (picked.isEmpty()) {
             return true;
         }
+        if (picked.get().isEmpty()) {
+            return false;
+        }
         if (picked.get().size() == 1) {
             chooseCatPairTarget(snapshot, handIndex, picked.get().get(0), comboView::requestTargetPlayer);
             return true;
