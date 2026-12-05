@@ -14,3 +14,4 @@ from top to bottom. Every `build()` creates new `Player` and `Card` objects.
 | FGB-03 | No game exists. | Players Ada and Bo; current seat `1` | Bo is the current player. | :white_check_mark: |
 | FGB-04 | No game exists. | Ada `[SKIP]`, eliminated Bo, Cy `[ATTACK]`; current seat `2` | Bo is eliminated with an empty hand, Ada is not eliminated, and Cy is current. | :white_check_mark: |
 | FGB-05 | No game exists. | Players Ada and Bo; current seat `2` (one past the last seat) | Throws `IllegalStateException` with `"Current seat 2 must hold a player who is still in the game."`. | :white_check_mark: |
+| FGB-06 | No game exists. | Ada, eliminated Bo, Cy; current seat `1` | Throws `IllegalStateException` with `"Current seat 1 must hold a player who is still in the game."`. | :white_check_mark: |

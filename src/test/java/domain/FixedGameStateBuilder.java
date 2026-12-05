@@ -37,7 +37,7 @@ public final class FixedGameStateBuilder {
     }
 
     public GameState build() {
-        if (currentSeat >= names.size()) {
+        if (currentSeat >= names.size() || eliminated.get(currentSeat)) {
             throw new IllegalStateException(
                     "Current seat " + currentSeat + " must hold a player who is still in the game.");
         }

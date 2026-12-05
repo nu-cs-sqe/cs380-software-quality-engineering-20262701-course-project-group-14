@@ -81,6 +81,19 @@ public class FixedGameStateBuilderTests {
         assertEquals("Current seat 2 must hold a player who is still in the game.", exception.getMessage());
     }
 
+    @Test
+    public void Build_WithEliminatedCurrentSeat_ThrowsIllegalStateException() {
+        FixedGameStateBuilder builder = new FixedGameStateBuilder()
+                .player("Ada")
+                .eliminatedPlayer("Bo")
+                .player("Cy")
+                .currentPlayer(1);
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, builder::build);
+
+        assertEquals("Current seat 1 must hold a player who is still in the game.", exception.getMessage());
+    }
+
     private static List<CardType> typesOf(Player player) {
         List<CardType> types = new ArrayList<>();
         for (Card card : player.getHand()) {
