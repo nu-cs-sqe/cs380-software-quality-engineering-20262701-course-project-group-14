@@ -39,10 +39,11 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
 | Skip | Ends your turn without drawing. | Done |
 | Cat Cards (5 kinds) | Play two matching Cat Cards to take a random card from another player. | Done |
 | Sniff Test (original) | See below. | Done; 4 copies are added to the draw pile at setup |
-| Cat Tax (original) | The other active player with the most cards gives you one random card; see `docs/design/original-card-cat-tax.md`. | Card effect done; not in the deck yet |
+| Cat Tax (original) | The other active player with the most cards gives you one random card; see `docs/design/original-card-cat-tax.md`. | Playable in the game; not in the deck yet (number of copies to be decided by the team) |
 | See the Future | Privately look at the top three cards of the draw pile. | Card effect done; not playable in the game yet (shown as SOON) |
 | Shuffle | Shuffle the draw pile. | Card effect done; not playable in the game yet (shown as SOON) |
-| Favor, Nope | Original Edition rules. | Not implemented yet; shown as SOON in the hand |
+| Favor | Choose another player; they give you one card of their choice. | Done |
+| Nope | Original Edition rules. | Not implemented yet; shown as SOON in the hand |
 
 ## Win Conditions
 - **Last cat standing** (Original Edition): the last player who has not
