@@ -25,4 +25,30 @@ public class DeckReversalTests {
         assertEquals(originalOrder, deck.peekTop(deck.size()));
         assertEquals(3, deck.size());
     }
+
+    @Test
+    public void ReverseTop_WithZeroCount_PreservesDeck() {
+        Card attack = new Card(CardType.ATTACK);
+        Card skip = new Card(CardType.SKIP);
+        Card favor = new Card(CardType.FAVOR);
+        Deck deck = Deck.fromTopToBottom(List.of(attack, skip, favor));
+
+        deck.reverseTop(0);
+
+        assertEquals(List.of(attack, skip, favor), deck.peekTop(3));
+        assertEquals(3, deck.size());
+    }
+
+    @Test
+    public void ReverseTop_WithOneCount_PreservesDeck() {
+        Card attack = new Card(CardType.ATTACK);
+        Card skip = new Card(CardType.SKIP);
+        Card favor = new Card(CardType.FAVOR);
+        Deck deck = Deck.fromTopToBottom(List.of(attack, skip, favor));
+
+        deck.reverseTop(1);
+
+        assertEquals(List.of(attack, skip, favor), deck.peekTop(3));
+        assertEquals(3, deck.size());
+    }
 }
