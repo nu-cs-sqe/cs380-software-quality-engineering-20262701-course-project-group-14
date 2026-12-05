@@ -212,4 +212,17 @@ public class PlayCommandTests {
         assertEquals(0, command.getThirdHandIndex().orElseThrow());
         assertEquals(2, command.getTargetPlayerIndex().orElseThrow());
     }
+
+    @Test
+    public void Triple_WithNegativeFirstIndex_ThrowsIllegalArgumentException() {
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> PlayCommand.triple(-1, 1, 2, 1, CardType.DEFUSE)
+        );
+
+        assertEquals(
+                "Hand index must not be negative.",
+                exception.getMessage()
+        );
+    }
 }
