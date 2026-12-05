@@ -56,3 +56,9 @@ blocks characters missing from the bundled pixel font while typing.
 | GSC-29 | No ready game exists. | `["Ada", null]` | Throws `NullPointerException` with `"Player name must not be null."`. | :white_check_mark: |
 | GSC-30 | No ready game exists. | `["Ada", "Ada\u3000"]` (Ada + full-width space) | Validation fails with the message key `setup.error.name-duplicate`; the full-width space is removed like other surrounding whitespace. | :white_check_mark: |
 | GSC-31 | No ready game exists. | `["Ada", "\u00A0"]` (non-breaking space only) | Validation fails with the message key `setup.error.name-blank`. | :white_check_mark: |
+
+## Original-card composition
+
+| ID     | State of the system                                                          | Input                                                                        | Expected output                                                                                                                                                                         | Implemented? |
+|--------|------------------------------------------------------------------------------|------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
+| GSC-32 | A standard 56-card deck is available, and no starting hands have been dealt. | Start games with each supported player count: `"2"`, `"3"`, `"4"` and `"5"`. | Starting hands contain no Time Reversal cards. After dealing, exactly four Time Reversal cards are added to the draw pile. The remaining deck sizes are respectively 39, 33, 27 and 20. | Yes          |
