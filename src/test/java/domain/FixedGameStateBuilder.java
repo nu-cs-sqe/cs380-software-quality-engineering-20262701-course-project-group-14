@@ -32,6 +32,9 @@ public final class FixedGameStateBuilder {
     }
 
     public FixedGameStateBuilder currentPlayer(int seat) {
+        if (seat < 0) {
+            throw new IllegalArgumentException("Seat must not be negative.");
+        }
         currentSeat = seat;
         return this;
     }
