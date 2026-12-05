@@ -240,6 +240,11 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         Player player = state.getCurrentPlayer();
         List<Integer> picked = List.of(command.getFirstHandIndex(),
                 command.getSecondHandIndex().getAsInt(), command.getThirdHandIndex().getAsInt());
+        for (int index : picked) {
+            if (index >= player.getHand().size()) {
+                return PlayResult.rejected(PlayFailure.INVALID_HAND_INDEX);
+            }
+        }
         if (new HashSet<>(picked).size() != picked.size()) {
             return PlayResult.rejected(PlayFailure.INVALID_SELECTION);
         }
