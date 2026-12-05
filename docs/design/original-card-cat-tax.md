@@ -1,6 +1,6 @@
 # Original Card Proposal: Cat Tax
 
-> Status: Proposed by Qingyang Xu. To be confirmed by the team.
+> Status: Proposed by Qingyang Xu. Confirmed by the team: 4 copies per game.
 
 ## Card
 
@@ -77,6 +77,7 @@ other active player has more cards by then, no card moves and the turn continues
 
 ## Needs team confirmation
 
-1. **Copies per game.** Proposal: 4 copies, the same number proposed for Sniff Test.
+1. **Copies per game.** Confirmed: 4 copies, added to the draw pile during setup
+   together with the 4 Sniff Tests (`GSC-34`, `GSC-35`).
 2. **Ties.** Confirm that the first tied player in turn order pays.
 3. **Nope.** Confirm the rules above when the Nope window is designed.
