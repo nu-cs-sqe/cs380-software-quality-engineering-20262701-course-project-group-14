@@ -204,6 +204,62 @@ public class GamePlayControllerThreeOfAKindTests {
         }
     }
 
+    @Test
+    public void HandlePlay_ViewWithoutThreeOfAKind_KeepsThePairFlow() {
+        PairOnlyView view = new PairOnlyView();
+        Player ada = player("Ada", CardType.TACOCAT, CardType.TACOCAT, CardType.TACOCAT);
+        Player bo = player("Bo", CardType.DEFUSE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("second:0:[1, 2]"), view.asked);
+    }
+
+    private static final class PairOnlyView implements CatPairViewPort {
+        private final List<String> asked = new ArrayList<>();
+
+        @Override
+        public void requestSecondCard(int firstHandIndex, List<Integer> candidates,
+                                      IntConsumer onMatchSelected) {
+            asked.add("second:" + firstHandIndex + ":" + candidates);
+        }
+
+        @Override
+        public OptionalInt requestTargetPlayer(List<PlayerSummary> candidates) {
+            throw new AssertionError("The pair flow was not completed.");
+        }
+
+        @Override
+        public void setOnDraw(Runnable action) {
+        }
+
+        @Override
+        public void setOnPlayCard(IntConsumer action) {
+        }
+
+        @Override
+        public void setOnChooseDefusePosition(Runnable action) {
+        }
+
+        @Override
+        public void render(GameSnapshot snapshot) {
+        }
+
+        @Override
+        public void showMessage(String messageKey) {
+        }
+
+        @Override
+        public void showFutureCards(List<CardType> cards) {
+        }
+
+        @Override
+        public OptionalInt requestDefusePosition(int minimum, int maximum) {
+            return OptionalInt.empty();
+        }
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
