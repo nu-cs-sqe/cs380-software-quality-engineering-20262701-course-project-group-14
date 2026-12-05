@@ -17,6 +17,7 @@ final class FixedGameOptions {
 
     static FixedGameOptions parse(List<String> args, List<Language> languages) {
         String gameName = args.isEmpty() ? FixedGames.DEFAULT_NAME : args.get(0);
+        FixedGames.create(gameName);
         Language language = args.size() > 1 ? findLanguage(args.get(1), languages) : null;
         return new FixedGameOptions(gameName, language);
     }

@@ -42,6 +42,15 @@ public class FixedGameOptionsTests {
         assertEquals("Unknown language \"fr\". Choose one of: en, zh-CN.", exception.getMessage());
     }
 
+    @Test
+    public void Parse_WithUnknownGame_ThrowsBeforeTheWindowOpens() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> FixedGameOptions.parse(List.of("nope"), LANGUAGES));
+
+        assertEquals("Unknown fixed game \"nope\". Choose one of: defuse, sniff, cards, defuse-master.",
+                exception.getMessage());
+    }
+
     private static final List<Language> LANGUAGES = List.of(
             new Language("en", "English"), new Language("zh-CN", "Simplified Chinese"));
 }
