@@ -29,7 +29,9 @@ public final class TurnEngineFactory {
                         CardType.ATTACK, new AttackEffect(),
                         CardType.SKIP, new SkipEffect(),
                         CardType.SEE_THE_FUTURE, new SeeTheFutureEffect(),
-                        CardType.SNIFF_TEST, new SniffTestEffect()
+                        CardType.SHUFFLE, new ShuffleEffect(),
+                        CardType.SNIFF_TEST, new SniffTestEffect(),
+                        CardType.TIME_REVERSAL, new TimeReversalEffect()
                 ),
                 random
         );

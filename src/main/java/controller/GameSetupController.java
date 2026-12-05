@@ -21,6 +21,7 @@ public class GameSetupController {
     private static final int TOTAL_EXPLODING_KITTENS = 4;
     private static final int TOTAL_DEFUSES = 6;
     private static final int EXTRA_DEFUSES_FOR_SMALL_GAME = 2;
+    private static final int TIME_REVERSAL_COPIES = 4;
     /** Message key; the view shows the text in the player's language. */
     private static final String PLAYER_COUNT_ERROR_MESSAGE = "setup.error.player-count";
     private static final int MAXIMUM_NAME_LENGTH = 12;
@@ -87,11 +88,14 @@ public class GameSetupController {
         List<Card> playerDefuses = new ArrayList<>(
                 defuses.subList(0, playerCount)
         );
+
         addExtraDefusesToDeck(deck, defuses, playerCount);
         deck.shuffle();
 
         StartingHandDealer dealer = new StartingHandDealer();
         dealer.deal(players, deck, playerDefuses);
+
+        addTimeReversalsToDeck(deck);
 
         addExplodingKittensToDeck(
                 deck,
@@ -143,6 +147,16 @@ public class GameSetupController {
         );
 
         deck.addCards(extraDefuses);
+    }
+
+    private void addTimeReversalsToDeck(Deck deck) {
+        List<Card> timeReversals = new ArrayList<>(TIME_REVERSAL_COPIES);
+
+        for (int count = 0; count < TIME_REVERSAL_COPIES; count++) {
+            timeReversals.add(new Card(CardType.TIME_REVERSAL));
+        }
+
+        deck.addCards(timeReversals);
     }
 
     private void addExplodingKittensToDeck(
