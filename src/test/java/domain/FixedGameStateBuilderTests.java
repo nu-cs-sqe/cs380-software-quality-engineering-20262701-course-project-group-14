@@ -1,0 +1,38 @@
+package domain;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+public class FixedGameStateBuilderTests {
+
+    @Test
+    public void Build_WithTwoPlayersAndDeck_ReturnsMatchingStateWithFirstSeatCurrent() {
+        GameState state = new FixedGameStateBuilder()
+                .player("Ada", CardType.SKIP, CardType.DEFUSE)
+                .player("Bo", CardType.ATTACK)
+                .deck(CardType.EXPLODING_KITTEN, CardType.TACOCAT)
+                .build();
+
+        assertEquals(2, state.getPlayers().size());
+        assertEquals("Ada", state.getPlayers().get(0).getName());
+        assertEquals("Bo", state.getPlayers().get(1).getName());
+        assertEquals(List.of(CardType.SKIP, CardType.DEFUSE), typesOf(state.getPlayers().get(0)));
+        assertEquals(List.of(CardType.ATTACK), typesOf(state.getPlayers().get(1)));
+        assertSame(state.getPlayers().get(0), state.getCurrentPlayer());
+        assertEquals(2, state.getDeck().size());
+        assertEquals(CardType.EXPLODING_KITTEN, state.getDeck().drawCard().getType());
+        assertEquals(CardType.TACOCAT, state.getDeck().drawCard().getType());
+    }
+
+    private static List<CardType> typesOf(Player player) {
+        List<CardType> types = new ArrayList<>();
+        for (Card card : player.getHand()) {
+            types.add(card.getType());
+        }
+        return types;
+    }
+}
