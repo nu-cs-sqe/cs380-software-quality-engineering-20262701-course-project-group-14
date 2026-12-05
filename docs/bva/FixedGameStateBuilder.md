@@ -10,3 +10,4 @@ from top to bottom. Every `build()` creates new `Player` and `Card` objects.
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | FGB-01 | No game exists. | Players Ada `[SKIP, DEFUSE]` and Bo `[ATTACK]`; deck `[EXPLODING_KITTEN, TACOCAT]` | Two players in seat order with exactly those hands; Ada is current; the deck has 2 cards and draws the Kitten, then `TACOCAT`. | :white_check_mark: |
+| FGB-02 | No game exists. | Players Ada `[SKIP]` and Bo `[]`; no deck given | The deck is empty and Bo has an empty hand. | :white_check_mark: |

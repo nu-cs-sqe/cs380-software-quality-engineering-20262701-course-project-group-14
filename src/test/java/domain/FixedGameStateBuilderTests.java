@@ -28,6 +28,17 @@ public class FixedGameStateBuilderTests {
         assertEquals(CardType.TACOCAT, state.getDeck().drawCard().getType());
     }
 
+    @Test
+    public void Build_WithoutDeck_ReturnsEmptyDeck() {
+        GameState state = new FixedGameStateBuilder()
+                .player("Ada", CardType.SKIP)
+                .player("Bo")
+                .build();
+
+        assertEquals(0, state.getDeck().size());
+        assertEquals(List.of(), typesOf(state.getPlayers().get(1)));
+    }
+
     private static List<CardType> typesOf(Player player) {
         List<CardType> types = new ArrayList<>();
         for (Card card : player.getHand()) {
