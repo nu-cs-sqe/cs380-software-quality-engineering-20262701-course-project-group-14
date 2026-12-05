@@ -82,12 +82,24 @@ public final class GamePlayController {
         if (resumeFavorGift() || requestFavor(handIndex) || requestCatPair(handIndex)) {
             return;
         }
+
         GameSnapshot before = actions.getSnapshot();
         PlayResult result = actions.playCard(handIndex);
+
         if (isSniffTest(before, handIndex) && !result.getRevealedCards().isEmpty()) {
             presentSniffResult(result);
             return;
         }
+
+        List<CardType> hand = before.getCurrentPlayerHand();
+        if (handIndex >= 0
+                && handIndex < hand.size()
+                && hand.get(handIndex) == CardType.SEE_THE_FUTURE
+                && result.getStatus() == PlayStatus.CONTINUE_TURN
+                && result.getRevealedCards().isEmpty()) {
+            view.showMessage("draw.empty-deck");
+        }
+
         presentPlayResult(before.getCurrentPlayerIndex(), result);
     }
 

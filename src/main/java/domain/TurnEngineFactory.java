@@ -28,6 +28,7 @@ public final class TurnEngineFactory {
                 Map.of(
                         CardType.ATTACK, new AttackEffect(),
                         CardType.SKIP, new SkipEffect(),
+                        CardType.SEE_THE_FUTURE, new SeeTheFutureEffect(),
                         CardType.SNIFF_TEST, new SniffTestEffect()
                 ),
                 random
