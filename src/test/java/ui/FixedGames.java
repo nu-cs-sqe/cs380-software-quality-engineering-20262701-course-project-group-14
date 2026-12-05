@@ -16,7 +16,7 @@ final class FixedGames {
     static {
         GAMES.put("defuse", FixedGames::defuse);
         GAMES.put("sniff", FixedGames::sniff);
-        GAMES.put("cards", FixedGames::defuse);
+        GAMES.put("cards", FixedGames::cards);
         GAMES.put("defuse-master", FixedGames::defuse);
     }
 
@@ -36,6 +36,17 @@ final class FixedGames {
                 .player("Ada", CardType.SNIFF_TEST, CardType.SKIP)
                 .player("Bo", CardType.SKIP)
                 .deck(CardType.EXPLODING_KITTEN, CardType.TACOCAT, CardType.CATTERMELON)
+                .build();
+    }
+
+    private static GameState cards() {
+        return new FixedGameStateBuilder()
+                .player("Ada", CardType.ATTACK, CardType.SKIP, CardType.FAVOR, CardType.SNIFF_TEST,
+                        CardType.TACOCAT, CardType.TACOCAT, CardType.DEFUSE)
+                .player("Bo", CardType.CATTERMELON, CardType.BEARD_CAT, CardType.SKIP)
+                .eliminatedPlayer("Cy")
+                .deck(CardType.TACOCAT, CardType.EXPLODING_KITTEN, CardType.SKIP, CardType.ATTACK,
+                        CardType.CATTERMELON, CardType.HAIRY_POTATO_CAT)
                 .build();
     }
 

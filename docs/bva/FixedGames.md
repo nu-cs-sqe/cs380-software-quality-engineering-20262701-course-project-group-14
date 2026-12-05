@@ -10,3 +10,4 @@ game for a manual check is in `docs/testing/fixed-games.md`.
 | FG-01 | None | `names()`, `DEFAULT_NAME` | Returns `[defuse, sniff, cards, defuse-master]` in that order; the default is `defuse`. | :white_check_mark: |
 | FG-02 | None | `create("defuse")` | Ada `[DEFUSE, SKIP, ATTACK]` is current, Bo holds `[SKIP, TACOCAT]` (no Defuse), and the deck is `[EXPLODING_KITTEN, CATTERMELON, BEARD_CAT]`. | :white_check_mark: |
 | FG-03 | None | `create("sniff")` | Ada `[SNIFF_TEST, SKIP]` is current, Bo holds `[SKIP]`, and the deck is `[EXPLODING_KITTEN, TACOCAT, CATTERMELON]`. | :white_check_mark: |
+| FG-04 | None | `create("cards")` | Ada `[ATTACK, SKIP, FAVOR, SNIFF_TEST, TACOCAT, TACOCAT, DEFUSE]` is current, Bo holds `[CATTERMELON, BEARD_CAT, SKIP]`, Cy is eliminated, and the deck is `[TACOCAT, EXPLODING_KITTEN, SKIP, ATTACK, CATTERMELON, HAIRY_POTATO_CAT]`. | :white_check_mark: |

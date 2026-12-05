@@ -9,6 +9,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FixedGamesTests {
 
@@ -38,6 +39,20 @@ public class FixedGamesTests {
         assertEquals(List.of(CardType.SKIP), typesOf(state.getPlayers().get(1)));
         assertEquals(List.of(CardType.EXPLODING_KITTEN, CardType.TACOCAT, CardType.CATTERMELON),
                 deckOf(state));
+        assertEquals("Ada", state.getCurrentPlayer().getName());
+    }
+
+    @Test
+    public void Create_Cards_GivesAdaOnePlayableCardOfEachKindWithAnEliminatedSeat() {
+        GameState state = FixedGames.create("cards");
+
+        assertEquals(List.of(CardType.ATTACK, CardType.SKIP, CardType.FAVOR, CardType.SNIFF_TEST,
+                CardType.TACOCAT, CardType.TACOCAT, CardType.DEFUSE), typesOf(state.getPlayers().get(0)));
+        assertEquals(List.of(CardType.CATTERMELON, CardType.BEARD_CAT, CardType.SKIP),
+                typesOf(state.getPlayers().get(1)));
+        assertTrue(state.getPlayers().get(2).isEliminated());
+        assertEquals(List.of(CardType.TACOCAT, CardType.EXPLODING_KITTEN, CardType.SKIP, CardType.ATTACK,
+                CardType.CATTERMELON, CardType.HAIRY_POTATO_CAT), deckOf(state));
         assertEquals("Ada", state.getCurrentPlayer().getName());
     }
 
