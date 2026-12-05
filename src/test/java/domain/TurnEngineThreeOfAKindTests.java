@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -58,6 +59,15 @@ class TurnEngineThreeOfAKindTests {
         assertSame(ada, state.getCurrentPlayer());
     }
 
+    @Test
+    void PlayCard_WithDifferentTitles_RejectsWithoutChangingState() {
+        Player ada = playerWith("Ada", new Card(CardType.TACOCAT), new Card(CardType.TACOCAT),
+                new Card(CardType.SKIP));
+        GameState state = twoPlayers(ada, targetWithDefuse());
+
+        assertRejectionPreservesGame(state, PlayCommand.triple(0, 1, 2, 1, CardType.DEFUSE), PlayFailure.INVALID_SELECTION);
+    }
+
     private static Player playerWith(String name, Card... hand) {
         Player player = new Player(name);
         for (Card card : hand) {
@@ -75,5 +85,30 @@ class TurnEngineThreeOfAKindTests {
     private static GameState twoPlayers(Player current, Player target) {
         return new GameState(List.of(current, target),
                 Deck.fromTopToBottom(List.of(new Card(CardType.SHUFFLE))));
+    }
+
+    private static void assertRejectionPreservesGame(
+            GameState state, PlayCommand command, PlayFailure expected) {
+        List<List<Card>> hands = new ArrayList<>();
+        for (Player player : state.getPlayers()) {
+            hands.add(List.copyOf(player.getHand()));
+        }
+        Player current = state.getCurrentPlayer();
+        TurnEngine engine = engineFor(state);
+
+        PlayResult result = engine.playCard(command);
+
+        assertEquals(PlayStatus.REJECTED, result.getStatus());
+        assertEquals(expected, result.getFailure());
+        for (int seat = 0; seat < hands.size(); seat++) {
+            assertEquals(hands.get(seat), state.getPlayers().get(seat).getHand());
+        }
+        assertEquals(0, engine.getSnapshot().getDiscardPileSize());
+        assertSame(current, state.getCurrentPlayer());
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
+    }
+
+    private static Player targetWithDefuse() {
+        return playerWith("Bo", new Card(CardType.ATTACK), new Card(CardType.DEFUSE));
     }
 }

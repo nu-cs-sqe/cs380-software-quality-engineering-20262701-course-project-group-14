@@ -239,6 +239,12 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         Player player = state.getCurrentPlayer();
         List<Integer> picked = List.of(command.getFirstHandIndex(),
                 command.getSecondHandIndex().getAsInt(), command.getThirdHandIndex().getAsInt());
+        CardType title = player.getHand().get(picked.get(0)).getType();
+        for (int index : picked) {
+            if (player.getHand().get(index).getType() != title) {
+                return PlayResult.rejected(PlayFailure.INVALID_SELECTION);
+            }
+        }
         Player target = state.getPlayers().get(command.getTargetPlayerIndex().getAsInt());
         discardPile.discardAll(removeCards(player, picked));
         CardType requested = command.getRequestedCard().orElseThrow();
