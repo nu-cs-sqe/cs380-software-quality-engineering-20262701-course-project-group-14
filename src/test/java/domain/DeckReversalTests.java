@@ -90,4 +90,14 @@ public class DeckReversalTests {
         assertEquals(List.of(favor, skip, attack), deck.peekTop(3));
         assertEquals(3, deck.size());
     }
+
+    @Test
+    public void ReverseTop_WithEmptyDeck_CompletesWithoutMutation() {
+        Deck deck = Deck.fromTopToBottom(List.of());
+
+        deck.reverseTop(3);
+
+        assertEquals(List.of(), deck.peekTop(3));
+        assertEquals(0, deck.size());
+    }
 }
