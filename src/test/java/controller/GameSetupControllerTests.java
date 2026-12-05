@@ -92,6 +92,20 @@ public class GameSetupControllerTests {
     }
 
     @Test
+    public void StartGame_WithMaximumPlayerCount_AddsFourCatTaxCardsToDrawPile() {
+        GameSetupController controller = new GameSetupController();
+
+        GameState gameState = controller.startGame("5");
+
+        assertEquals(4, gameState.getDeck().countOf(CardType.CAT_TAX));
+        assertEquals(24, gameState.getDeck().size());
+        for (Player player : gameState.getPlayers()) {
+            assertTrue(player.getHand().stream()
+                    .noneMatch(card -> card.getType() == CardType.CAT_TAX));
+        }
+    }
+
+    @Test
     public void StartGame_WithThreePlayers_ReturnsReadyGameState() {
         GameSetupController controller = new GameSetupController();
 
