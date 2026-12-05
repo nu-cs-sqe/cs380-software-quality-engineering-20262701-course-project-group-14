@@ -47,6 +47,7 @@ the player names. `TurnEngine` checks the cards and the target.
 | PC-19 | No command exists. | `triple(1, 1, 0, 2, NOPE)` | Creates the command; `0` is a valid third index and the engine later rejects the duplicate indices. | :white_check_mark: |
 | PC-20 | No command exists. | `triple(-1, 1, 2, 1, DEFUSE)` | Throws `IllegalArgumentException` with `"Hand index must not be negative."`; no command is created. | :white_check_mark: |
 | PC-21 | No command exists. | `triple(0, -1, 2, 1, DEFUSE)` | Throws `IllegalArgumentException` with `"Second hand index must not be negative."`; no command is created. | :white_check_mark: |
+| PC-22 | No command exists. | `triple(0, 1, 2, -1, DEFUSE)` | Throws `IllegalArgumentException` with `"Target player index must not be negative."`; no command is created. | :white_check_mark: |
 
 ## Getter coverage
 

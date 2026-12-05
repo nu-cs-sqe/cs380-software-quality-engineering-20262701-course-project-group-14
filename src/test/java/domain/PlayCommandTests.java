@@ -238,4 +238,17 @@ public class PlayCommandTests {
                 exception.getMessage()
         );
     }
+
+    @Test
+    public void Triple_WithNegativeTarget_ThrowsIllegalArgumentException() {
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> PlayCommand.triple(0, 1, 2, -1, CardType.DEFUSE)
+        );
+
+        assertEquals(
+                "Target player index must not be negative.",
+                exception.getMessage()
+        );
+    }
 }
