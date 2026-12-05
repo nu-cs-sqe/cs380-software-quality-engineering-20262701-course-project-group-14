@@ -40,6 +40,9 @@ public final class FixedGameStateBuilder {
     }
 
     public GameState build() {
+        if (names.isEmpty()) {
+            throw new IllegalStateException("At least one player is required.");
+        }
         if (currentSeat >= names.size() || eliminated.get(currentSeat)) {
             throw new IllegalStateException(
                     "Current seat " + currentSeat + " must hold a player who is still in the game.");

@@ -104,6 +104,15 @@ public class FixedGameStateBuilderTests {
         assertEquals("Seat must not be negative.", exception.getMessage());
     }
 
+    @Test
+    public void Build_WithoutPlayers_ThrowsIllegalStateException() {
+        FixedGameStateBuilder builder = new FixedGameStateBuilder().deck(CardType.SKIP);
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, builder::build);
+
+        assertEquals("At least one player is required.", exception.getMessage());
+    }
+
     private static List<CardType> typesOf(Player player) {
         List<CardType> types = new ArrayList<>();
         for (Card card : player.getHand()) {

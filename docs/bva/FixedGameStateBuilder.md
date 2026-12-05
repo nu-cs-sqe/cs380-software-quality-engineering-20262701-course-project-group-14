@@ -16,3 +16,4 @@ from top to bottom. Every `build()` creates new `Player` and `Card` objects.
 | FGB-05 | No game exists. | Players Ada and Bo; current seat `2` (one past the last seat) | Throws `IllegalStateException` with `"Current seat 2 must hold a player who is still in the game."`. | :white_check_mark: |
 | FGB-06 | No game exists. | Ada, eliminated Bo, Cy; current seat `1` | Throws `IllegalStateException` with `"Current seat 1 must hold a player who is still in the game."`. | :white_check_mark: |
 | FGB-07 | A builder with one player. | `currentPlayer(-1)` | Throws `IllegalArgumentException` with `"Seat must not be negative."`. | :white_check_mark: |
+| FGB-08 | A builder with a deck and no players. | `build()` | Throws `IllegalStateException` with `"At least one player is required."`. | :white_check_mark: |
