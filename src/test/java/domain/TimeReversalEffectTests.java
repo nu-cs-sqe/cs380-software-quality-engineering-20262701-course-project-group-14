@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 public class TimeReversalEffectTests {
 
@@ -114,6 +115,25 @@ public class TimeReversalEffectTests {
         assertEquals(List.of(skip, attack), deck.peekTop(2));
         assertEquals(originalHand, player.getHand());
         assertEquals(2, deck.size());
+    }
+
+    @Test
+    public void Play_WithOneCard_PreservesAndRevealsTheCard() {
+        Card attack = new Card(CardType.ATTACK);
+        Deck deck = Deck.fromTopToBottom(List.of(attack));
+        Player player = playerHolding(new Card(CardType.TIME_REVERSAL));
+        List<Card> originalHand = List.copyOf(player.getHand());
+
+        EffectOutcome outcome = new TimeReversalEffect().play(player, deck);
+
+        assertFalse(outcome.endsTurn());
+        assertEquals(
+                List.of(CardType.ATTACK),
+                outcome.getRevealedCards()
+        );
+        assertEquals(1, deck.size());
+        assertSame(attack, deck.peekTop(1).get(0));
+        assertEquals(originalHand, player.getHand());
     }
 
     private static Player playerHolding(Card... cards) {
