@@ -132,7 +132,7 @@ identities. Invalid input leaves the entire deck unchanged.
 | Deck52 | Deck `[ATTACK, SKIP, FAVOR]`; reverse `0`                             | Size and order remain unchanged                                      | Yes          |
 | Deck53 | Deck `[ATTACK, SKIP, FAVOR]`; reverse `1`                             | Size and order remain unchanged                                      | Yes          |
 | Deck54 | Deck `[ATTACK, SKIP, FAVOR]`; reverse `2`                             | Deck becomes `[SKIP, ATTACK, FAVOR]` with the same card objects      | Yes          |
-| Deck55 | Deck `[ATTACK, SKIP, FAVOR]`; reverse `3`                             | Deck becomes `[FAVOR, SKIP, ATTACK]` with the same card objects      | No           |
+| Deck55 | Deck `[ATTACK, SKIP, FAVOR]`; reverse `3`                             | Deck becomes `[FAVOR, SKIP, ATTACK]` with the same card objects      | Yes          |
 | Deck56 | Deck `[ATTACK, SKIP, FAVOR]`; reverse `4`                             | Reverses all available cards to `[FAVOR, SKIP, ATTACK]`              | No           |
 | Deck57 | Empty deck; reverse `3`                                               | Completes normally and the deck remains empty                        | No           |
 | Deck58 | Create a standard Deck and call `countOf(TIME_REVERSAL)` and `size()` | Returns `0` and `56`; Time Reversal is not part of the standard deck | No           |
