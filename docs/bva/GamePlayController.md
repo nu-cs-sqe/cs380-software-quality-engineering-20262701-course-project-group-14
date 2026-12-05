@@ -115,6 +115,19 @@ moved to the bottom, so the "top of the deck" preview must not show it.
 | GPC-SN-04 | The current hand is `[SEE_THE_FUTURE]`; one card is left and `playCard` returns `CONTINUE_TURN` revealing `[EXPLODING_KITTEN]`. | Click hand index `0`. | Shows the preview `[EXPLODING_KITTEN]` as before and no Sniff Test message. | :white_check_mark: |
 | GPC-SN-05 | The current hand is `[SNIFF_TEST]` (size `1`); `playCard` rejects with `INVALID_HAND_INDEX`. | Click hand index `1`, equal to the hand size. | Does not read past the hand; shows only `play.invalid-hand-index` and renders. | :white_check_mark: |
 
+## Method under test: `handlePlayCard(int handIndex)` for Cat Tax
+
+Cat Tax has no choices: the engine picks the player who pays and the card.
+The controller reads the clicked card type from the snapshot taken before the
+play, so it can explain a successful tax or why no one can pay.
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GPC-CT-01 | The current hand is `[CAT_TAX]`; `playCard` returns `CONTINUE_TURN`. | Click hand index `0`. | Shows `cattax.collected`, shows no preview, and renders the latest snapshot. | :x: |
+| GPC-CT-02 | The current hand is `[CAT_TAX]`; `playCard` rejects with `PRECONDITION_NOT_MET`. | Click hand index `0`. | Shows `cattax.no-payer` instead of the generic precondition message, and renders. | :x: |
+| GPC-CT-03 | The current hand is `[CAT_TAX]`; `playCard` rejects with `GAME_OVER`. | Click hand index `0`. | Shows the usual failure message `game.over`, and renders. | :x: |
+| GPC-CT-04 | The current hand is `[CAT_TAX]` (size `1`); `playCard` rejects with `INVALID_HAND_INDEX`. | Click hand index `1`, equal to the hand size. | Does not read past the hand; shows only `play.invalid-hand-index` and renders. | :x: |
+
 ## Gameplay events after a winner is declared
 
 Controller unit tests cover these cases with a recording view and a real turn
