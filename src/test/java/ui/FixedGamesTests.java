@@ -56,6 +56,17 @@ public class FixedGamesTests {
         assertEquals("Ada", state.getCurrentPlayer().getName());
     }
 
+    @Test
+    public void Create_DefuseMaster_GivesAdaFourDefusesWithAKittenOnTop() {
+        GameState state = FixedGames.create("defuse-master");
+
+        assertEquals(List.of(CardType.DEFUSE, CardType.DEFUSE, CardType.DEFUSE, CardType.DEFUSE,
+                CardType.SKIP), typesOf(state.getPlayers().get(0)));
+        assertEquals(List.of(CardType.SKIP), typesOf(state.getPlayers().get(1)));
+        assertEquals(List.of(CardType.EXPLODING_KITTEN, CardType.TACOCAT, CardType.CATTERMELON,
+                CardType.BEARD_CAT, CardType.HAIRY_POTATO_CAT), deckOf(state));
+    }
+
     private static List<CardType> typesOf(Player player) {
         List<CardType> types = new ArrayList<>();
         for (Card card : player.getHand()) {
