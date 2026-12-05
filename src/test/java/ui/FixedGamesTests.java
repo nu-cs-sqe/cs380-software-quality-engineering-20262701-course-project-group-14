@@ -30,6 +30,17 @@ public class FixedGamesTests {
         assertEquals("Ada", state.getCurrentPlayer().getName());
     }
 
+    @Test
+    public void Create_Sniff_GivesAdaSniffTestWithAKittenOnTop() {
+        GameState state = FixedGames.create("sniff");
+
+        assertEquals(List.of(CardType.SNIFF_TEST, CardType.SKIP), typesOf(state.getPlayers().get(0)));
+        assertEquals(List.of(CardType.SKIP), typesOf(state.getPlayers().get(1)));
+        assertEquals(List.of(CardType.EXPLODING_KITTEN, CardType.TACOCAT, CardType.CATTERMELON),
+                deckOf(state));
+        assertEquals("Ada", state.getCurrentPlayer().getName());
+    }
+
     private static List<CardType> typesOf(Player player) {
         List<CardType> types = new ArrayList<>();
         for (Card card : player.getHand()) {
