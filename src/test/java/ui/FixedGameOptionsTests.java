@@ -17,6 +17,14 @@ public class FixedGameOptionsTests {
         assertEquals(Optional.empty(), options.getLanguage());
     }
 
+    @Test
+    public void Parse_WithGameName_UsesThatGame() {
+        FixedGameOptions options = FixedGameOptions.parse(List.of("sniff"), LANGUAGES);
+
+        assertEquals("sniff", options.getGameName());
+        assertEquals(Optional.empty(), options.getLanguage());
+    }
+
     private static final List<Language> LANGUAGES = List.of(
             new Language("en", "English"), new Language("zh-CN", "Simplified Chinese"));
 }

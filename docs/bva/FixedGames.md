@@ -23,3 +23,4 @@ ones on the setup screen (`en`, `zh-CN`).
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | FGO-01 | None | `[]` | Game `defuse`; no language, so the default language stays. | :white_check_mark: |
+| FGO-02 | None | `["sniff"]` | Game `sniff`; no language. | :white_check_mark: |
