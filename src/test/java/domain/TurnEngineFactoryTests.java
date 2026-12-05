@@ -208,6 +208,25 @@ public class TurnEngineFactoryTests {
     }
 
     @Test
+    public void Create_WithShuffleAndEmptyDeck_PreservesEmptyDeckAndKeepsTurn() {
+        Player first = new Player("Player 1");
+        Player second = new Player("Player 2");
+        first.addCard(new Card(CardType.SHUFFLE));
+        Deck deck = emptyDeck();
+        GameState state = new GameState(List.of(first, second), deck);
+        TurnActions actions = TurnEngineFactory.create(state);
+
+        PlayResult result = actions.playCard(0);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(List.of(), result.getRevealedCards());
+        assertEquals(0, first.getHand().size());
+        assertEquals(1, actions.getSnapshot().getDiscardPileSize());
+        assertSame(first, state.getCurrentPlayer());
+        assertEquals(0, deck.size());
+    }
+
+    @Test
     public void Create_WithRandomAndNullState_RejectsState() {
         NullPointerException exception = assertThrows(NullPointerException.class,
                 () -> TurnEngineFactory.create(null, bound -> 0));
