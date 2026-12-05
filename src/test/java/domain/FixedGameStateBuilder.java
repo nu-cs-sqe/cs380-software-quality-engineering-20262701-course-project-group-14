@@ -7,12 +7,22 @@ import java.util.List;
 public final class FixedGameStateBuilder {
     private final List<String> names = new ArrayList<>();
     private final List<List<CardType>> hands = new ArrayList<>();
+    private final List<Boolean> eliminated = new ArrayList<>();
     private List<CardType> deck = List.of();
     private int currentSeat;
 
     public FixedGameStateBuilder player(String name, CardType... hand) {
+        return addSeat(name, hand, false);
+    }
+
+    public FixedGameStateBuilder eliminatedPlayer(String name) {
+        return addSeat(name, new CardType[0], true);
+    }
+
+    private FixedGameStateBuilder addSeat(String name, CardType[] hand, boolean out) {
         names.add(name);
         hands.add(List.of(hand));
+        eliminated.add(out);
         return this;
     }
 
@@ -29,11 +39,7 @@ public final class FixedGameStateBuilder {
     public GameState build() {
         List<Player> players = new ArrayList<>();
         for (int seat = 0; seat < names.size(); seat++) {
-            Player player = new Player(names.get(seat));
-            for (CardType type : hands.get(seat)) {
-                player.addCard(new Card(type));
-            }
-            players.add(player);
+            players.add(createPlayer(seat));
         }
         GameState state = new GameState(players, Deck.fromTopToBottom(cardsOf(deck)));
         Player current = players.get(currentSeat);
@@ -41,6 +47,17 @@ public final class FixedGameStateBuilder {
             state.advanceCurrentPlayer();
         }
         return state;
+    }
+
+    private Player createPlayer(int seat) {
+        Player player = new Player(names.get(seat));
+        for (Card card : cardsOf(hands.get(seat))) {
+            player.addCard(card);
+        }
+        if (eliminated.get(seat)) {
+            player.eliminate();
+        }
+        return player;
     }
 
     private static List<Card> cardsOf(List<CardType> types) {

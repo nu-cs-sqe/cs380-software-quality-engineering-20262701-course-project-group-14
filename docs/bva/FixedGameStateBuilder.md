@@ -12,3 +12,4 @@ from top to bottom. Every `build()` creates new `Player` and `Card` objects.
 | FGB-01 | No game exists. | Players Ada `[SKIP, DEFUSE]` and Bo `[ATTACK]`; deck `[EXPLODING_KITTEN, TACOCAT]` | Two players in seat order with exactly those hands; Ada is current; the deck has 2 cards and draws the Kitten, then `TACOCAT`. | :white_check_mark: |
 | FGB-02 | No game exists. | Players Ada `[SKIP]` and Bo `[]`; no deck given | The deck is empty and Bo has an empty hand. | :white_check_mark: |
 | FGB-03 | No game exists. | Players Ada and Bo; current seat `1` | Bo is the current player. | :white_check_mark: |
+| FGB-04 | No game exists. | Ada `[SKIP]`, eliminated Bo, Cy `[ATTACK]`; current seat `2` | Bo is eliminated with an empty hand, Ada is not eliminated, and Cy is current. | :white_check_mark: |

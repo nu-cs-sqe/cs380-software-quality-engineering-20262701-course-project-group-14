@@ -5,7 +5,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FixedGameStateBuilderTests {
 
@@ -48,6 +50,22 @@ public class FixedGameStateBuilderTests {
                 .build();
 
         assertSame(state.getPlayers().get(1), state.getCurrentPlayer());
+    }
+
+    @Test
+    public void Build_WithEliminatedMiddleSeat_SkipsItAndMakesLastSeatCurrent() {
+        GameState state = new FixedGameStateBuilder()
+                .player("Ada", CardType.SKIP)
+                .eliminatedPlayer("Bo")
+                .player("Cy", CardType.ATTACK)
+                .currentPlayer(2)
+                .build();
+
+        Player bo = state.getPlayers().get(1);
+        assertTrue(bo.isEliminated());
+        assertTrue(bo.getHand().isEmpty());
+        assertFalse(state.getPlayers().get(0).isEliminated());
+        assertSame(state.getPlayers().get(2), state.getCurrentPlayer());
     }
 
     private static List<CardType> typesOf(Player player) {
