@@ -901,6 +901,21 @@ public class GamePlayControllerTests {
         assertEquals(1, view.renderCalls);
     }
 
+    @Test
+    public void HandlePlay_CatTaxCollected_ShowsCollectedMessage() {
+        StubActions actions = new StubActions(handSnapshot(CardType.CAT_TAX));
+        actions.playResult = PlayResult.continueTurn(List.of());
+        RecordingView view = new RecordingView();
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(0, actions.playedHandIndex);
+        assertEquals("cattax.collected", view.messageKey);
+        assertEquals(0, view.futureCardsCalls);
+        assertEquals(1, view.renderCalls);
+    }
+
     private static GameSnapshot handSnapshot(CardType card) {
         return GameSnapshot.create("Player 1", List.of(card), 3, 0, 2,
                 TurnPhase.ACTIONS_ALLOWED);
