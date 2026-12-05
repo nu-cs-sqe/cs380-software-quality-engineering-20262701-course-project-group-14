@@ -2,12 +2,20 @@ package controller;
 
 import domain.Card;
 import domain.CardType;
+import domain.CommandPlayActions;
 import domain.Deck;
+import domain.DefuseResult;
+import domain.DrawResult;
 import domain.GameSnapshot;
 import domain.GameState;
+import domain.PlayCommand;
+import domain.PlayFailure;
+import domain.PlayResult;
 import domain.Player;
 import domain.PlayerSummary;
+import domain.TurnActions;
 import domain.TurnEngineFactory;
+import domain.TurnPhase;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -257,6 +265,68 @@ public class GamePlayControllerThreeOfAKindTests {
         @Override
         public OptionalInt requestDefusePosition(int minimum, int maximum) {
             return OptionalInt.empty();
+        }
+    }
+
+    @Test
+    public void HandlePlay_EngineRejectsTheTriple_ShowsRejectionInsteadOfMissed() {
+        ComboView view = new ComboView();
+        view.picked = Optional.of(List.of(1, 2));
+        view.target = OptionalInt.of(1);
+        view.name = Optional.of(CardType.DEFUSE);
+        Player ada = player("Ada", CardType.TACOCAT, CardType.TACOCAT, CardType.TACOCAT);
+        Player bo = player("Bo", CardType.DEFUSE);
+        Deck deck = new Deck();
+        for (CardType type : CardType.values()) {
+            deck.removeCards(type, deck.countOf(type));
+        }
+        TurnActions engine = TurnEngineFactory.create(new GameState(List.of(ada, bo), deck));
+        GamePlayController controller = new GamePlayController(new RejectingActions(engine), view);
+        controller.initialize();
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "pick:0:[1, 2]", "target:[1]", "name:Bo",
+                "message:play.card-not-playable", "render:Ada"), view.events);
+        assertEquals(3, ada.getHand().size());
+    }
+
+    /** Delegates to a real engine but rejects every play command with INVALID_TARGET. */
+    private static final class RejectingActions implements TurnActions, CommandPlayActions {
+        private final TurnActions engine;
+
+        private RejectingActions(TurnActions engine) {
+            this.engine = engine;
+        }
+
+        @Override
+        public PlayResult playCard(PlayCommand command) {
+            return PlayResult.rejected(PlayFailure.INVALID_TARGET);
+        }
+
+        @Override
+        public DrawResult draw() {
+            return engine.draw();
+        }
+
+        @Override
+        public PlayResult playCard(int handIndex) {
+            return engine.playCard(handIndex);
+        }
+
+        @Override
+        public DefuseResult resolveDefuse(int position) {
+            return engine.resolveDefuse(position);
+        }
+
+        @Override
+        public TurnPhase getPhase() {
+            return engine.getPhase();
+        }
+
+        @Override
+        public GameSnapshot getSnapshot() {
+            return engine.getSnapshot();
         }
     }
 

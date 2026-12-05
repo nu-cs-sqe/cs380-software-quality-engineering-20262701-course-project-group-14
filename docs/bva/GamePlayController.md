@@ -216,3 +216,4 @@ combo (`ThreeOfAKind.md`). These cases use the real engine from
 | GPC-T3-10 | As GPC-T3-08. | Pick both, then return seat `0` (Ada herself, not offered) | Does not ask for a name and plays nothing. | :white_check_mark: |
 | GPC-T3-11 | As GPC-T3-08. | Pick both and choose seat `1` | The name chooser offers every card type in `CardType` order except `EXPLODING_KITTEN`, which no player can hold. | :white_check_mark: |
 | GPC-T3-12 | Ada holds three Tacocats; the view supports pairs but not three of a kind. | Click index `0` | Keeps the existing pair flow (candidates `[1, 2]`) without opening the card selection. | :white_check_mark: |
+| GPC-T3-13 | The engine rejects the submitted triple with `INVALID_TARGET` (for example after a state change). | Pick both, choose seat `1` and `DEFUSE` | Shows the usual rejection feedback `play.card-not-playable`, not `triple.missed`, and renders the latest snapshot. | :white_check_mark: |
