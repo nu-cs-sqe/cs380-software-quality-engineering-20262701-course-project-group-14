@@ -37,6 +37,10 @@ public final class FixedGameStateBuilder {
     }
 
     public GameState build() {
+        if (currentSeat >= names.size()) {
+            throw new IllegalStateException(
+                    "Current seat " + currentSeat + " must hold a player who is still in the game.");
+        }
         List<Player> players = new ArrayList<>();
         for (int seat = 0; seat < names.size(); seat++) {
             players.add(createPlayer(seat));

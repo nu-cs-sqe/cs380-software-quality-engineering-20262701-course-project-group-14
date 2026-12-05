@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FixedGameStateBuilderTests {
@@ -66,6 +67,18 @@ public class FixedGameStateBuilderTests {
         assertTrue(bo.getHand().isEmpty());
         assertFalse(state.getPlayers().get(0).isEliminated());
         assertSame(state.getPlayers().get(2), state.getCurrentPlayer());
+    }
+
+    @Test
+    public void Build_WithCurrentSeatPastLastPlayer_ThrowsIllegalStateException() {
+        FixedGameStateBuilder builder = new FixedGameStateBuilder()
+                .player("Ada")
+                .player("Bo")
+                .currentPlayer(2);
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, builder::build);
+
+        assertEquals("Current seat 2 must hold a player who is still in the game.", exception.getMessage());
     }
 
     private static List<CardType> typesOf(Player player) {
