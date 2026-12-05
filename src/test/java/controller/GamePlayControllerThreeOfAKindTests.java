@@ -374,6 +374,58 @@ public class GamePlayControllerThreeOfAKindTests {
         assertEquals(3, bo.getHand().size());
     }
 
+    @Test
+    public void HandlePlay_ActionsWithoutPlayCommands_DoesNotOpenTheSelection() {
+        ComboView view = new ComboView();
+        Player ada = player("Ada", CardType.TACOCAT, CardType.TACOCAT, CardType.TACOCAT);
+        Player bo = player("Bo", CardType.DEFUSE);
+        Deck deck = new Deck();
+        for (CardType type : CardType.values()) {
+            deck.removeCards(type, deck.countOf(type));
+        }
+        TurnActions engine = TurnEngineFactory.create(new GameState(List.of(ada, bo), deck));
+        GamePlayController controller = new GamePlayController(new SingleCardActions(engine), view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("message:play.card-not-playable", "render:Ada"), view.events);
+        assertEquals(3, ada.getHand().size());
+    }
+
+    /** Offers only the single-card entry of a real engine, without play commands. */
+    private static final class SingleCardActions implements TurnActions {
+        private final TurnActions engine;
+
+        private SingleCardActions(TurnActions engine) {
+            this.engine = engine;
+        }
+
+        @Override
+        public DrawResult draw() {
+            return engine.draw();
+        }
+
+        @Override
+        public PlayResult playCard(int handIndex) {
+            return engine.playCard(handIndex);
+        }
+
+        @Override
+        public DefuseResult resolveDefuse(int position) {
+            return engine.resolveDefuse(position);
+        }
+
+        @Override
+        public TurnPhase getPhase() {
+            return engine.getPhase();
+        }
+
+        @Override
+        public GameSnapshot getSnapshot() {
+            return engine.getSnapshot();
+        }
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
