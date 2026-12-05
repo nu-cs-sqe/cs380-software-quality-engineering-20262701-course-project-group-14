@@ -146,6 +146,23 @@ class TurnEngineThreeOfAKindTests {
         assertSame(secondDefuse, bo.getHand().get(1));
     }
 
+    @Test
+    void PlayCard_WithIndicesOutOfOrder_KeepsTheCardsBetweenThem() {
+        Card kept = new Card(CardType.SKIP);
+        Card last = new Card(CardType.FAVOR);
+        Player ada = playerWith("Ada", new Card(CardType.BEARD_CAT), kept,
+                new Card(CardType.BEARD_CAT), new Card(CardType.BEARD_CAT), last);
+        Player bo = targetWithDefuse();
+        TurnEngine engine = engineFor(twoPlayers(ada, bo));
+
+        engine.playCard(PlayCommand.triple(3, 0, 2, 1, CardType.ATTACK));
+
+        assertEquals(CardType.ATTACK, ada.getHand().get(2).getType());
+        assertEquals(List.of(kept, last), ada.getHand().subList(0, 2));
+        assertEquals(3, engine.getSnapshot().getDiscardPileSize());
+        assertEquals(CardType.BEARD_CAT, engine.getSnapshot().getTopDiscard().orElseThrow());
+    }
+
     private static Player playerWith(String name, Card... hand) {
         Player player = new Player(name);
         for (Card card : hand) {
