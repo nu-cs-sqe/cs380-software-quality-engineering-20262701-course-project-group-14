@@ -929,6 +929,19 @@ public class GamePlayControllerTests {
         assertEquals(1, view.renderCalls);
     }
 
+    @Test
+    public void HandlePlay_CatTaxAfterGameOver_ShowsGameOverMessage() {
+        StubActions actions = new StubActions(handSnapshot(CardType.CAT_TAX));
+        actions.playResult = PlayResult.rejected(PlayFailure.GAME_OVER);
+        RecordingView view = new RecordingView();
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals("game.over", view.messageKey);
+        assertEquals(1, view.renderCalls);
+    }
+
     private static GameSnapshot handSnapshot(CardType card) {
         return GameSnapshot.create("Player 1", List.of(card), 3, 0, 2,
                 TurnPhase.ACTIONS_ALLOWED);
