@@ -153,6 +153,21 @@ public class GameSetupControllerTests {
     }
 
     @Test
+    public void StartGame_WithMaximumPlayerCount_ShufflesBeforeDealingStartingHands() {
+        ShuffleRecordingDeck deck = new ShuffleRecordingDeck();
+        GameSetupController controller = new GameSetupController(() -> deck);
+
+        controller.startGame("5");
+
+        ShuffledPile firstShuffle = deck.firstShuffle();
+        assertEquals(47, firstShuffle.size());
+        assertEquals(1, firstShuffle.defuses());
+        assertEquals(0, firstShuffle.explodingKittens());
+        assertEquals(0, firstShuffle.sniffTests());
+        assertEquals(0, firstShuffle.catTaxes());
+    }
+
+    @Test
     public void StartGame_WithThreePlayers_ReturnsReadyGameState() {
         GameSetupController controller = new GameSetupController();
 
