@@ -119,6 +119,10 @@ public final class GamePlayController {
             NopeDecision decision = ((NopeViewPort) view).requestNopeResponse(responder, cardPlayer, card);
             current = ((NopeActions) actions).respondToNope(
                     responder.getPlayerIndex(), decision == NopeDecision.PLAY_NOPE);
+            if (decision == NopeDecision.PLAY_NOPE) {
+                cardPlayer = responder;
+                card = CardType.NOPE;
+            }
         }
         if (current.getStatus() == PlayStatus.CANCELLED_BY_NOPE) {
             view.showMessage("nope.cancelled");

@@ -48,6 +48,20 @@ public class GamePlayControllerNopeTests {
                 view.events);
     }
 
+    // GPC-NP-03
+    @Test
+    public void HandlePlay_WhenNopeIsNoped_AsksAboutTheNopeAndRunsTheCard() {
+        NopeView view = new NopeView(NopeDecision.PLAY_NOPE, NopeDecision.PLAY_NOPE);
+        Player ada = player("Ada", CardType.SKIP, CardType.NOPE);
+        Player bo = player("Bo", CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "nope:Bo:Ada:SKIP", "nope:Ada:Bo:NOPE", "render:Bo"),
+                view.events);
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
