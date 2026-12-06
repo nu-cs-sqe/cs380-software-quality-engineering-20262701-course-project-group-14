@@ -28,6 +28,7 @@ public final class TurnEngineFactory {
                 Map.of(
                         CardType.ATTACK, new AttackEffect(),
                         CardType.SKIP, new SkipEffect(),
+                        CardType.CAT_TAX, new CatTaxEffect(checkedState.getPlayers(), random),
                         CardType.SNIFF_TEST, new SniffTestEffect()
                 ),
                 random
