@@ -398,4 +398,19 @@ public class GameSnapshotTests {
         assertEquals(TurnPhase.AWAITING_NOPE, snapshot.getPhase());
         assertEquals(List.of(CardType.SHUFFLE), snapshot.getCurrentPlayerHand());
     }
+
+    // GSP-39
+    @Test
+    public void Create_WithoutNopeDetails_HasNoNopeResponder() {
+        GameSnapshot snapshot = GameSnapshot.create(
+                "Player 1",
+                List.of(CardType.ATTACK),
+                10,
+                0,
+                2,
+                TurnPhase.ACTIONS_ALLOWED
+        );
+
+        assertEquals(OptionalInt.empty(), snapshot.getNopeResponderIndex());
+    }
 }
