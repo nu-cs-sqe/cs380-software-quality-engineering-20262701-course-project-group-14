@@ -364,7 +364,7 @@ public final class GamePlayController {
         }
         CommandPlayActions commandActions = (CommandPlayActions) actions;
         PlayCommand command = PlayCommand.pair(firstIndex, secondIndex, target.getAsInt());
-        presentPlayResult(snapshot.getCurrentPlayerIndex(), commandActions.playCard(command));
+        presentPlayResult(snapshot.getCurrentPlayerIndex(), settleNope(commandActions.playCard(command)));
     }
 
     private static boolean includesSeat(List<PlayerSummary> targets, int seat) {

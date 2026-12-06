@@ -109,6 +109,24 @@ public class GamePlayControllerNopeTests {
                 view.events);
     }
 
+    // GPC-NP-07
+    @Test
+    public void HandlePlay_WhenCatPairIsNoped_ShowsCancelledAndStealsNothing() {
+        ComboNopeView view = new ComboNopeView(NopeDecision.PLAY_NOPE);
+        view.picked = Optional.of(List.of(1));
+        view.target = OptionalInt.of(1);
+        Player ada = player("Ada", CardType.TACOCAT, CardType.TACOCAT, CardType.TACOCAT);
+        Player bo = player("Bo", CardType.ATTACK, CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "pick", "target", "nope:Bo:Ada:TACOCAT",
+                "message:nope.cancelled", "render:Ada"), view.events);
+        assertEquals(List.of(CardType.TACOCAT), typesOf(ada));
+        assertEquals(List.of(CardType.ATTACK), typesOf(bo));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {

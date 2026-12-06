@@ -256,3 +256,4 @@ discard: the played card first, then the latest Nope.
 | GPC-NP-04 | The view has no Nope support; Ada holds `[SKIP]`; Bo holds `[NOPE]`. | `handlePlayCard(0)` | Every answer counts as a pass: the Skip runs and Bo becomes current. | :white_check_mark: |
 | GPC-NP-05 | Three players; Ada holds `[FAVOR]` and picks Bo; Cy holds `[NOPE]` and answers `PLAY_NOPE`. | `handlePlayCard(0)` | Shows `nope.cancelled`; Bo is never asked for a gift. | :white_check_mark: |
 | GPC-NP-06 | Ada holds `[FAVOR]` and picks Bo; Bo holds `[ATTACK, NOPE]` and answers `PASS`. | `handlePlayCard(0)` | Bo is asked for a gift after the Nope question. | :white_check_mark: |
+| GPC-NP-07 | Ada holds three Tacocats, picks one more and pairs them on Bo; Bo holds `[ATTACK, NOPE]` and answers `PLAY_NOPE`. | `handlePlayCard(0)` | Shows `nope.cancelled`; Ada keeps one Tacocat and Bo keeps his Attack. | :white_check_mark: |
