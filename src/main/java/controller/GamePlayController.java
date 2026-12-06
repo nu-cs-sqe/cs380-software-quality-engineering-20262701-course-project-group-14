@@ -7,6 +7,8 @@ import domain.DrawResult;
 import domain.DrawStatus;
 import domain.FavorActions;
 import domain.GameSnapshot;
+import domain.NopeActions;
+import domain.NopeDecision;
 import domain.PlayCommand;
 import domain.PlayFailure;
 import domain.PlayResult;
@@ -88,7 +90,7 @@ public final class GamePlayController {
             return;
         }
         GameSnapshot before = actions.getSnapshot();
-        PlayResult result = actions.playCard(handIndex);
+        PlayResult result = settleNope(actions.playCard(handIndex));
         if (isCardAt(before, handIndex, CardType.SNIFF_TEST)
                 && !result.getRevealedCards().isEmpty()) {
             presentSniffResult(result);
@@ -99,6 +101,26 @@ public final class GamePlayController {
             return;
         }
         presentPlayResult(before.getCurrentPlayerIndex(), result);
+    }
+
+    // Asks each Nope holder the engine names until the window closes, then returns the final result.
+    private PlayResult settleNope(PlayResult result) {
+        if (result.getStatus() != PlayStatus.AWAITING_NOPE) {
+            return result;
+        }
+        PlayResult current = result;
+        GameSnapshot opened = actions.getSnapshot();
+        PlayerSummary cardPlayer = opened.getPlayers().get(opened.getCurrentPlayerIndex());
+        CardType card = opened.getTopDiscard().orElseThrow();
+        while (current.getStatus() == PlayStatus.AWAITING_NOPE) {
+            GameSnapshot snapshot = actions.getSnapshot();
+            PlayerSummary responder = snapshot.getPlayers().get(
+                    snapshot.getNopeResponderIndex().getAsInt());
+            NopeDecision decision = ((NopeViewPort) view).requestNopeResponse(responder, cardPlayer, card);
+            current = ((NopeActions) actions).respondToNope(
+                    responder.getPlayerIndex(), decision == NopeDecision.PLAY_NOPE);
+        }
+        return current;
     }
 
     private void presentSniffResult(PlayResult result) {

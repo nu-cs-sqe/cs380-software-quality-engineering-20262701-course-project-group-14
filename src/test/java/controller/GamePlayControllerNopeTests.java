@@ -1,0 +1,106 @@
+package controller;
+
+import domain.Card;
+import domain.CardType;
+import domain.Deck;
+import domain.GameSnapshot;
+import domain.GameState;
+import domain.NopeDecision;
+import domain.Player;
+import domain.PlayerSummary;
+import domain.TurnEngineFactory;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.function.IntConsumer;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class GamePlayControllerNopeTests {
+
+    // GPC-NP-01
+    @Test
+    public void HandlePlay_WhenResponderPasses_AsksOnceAndRunsTheCard() {
+        NopeView view = new NopeView(NopeDecision.PASS);
+        Player ada = player("Ada", CardType.SKIP);
+        Player bo = player("Bo", CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "nope:Bo:Ada:SKIP", "render:Bo"), view.events);
+    }
+
+    private static GamePlayController start(GamePlayViewPort view, Player... players) {
+        Deck deck = new Deck();
+        for (CardType type : CardType.values()) {
+            deck.removeCards(type, deck.countOf(type));
+        }
+        deck.addCards(List.of(new Card(CardType.SHUFFLE), new Card(CardType.FAVOR),
+                new Card(CardType.ATTACK), new Card(CardType.SKIP)));
+        GamePlayController controller = new GamePlayController(
+                TurnEngineFactory.create(new GameState(List.of(players), deck), bound -> 0), view);
+        controller.initialize();
+        return controller;
+    }
+
+    private static Player player(String name, CardType... types) {
+        Player player = new Player(name);
+        for (CardType type : types) {
+            player.addCard(new Card(type));
+        }
+        return player;
+    }
+
+    /** Answers Nope questions from a queue and records every call in order. */
+    private static class NopeView implements NopeViewPort {
+        final List<String> events = new ArrayList<>();
+        final Deque<NopeDecision> answers = new ArrayDeque<>();
+
+        NopeView(NopeDecision... decisions) {
+            answers.addAll(List.of(decisions));
+        }
+
+        @Override
+        public NopeDecision requestNopeResponse(PlayerSummary responder, PlayerSummary cardPlayer,
+                                                CardType card) {
+            events.add("nope:" + responder.getName() + ":" + cardPlayer.getName() + ":" + card);
+            return answers.removeFirst();
+        }
+
+        @Override
+        public void setOnDraw(Runnable action) {
+        }
+
+        @Override
+        public void setOnPlayCard(IntConsumer action) {
+        }
+
+        @Override
+        public void setOnChooseDefusePosition(Runnable action) {
+        }
+
+        @Override
+        public void render(GameSnapshot snapshot) {
+            events.add("render:" + snapshot.getCurrentPlayerName());
+        }
+
+        @Override
+        public void showMessage(String messageKey) {
+            events.add("message:" + messageKey);
+        }
+
+        @Override
+        public void showFutureCards(List<CardType> cards) {
+            events.add("future:" + cards);
+        }
+
+        @Override
+        public OptionalInt requestDefusePosition(int minimum, int maximum) {
+            throw new AssertionError("No Defuse in these scenarios.");
+        }
+    }
+}
