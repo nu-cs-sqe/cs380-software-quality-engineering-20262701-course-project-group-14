@@ -72,7 +72,7 @@ public final class GamePlayView extends StackPane
     /** Controller message keys that also add a line to the tavern chronicle. */
     private static final Set<String> NARRATED = Set.of("draw.normal-card", "draw.player-eliminated",
             "draw.defuse-position-required", "defuse.success", "sniff.kitten-moved", "sniff.safe",
-            "favor.gift-given", "triple.received", "triple.missed");
+            "favor.gift-given", "triple.received", "triple.missed", "cattax.collected");
     /** Played cards with their own chronicle line; other cards use the generic one. */
     private static final Set<CardType> NARRATED_PLAYS = EnumSet.of(CardType.ATTACK, CardType.SKIP);
 
@@ -82,7 +82,8 @@ public final class GamePlayView extends StackPane
             "draw.defuse-position-required",
             "play.defuse-required",
             "draw.pending-action",
-            "play.action-pending"
+            "play.action-pending",
+            "cattax.no-payer"
     );
 
     private static final String[] CAT_QUIP_KEYS = {"quip.cat.1", "quip.cat.2", "quip.cat.3", "quip.cat.4"};
@@ -1729,7 +1730,7 @@ public final class GamePlayView extends StackPane
             line = Texts.get("chronicle.played." + type.name(), actor);
         } else if (type == CardType.FAVOR) {
             line = Texts.get("chronicle.played.FAVOR", actor, lastTargetName);
-        } else if (type == CardType.SNIFF_TEST) {
+        } else if (type == CardType.SNIFF_TEST || type == CardType.CAT_TAX) {
             return;
         } else {
             line = Texts.get("chronicle.played.card", actor, info.displayName());

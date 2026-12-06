@@ -22,6 +22,7 @@ public class GameSetupController {
     private static final int TOTAL_DEFUSES = 6;
     private static final int EXTRA_DEFUSES_FOR_SMALL_GAME = 2;
     private static final int SNIFF_TEST_COPIES = 4;
+    private static final int CAT_TAX_COPIES = 4;
     /** Message key; the view shows the text in the player's language. */
     private static final String PLAYER_COUNT_ERROR_MESSAGE = "setup.error.player-count";
     private static final int MAXIMUM_NAME_LENGTH = 12;
@@ -106,11 +107,16 @@ public class GameSetupController {
     }
 
     private static void addOriginalCardsToDeck(Deck deck) {
-        List<Card> sniffTests = new ArrayList<>();
-        for (int i = 0; i < SNIFF_TEST_COPIES; i++) {
-            sniffTests.add(new Card(CardType.SNIFF_TEST));
+        List<Card> originalCards = new ArrayList<>();
+        addCopies(originalCards, CardType.SNIFF_TEST, SNIFF_TEST_COPIES);
+        addCopies(originalCards, CardType.CAT_TAX, CAT_TAX_COPIES);
+        deck.addCards(originalCards);
+    }
+
+    private static void addCopies(List<Card> cards, CardType type, int copies) {
+        for (int i = 0; i < copies; i++) {
+            cards.add(new Card(type));
         }
-        deck.addCards(sniffTests);
     }
 
     private void validatePlayerCount(int playerCount) {

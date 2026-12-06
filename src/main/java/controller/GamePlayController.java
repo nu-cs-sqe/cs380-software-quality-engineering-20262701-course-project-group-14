@@ -89,8 +89,13 @@ public final class GamePlayController {
         }
         GameSnapshot before = actions.getSnapshot();
         PlayResult result = actions.playCard(handIndex);
-        if (isSniffTest(before, handIndex) && !result.getRevealedCards().isEmpty()) {
+        if (isCardAt(before, handIndex, CardType.SNIFF_TEST)
+                && !result.getRevealedCards().isEmpty()) {
             presentSniffResult(result);
+            return;
+        }
+        if (isCardAt(before, handIndex, CardType.CAT_TAX)) {
+            presentCatTaxResult(result);
             return;
         }
         presentPlayResult(before.getCurrentPlayerIndex(), result);
@@ -106,10 +111,21 @@ public final class GamePlayController {
         view.render(actions.getSnapshot());
     }
 
-    private static boolean isSniffTest(GameSnapshot snapshot, int handIndex) {
+    private void presentCatTaxResult(PlayResult result) {
+        if (result.getStatus() == PlayStatus.CONTINUE_TURN) {
+            view.showMessage("cattax.collected");
+        } else if (result.getFailure() == PlayFailure.PRECONDITION_NOT_MET) {
+            view.showMessage("cattax.no-payer");
+        } else {
+            showPlayFailure(result.getFailure());
+        }
+        view.render(actions.getSnapshot());
+    }
+
+    private static boolean isCardAt(GameSnapshot snapshot, int handIndex, CardType type) {
         List<CardType> hand = snapshot.getCurrentPlayerHand();
         return handIndex >= 0 && handIndex < hand.size()
-                && hand.get(handIndex) == CardType.SNIFF_TEST;
+                && hand.get(handIndex) == type;
     }
 
     private void presentPlayResult(int previousSeat, PlayResult result) {
