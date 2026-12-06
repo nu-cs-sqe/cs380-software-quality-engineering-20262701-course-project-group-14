@@ -1,10 +1,8 @@
 package controller;
 
 import domain.CardType;
-import domain.Deck;
 import domain.GameState;
 import domain.Player;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -105,66 +103,6 @@ public class GameSetupControllerTests {
             assertTrue(player.getHand().stream()
                     .noneMatch(card -> card.getType() == CardType.CAT_TAX));
         }
-    }
-
-    @Test
-    public void StartGame_WithMinimumPlayerCount_ShufflesAfterAddingKittensAndOriginalCards() {
-        ShuffleRecordingDeck deck = new ShuffleRecordingDeck();
-        GameSetupController controller = new GameSetupController(() -> deck);
-
-        GameState gameState = controller.startGame("2");
-
-        ShuffledPile lastShuffle = deck.lastShuffle();
-        assertEquals(43, lastShuffle.size());
-        assertEquals(1, lastShuffle.explodingKittens());
-        assertEquals(4, lastShuffle.sniffTests());
-        assertEquals(4, lastShuffle.catTaxes());
-        assertEquals(gameState.getDeck().size(), lastShuffle.size());
-    }
-
-    @Test
-    public void StartGame_WithMaximumPlayerCount_ShufflesAfterAddingKittensAndOriginalCards() {
-        ShuffleRecordingDeck deck = new ShuffleRecordingDeck();
-        GameSetupController controller = new GameSetupController(() -> deck);
-
-        GameState gameState = controller.startGame("5");
-
-        ShuffledPile lastShuffle = deck.lastShuffle();
-        assertEquals(24, lastShuffle.size());
-        assertEquals(4, lastShuffle.explodingKittens());
-        assertEquals(4, lastShuffle.sniffTests());
-        assertEquals(4, lastShuffle.catTaxes());
-        assertEquals(gameState.getDeck().size(), lastShuffle.size());
-    }
-
-    @Test
-    public void StartGame_WithMinimumPlayerCount_ShufflesBeforeDealingStartingHands() {
-        ShuffleRecordingDeck deck = new ShuffleRecordingDeck();
-        GameSetupController controller = new GameSetupController(() -> deck);
-
-        controller.startGame("2");
-
-        ShuffledPile firstShuffle = deck.firstShuffle();
-        assertEquals(48, firstShuffle.size());
-        assertEquals(2, firstShuffle.defuses());
-        assertEquals(0, firstShuffle.explodingKittens());
-        assertEquals(0, firstShuffle.sniffTests());
-        assertEquals(0, firstShuffle.catTaxes());
-    }
-
-    @Test
-    public void StartGame_WithMaximumPlayerCount_ShufflesBeforeDealingStartingHands() {
-        ShuffleRecordingDeck deck = new ShuffleRecordingDeck();
-        GameSetupController controller = new GameSetupController(() -> deck);
-
-        controller.startGame("5");
-
-        ShuffledPile firstShuffle = deck.firstShuffle();
-        assertEquals(47, firstShuffle.size());
-        assertEquals(1, firstShuffle.defuses());
-        assertEquals(0, firstShuffle.explodingKittens());
-        assertEquals(0, firstShuffle.sniffTests());
-        assertEquals(0, firstShuffle.catTaxes());
     }
 
     @Test
@@ -525,62 +463,5 @@ public class GameSetupControllerTests {
                 gameState.getCurrentPlayer()
         );
     }
-
-    /** The draw pile's size and card counts at one shuffle. */
-    private static final class ShuffledPile {
-        private final int size;
-        private final int explodingKittens;
-        private final int sniffTests;
-        private final int catTaxes;
-        private final int defuses;
-
-        ShuffledPile(Deck deck) {
-            size = deck.size();
-            explodingKittens = deck.countOf(CardType.EXPLODING_KITTEN);
-            sniffTests = deck.countOf(CardType.SNIFF_TEST);
-            catTaxes = deck.countOf(CardType.CAT_TAX);
-            defuses = deck.countOf(CardType.DEFUSE);
-        }
-
-        int size() {
-            return size;
-        }
-
-        int explodingKittens() {
-            return explodingKittens;
-        }
-
-        int sniffTests() {
-            return sniffTests;
-        }
-
-        int catTaxes() {
-            return catTaxes;
-        }
-
-        int defuses() {
-            return defuses;
-        }
-    }
-
-    /** Records the draw pile's contents each time setup shuffles it. */
-    private static final class ShuffleRecordingDeck extends Deck {
-        private final List<ShuffledPile> shuffles = new ArrayList<>();
-
-        @Override
-        public void shuffle() {
-            shuffles.add(new ShuffledPile(this));
-            super.shuffle();
-        }
-
-        ShuffledPile firstShuffle() {
-            assertFalse(shuffles.isEmpty(), "Setup must shuffle the draw pile.");
-            return shuffles.get(0);
-        }
-
-        ShuffledPile lastShuffle() {
-            assertFalse(shuffles.isEmpty(), "Setup must shuffle the draw pile.");
-            return shuffles.get(shuffles.size() - 1);
-        }
-    }
 }
+

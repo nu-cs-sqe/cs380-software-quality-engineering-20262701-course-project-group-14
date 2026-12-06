@@ -110,16 +110,16 @@ English (default) and Simplified Chinese, chosen on the setup screen. See
 ### Mutation Testing
 - PIT targets `domain`, `controller` and `localization`; enums without
   behavior are excluded (see `build.gradle.kts`).
+- `GameSetupController`: the two "removed call to `Deck::shuffle`"
+  mutants in game setup survive. The controller creates its own `Deck`,
+  so a test cannot control the random order; the tests check card counts,
+  hands and Defuse placement instead, which shuffling does not change.
 - `GameState.advanceCurrentPlayer`: one mutant times out (the negated loop
   condition never finds the next player). PIT counts a timeout as detected.
 ### Others
-- `GameSetupController` does not have isolated unit tests: its tests
-  use the real domain classes. See the Week 6 Instructor Code Review
-  Feedback for details. The one exception is the deck: a package-private
-  constructor takes a `Supplier<Deck>`, so a test can record the draw pile
-  at each shuffle (GSC-36 to GSC-39). Without it the two shuffles in setup
-  could not be tested. It holds no game data, and the public constructor
-  uses `Deck::new`.
+- `GameSetupController` does not have isolated unit tests and is
+  covered by integration tests only. See the Week 6 Instructor
+  Code Review Feedback for details.
 - `LanguageCatalog.load`: the `IOException` handler is not covered by
   tests. The language files are bundled resources, so reading them does not
   fail in a test; a missing file is covered.

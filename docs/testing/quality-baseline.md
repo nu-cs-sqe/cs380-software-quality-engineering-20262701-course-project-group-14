@@ -73,17 +73,18 @@ This initial scope is not a claim of final course-wide compliance.
 
 ### Remaining Findings
 
-All three findings from this baseline are resolved. A PIT run on `test/setup-final-shuffle` on 12/06/2026 detected all 592 mutants (591 killed, 1 timed out) with no survivors.
-
-1.`StartingHandDealer.deal()`: changed the insufficient-deck conditional boundary
+1.`StartingHandDealer.deal()` at line 10
+    - Mutation: changed the insufficient-deck conditional boundary
     - Owner: Qingyang Xu
-    - Resolved: `Deal_WithDeckOfExactlySevenCardsPerPlayer_DealsEveryCard` deals from a deck with exactly the required number of cards.
-2.`GameSetupController`: removed the first call to `Deck.shuffle()`
-    - Owner: Qingyang Xu (originally Xiaoyi Wang / team design decision)
-    - Resolved: setup takes its deck from a package-private `Supplier<Deck>` seam. GSC-38 and GSC-39 record the pile at each shuffle and check that the first shuffle happens before the starting hands are dealt.
-3.`GameSetupController`: removed the final call to `Deck.shuffle()`
-    - Owner: Qingyang Xu (originally Xiaoyi Wang / team design decision)
-    - Resolved: GSC-36 and GSC-37 check that the last shuffle happens after the Exploding Kittens and original cards are added.
+    - Next action: test a deck containing exactly the required number of cards.
+2.`GameSetupController.startGame()` at line 37
+    - Mutation: removed the first call to `Deck.shuffle()`
+    - Owner: Xiaoyi Wang / team design decision
+    - Next action: discuss a deterministic or call-observable shuffle seam. Do not use a probabilistic test.
+3.`GameSetupController.startGame()` at line 47
+    - Mutation: removed the final call to `Deck.shuffle()`
+    - Owner: Xiaoyi Wang / team design decision
+    - Next action: use the same approved shuffle seam or document the limitation following instructor guidance.
 
 ## Limitations
 
@@ -91,4 +92,5 @@ All three findings from this baseline are resolved. A PIT run on `test/setup-fin
 - PIT currently excludes all `ui` production classes and the listed enums.
 - JaCoCo’s complete-project percentage includes the JavaFX view and pixel-rendering classes, which currently have no automated execution coverage.
 - No surviving mutation is currently classified as equivalent.
+- The two shuffle mutations are behaviorally meaningful but are not reliably observable through the current `GameSetupController` interface.
 - Coverage and mutation results must be regenerated after subsequent feature branches are merged.
