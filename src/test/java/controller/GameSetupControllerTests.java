@@ -138,6 +138,21 @@ public class GameSetupControllerTests {
     }
 
     @Test
+    public void StartGame_WithMinimumPlayerCount_ShufflesBeforeDealingStartingHands() {
+        ShuffleRecordingDeck deck = new ShuffleRecordingDeck();
+        GameSetupController controller = new GameSetupController(() -> deck);
+
+        controller.startGame("2");
+
+        ShuffledPile firstShuffle = deck.firstShuffle();
+        assertEquals(48, firstShuffle.size());
+        assertEquals(2, firstShuffle.defuses());
+        assertEquals(0, firstShuffle.explodingKittens());
+        assertEquals(0, firstShuffle.sniffTests());
+        assertEquals(0, firstShuffle.catTaxes());
+    }
+
+    @Test
     public void StartGame_WithThreePlayers_ReturnsReadyGameState() {
         GameSetupController controller = new GameSetupController();
 
@@ -502,12 +517,14 @@ public class GameSetupControllerTests {
         private final int explodingKittens;
         private final int sniffTests;
         private final int catTaxes;
+        private final int defuses;
 
         ShuffledPile(Deck deck) {
             size = deck.size();
             explodingKittens = deck.countOf(CardType.EXPLODING_KITTEN);
             sniffTests = deck.countOf(CardType.SNIFF_TEST);
             catTaxes = deck.countOf(CardType.CAT_TAX);
+            defuses = deck.countOf(CardType.DEFUSE);
         }
 
         int size() {
@@ -525,6 +542,10 @@ public class GameSetupControllerTests {
         int catTaxes() {
             return catTaxes;
         }
+
+        int defuses() {
+            return defuses;
+        }
     }
 
     /** Records the draw pile's contents each time setup shuffles it. */
@@ -535,6 +556,11 @@ public class GameSetupControllerTests {
         public void shuffle() {
             shuffles.add(new ShuffledPile(this));
             super.shuffle();
+        }
+
+        ShuffledPile firstShuffle() {
+            assertFalse(shuffles.isEmpty(), "Setup must shuffle the draw pile.");
+            return shuffles.get(0);
         }
 
         ShuffledPile lastShuffle() {
