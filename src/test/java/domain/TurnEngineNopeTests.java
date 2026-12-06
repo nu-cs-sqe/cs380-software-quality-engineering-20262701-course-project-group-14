@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TurnEngineNopeTests {
 
@@ -278,6 +279,17 @@ class TurnEngineNopeTests {
         assertEquals(PlayFailure.ACTION_PENDING, result.getFailure());
         assertEquals(List.of(CardType.SHUFFLE), typesOf(ada));
         assertEquals(TurnPhase.AWAITING_NOPE, engine.getPhase());
+    }
+
+    // NW-16
+    @Test
+    void CanPlayNope_ForTheAskedResponder_ReturnsTrue() {
+        Player ada = playerWith("Ada", CardType.SKIP);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        TurnEngine engine = engineFor(gameOf(ada, bo));
+        engine.playCard(0);
+
+        assertTrue(engine.canPlayNope(1));
     }
 
     private static Player playerWith(String name, CardType... types) {
