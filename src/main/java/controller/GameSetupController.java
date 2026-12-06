@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 
 public class GameSetupController {
     private static final int MINIMUM_PLAYER_COUNT = 2;
@@ -34,6 +35,17 @@ public class GameSetupController {
     private static final Set<Integer> HIDDEN_CHARACTER_TYPES = Set.of(
             (int) Character.FORMAT, (int) Character.PRIVATE_USE,
             (int) Character.UNASSIGNED, (int) Character.SURROGATE);
+
+    private final Supplier<Deck> deckSource;
+
+    public GameSetupController() {
+        this(Deck::new);
+    }
+
+    /** Testing seam: lets a test supply the deck that setup deals from. */
+    GameSetupController(Supplier<Deck> deckSource) {
+        this.deckSource = Objects.requireNonNull(deckSource, "Deck source must not be null.");
+    }
 
     public GameState startGame(String playerCountText) {
         int playerCount = parsePlayerCount(playerCountText);
@@ -75,7 +87,7 @@ public class GameSetupController {
 
     private GameState setUp(List<Player> players) {
         int playerCount = players.size();
-        Deck deck = new Deck();
+        Deck deck = deckSource.get();
 
         List<Card> explodingKittens = deck.removeCards(
                 CardType.EXPLODING_KITTEN,
