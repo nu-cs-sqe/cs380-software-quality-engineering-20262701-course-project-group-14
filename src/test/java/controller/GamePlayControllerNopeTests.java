@@ -94,6 +94,21 @@ public class GamePlayControllerNopeTests {
         assertEquals(List.of(CardType.ATTACK), typesOf(bo));
     }
 
+    // GPC-NP-06
+    @Test
+    public void HandlePlay_WhenFavorTargetPasses_AsksTheTargetForAGift() {
+        ComboNopeView view = new ComboNopeView(NopeDecision.PASS);
+        view.target = OptionalInt.of(1);
+        Player ada = player("Ada", CardType.FAVOR);
+        Player bo = player("Bo", CardType.ATTACK, CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "target", "nope:Bo:Ada:FAVOR", "render:Ada", "gift:Bo"),
+                view.events);
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
