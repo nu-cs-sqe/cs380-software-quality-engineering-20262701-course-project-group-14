@@ -1,8 +1,10 @@
 package controller;
 
 import domain.CardType;
+import domain.Deck;
 import domain.GameState;
 import domain.Player;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -103,6 +105,21 @@ public class GameSetupControllerTests {
             assertTrue(player.getHand().stream()
                     .noneMatch(card -> card.getType() == CardType.CAT_TAX));
         }
+    }
+
+    @Test
+    public void StartGame_WithMinimumPlayerCount_ShufflesAfterAddingKittensAndOriginalCards() {
+        ShuffleRecordingDeck deck = new ShuffleRecordingDeck();
+        GameSetupController controller = new GameSetupController(() -> deck);
+
+        GameState gameState = controller.startGame("2");
+
+        ShuffledPile lastShuffle = deck.lastShuffle();
+        assertEquals(43, lastShuffle.size());
+        assertEquals(1, lastShuffle.explodingKittens());
+        assertEquals(4, lastShuffle.sniffTests());
+        assertEquals(4, lastShuffle.catTaxes());
+        assertEquals(gameState.getDeck().size(), lastShuffle.size());
     }
 
     @Test
@@ -463,5 +480,51 @@ public class GameSetupControllerTests {
                 gameState.getCurrentPlayer()
         );
     }
-}
 
+    /** The draw pile's size and card counts at one shuffle. */
+    private static final class ShuffledPile {
+        private final int size;
+        private final int explodingKittens;
+        private final int sniffTests;
+        private final int catTaxes;
+
+        ShuffledPile(Deck deck) {
+            size = deck.size();
+            explodingKittens = deck.countOf(CardType.EXPLODING_KITTEN);
+            sniffTests = deck.countOf(CardType.SNIFF_TEST);
+            catTaxes = deck.countOf(CardType.CAT_TAX);
+        }
+
+        int size() {
+            return size;
+        }
+
+        int explodingKittens() {
+            return explodingKittens;
+        }
+
+        int sniffTests() {
+            return sniffTests;
+        }
+
+        int catTaxes() {
+            return catTaxes;
+        }
+    }
+
+    /** Records the draw pile's contents each time setup shuffles it. */
+    private static final class ShuffleRecordingDeck extends Deck {
+        private final List<ShuffledPile> shuffles = new ArrayList<>();
+
+        @Override
+        public void shuffle() {
+            shuffles.add(new ShuffledPile(this));
+            super.shuffle();
+        }
+
+        ShuffledPile lastShuffle() {
+            assertFalse(shuffles.isEmpty(), "Setup must shuffle the draw pile.");
+            return shuffles.get(shuffles.size() - 1);
+        }
+    }
+}
