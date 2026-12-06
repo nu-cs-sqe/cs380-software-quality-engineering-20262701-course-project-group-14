@@ -228,7 +228,8 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
 
     private List<Integer> nopeResponders(int actor) {
         List<Player> players = state.getPlayers();
-        return IntStream.range(actor + 1, players.size())
+        return IntStream.range(1, players.size())
+                .map(offset -> (actor + offset) % players.size())
                 .filter(seat -> holdsNope(players.get(seat)))
                 .boxed()
                 .collect(Collectors.toList());
@@ -442,7 +443,10 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         if (playNope) {
             Player responder = state.getPlayers().get(respondingPlayerIndex);
             discardPile.discard(responder.removeCardAt(indexOfNope(responder)));
-            window.addNope();
+            window.addNope(nopeResponders(respondingPlayerIndex));
+            if (window.isOpen()) {
+                return PlayResult.awaitingNope();
+            }
         }
         pendingAction = null;
         return window.resolve();

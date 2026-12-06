@@ -6,7 +6,7 @@ import java.util.function.Supplier;
 /** Holds a played action while the players who hold a Nope answer in seat order. */
 final class NopeWindow implements PendingAction {
     private final Supplier<PlayResult> action;
-    private final List<Integer> responders;
+    private List<Integer> responders;
     private int nopes;
 
     NopeWindow(Supplier<PlayResult> action, List<Integer> responders) {
@@ -14,8 +14,13 @@ final class NopeWindow implements PendingAction {
         this.responders = List.copyOf(responders);
     }
 
-    void addNope() {
+    void addNope(List<Integer> nextRound) {
         nopes++;
+        responders = List.copyOf(nextRound);
+    }
+
+    boolean isOpen() {
+        return !responders.isEmpty();
     }
 
     PlayResult resolve() {

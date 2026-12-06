@@ -121,6 +121,23 @@ class TurnEngineNopeTests {
         assertEquals(TurnPhase.ACTIONS_ALLOWED, snapshot.getPhase());
     }
 
+    // NW-07
+    @Test
+    void RespondToNope_WhenCardPlayerHoldsNope_AsksThemToAnswerTheNope() {
+        Player ada = playerWith("Ada", CardType.SKIP, CardType.NOPE);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        GameState state = gameOf(ada, bo);
+        TurnEngine engine = engineFor(state);
+        engine.playCard(0);
+
+        PlayResult result = engine.respondToNope(1, true);
+
+        assertEquals(PlayStatus.AWAITING_NOPE, result.getStatus());
+        assertEquals(TurnPhase.AWAITING_NOPE, engine.getPhase());
+        assertEquals(OptionalInt.of(0), engine.getSnapshot().getNopeResponderIndex());
+        assertSame(ada, state.getCurrentPlayer());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {
