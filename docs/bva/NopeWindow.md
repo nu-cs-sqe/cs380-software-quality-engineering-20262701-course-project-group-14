@@ -63,3 +63,9 @@ rules for this hot-seat game:
 | NW-16 | A window is open and Bo (seat 1) is the responder. | `canPlayNope(1)` | Returns `true`. | :white_check_mark: |
 | NW-17 | A window is open; Bo is the responder; Cy (seat 2) also holds a Nope. | `canPlayNope(2)` | Returns `false`: it is not Cy's turn to answer. | :white_check_mark: |
 | NW-18 | No window is open; Bo holds a Nope. | `canPlayNope(1)` | Returns `false`. | :white_check_mark: |
+
+## Targeted actions and combos
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| NW-19 | Three players; Ada plays Favor on Bo; Cy holds `[NOPE]`. | `respondToNope(2, true)` | Returns `CANCELLED_BY_NOPE`; no gift is requested; Bo's hand is unchanged; the phase is `ACTIONS_ALLOWED`. | :white_check_mark: |

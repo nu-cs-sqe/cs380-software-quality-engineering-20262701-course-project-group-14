@@ -351,9 +351,12 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         if (failure != PlayFailure.NONE) {
             return PlayResult.rejected(failure);
         }
-        Player target = state.getPlayers().get(seat);
         discardPile.discard(player.removeCardAt(handIndex));
-        pendingAction = new FavorFlow(player, target, seat);
+        return unlessNoped(() -> startFavor(player, seat));
+    }
+
+    private PlayResult startFavor(Player player, int seat) {
+        pendingAction = new FavorFlow(player, state.getPlayers().get(seat), seat);
         return PlayResult.awaitingFavorGift();
     }
 

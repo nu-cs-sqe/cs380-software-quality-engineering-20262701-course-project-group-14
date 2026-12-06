@@ -315,6 +315,24 @@ class TurnEngineNopeTests {
         assertFalse(engine.canPlayNope(1));
     }
 
+    // NW-19
+    @Test
+    void RespondToNope_OnFavor_CancelsBeforeAnyGiftIsAsked() {
+        Player ada = playerWith("Ada", CardType.FAVOR);
+        Player bo = playerWith("Bo", CardType.ATTACK);
+        Player cy = playerWith("Cy", CardType.NOPE);
+        TurnEngine engine = engineFor(gameOf(ada, bo, cy));
+        assertEquals(PlayStatus.AWAITING_NOPE, engine.playCard(PlayCommand.targeted(0, 1)).getStatus());
+
+        PlayResult result = engine.respondToNope(2, true);
+
+        assertEquals(PlayStatus.CANCELLED_BY_NOPE, result.getStatus());
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
+        assertEquals(OptionalInt.empty(), engine.getSnapshot().getPendingFavorTargetIndex());
+        assertEquals(List.of(CardType.ATTACK), typesOf(bo));
+        assertEquals(List.of(), ada.getHand());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {
