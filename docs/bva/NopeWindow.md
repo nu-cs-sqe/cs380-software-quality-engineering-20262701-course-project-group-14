@@ -75,3 +75,4 @@ rules for this hot-seat game:
 | NW-23 | As NW-22. | `respondToNope(1, false)` | The pair runs: Ada takes Bo's card at the random index and the turn continues. | :white_check_mark: |
 | NW-24 | Ada plays a Tacocat pair on Bo, whose only card is a Nope; Ada also holds a Nope. | Bo plays his Nope, then Ada plays hers. | The pair runs with Bo's hand empty: returns `CONTINUE_TURN` and nothing is stolen. | :white_check_mark: |
 | NW-25 | Ada plays three Tacocats on Bo naming `DEFUSE`; Bo holds `[DEFUSE, NOPE]`. | `respondToNope(1, true)` | Returns `CANCELLED_BY_NOPE`; the three Tacocats are discarded; Bo keeps his Defuse. | :white_check_mark: |
+| NW-26 | As NW-25. | `respondToNope(1, false)` | Returns `CONTINUE_TURN` revealing `[DEFUSE]`; Ada takes Bo's Defuse. | :white_check_mark: |
