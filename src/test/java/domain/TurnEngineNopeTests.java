@@ -415,6 +415,23 @@ class TurnEngineNopeTests {
         assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
     }
 
+    // NW-25
+    @Test
+    void RespondToNope_OnThreeOfAKind_DiscardsTheTripleAndTakesNothing() {
+        Player ada = playerWith("Ada", CardType.TACOCAT, CardType.TACOCAT, CardType.TACOCAT);
+        Player bo = playerWith("Bo", CardType.DEFUSE, CardType.NOPE);
+        TurnEngine engine = engineFor(gameOf(ada, bo));
+        PlayResult played = engine.playCard(PlayCommand.triple(0, 1, 2, 1, CardType.DEFUSE));
+        assertEquals(PlayStatus.AWAITING_NOPE, played.getStatus());
+
+        PlayResult result = engine.respondToNope(1, true);
+
+        assertEquals(PlayStatus.CANCELLED_BY_NOPE, result.getStatus());
+        assertEquals(List.of(), ada.getHand());
+        assertEquals(List.of(CardType.DEFUSE), typesOf(bo));
+        assertEquals(4, engine.getSnapshot().getDiscardPileSize());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {

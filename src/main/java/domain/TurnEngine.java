@@ -295,9 +295,12 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         if (failure != PlayFailure.NONE) {
             return PlayResult.rejected(failure);
         }
-        Player target = state.getPlayers().get(seat);
         discardPile.discardAll(removeCards(player, picked));
         CardType requested = command.getRequestedCard().orElseThrow();
+        return unlessNoped(() -> takeNamedCard(player, state.getPlayers().get(seat), requested));
+    }
+
+    private static PlayResult takeNamedCard(Player player, Player target, CardType requested) {
         List<Card> targetHand = target.getHand();
         for (int index = 0; index < targetHand.size(); index++) {
             if (targetHand.get(index).getType() == requested) {
