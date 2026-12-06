@@ -45,3 +45,4 @@ rules for this hot-seat game:
 | NW-08 | As NW-07, after Bo played his Nope. | `respondToNope(0, true)` | Two Nopes restore the Skip: returns `TURN_ENDED`, Bo is current, and the discard pile holds the Skip and both Nopes. | :white_check_mark: |
 | NW-09 | Four players; Ada played Skip; Bo holds no Nope; Cy and Dee hold `[NOPE]`. | Read the snapshot, then `respondToNope(2, false)` | Cy (`2`) is asked first; after her pass, returns `AWAITING_NOPE` with Dee (`3`) as the responder. | :white_check_mark: |
 | NW-10 | Three players; Cy (seat 2) is current and plays Skip; Ada and Bo hold `[NOPE]`. | Read the snapshot. | The order wraps around the table: Ada (`0`) is asked first. | :white_check_mark: |
+| NW-11 | Three players; Ada played Skip and holds `[NOPE]`; Bo and Cy hold `[NOPE]`. | `respondToNope(1, true)` | The new round starts after Bo: Cy (`2`) is asked before Ada. | :white_check_mark: |
