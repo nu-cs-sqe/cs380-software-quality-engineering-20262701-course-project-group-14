@@ -193,4 +193,14 @@ public class PlayResultTests {
         assertEquals(PlayFailure.NONE, result.getFailure());
         assertEquals(List.of(), result.getRevealedCards());
     }
+
+    // PR-17
+    @Test
+    public void AwaitingNope_ReturnsWaitingStatusWithoutFailure() {
+        PlayResult result = PlayResult.awaitingNope();
+
+        assertEquals(PlayStatus.AWAITING_NOPE, result.getStatus());
+        assertEquals(PlayFailure.NONE, result.getFailure());
+        assertEquals(List.of(), result.getRevealedCards());
+    }
 }

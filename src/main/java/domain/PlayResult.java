@@ -57,6 +57,14 @@ public final class PlayResult {
         );
     }
 
+    public static PlayResult awaitingNope() {
+        return new PlayResult(
+                PlayStatus.AWAITING_NOPE,
+                PlayFailure.NONE,
+                List.of()
+        );
+    }
+
     public static PlayResult rejected(PlayFailure failure) {
         PlayFailure checkedFailure = Objects.requireNonNull(
                 failure,
