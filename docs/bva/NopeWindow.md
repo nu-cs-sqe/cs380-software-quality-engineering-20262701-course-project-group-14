@@ -61,3 +61,4 @@ rules for this hot-seat game:
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | NW-16 | A window is open and Bo (seat 1) is the responder. | `canPlayNope(1)` | Returns `true`. | :white_check_mark: |
+| NW-17 | A window is open; Bo is the responder; Cy (seat 2) also holds a Nope. | `canPlayNope(2)` | Returns `false`: it is not Cy's turn to answer. | :white_check_mark: |

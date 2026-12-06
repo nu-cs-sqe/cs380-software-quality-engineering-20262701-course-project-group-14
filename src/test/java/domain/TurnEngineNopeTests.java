@@ -8,6 +8,7 @@ import java.util.OptionalInt;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -290,6 +291,18 @@ class TurnEngineNopeTests {
         engine.playCard(0);
 
         assertTrue(engine.canPlayNope(1));
+    }
+
+    // NW-17
+    @Test
+    void CanPlayNope_ForAnotherNopeHolderNotYetAsked_ReturnsFalse() {
+        Player ada = playerWith("Ada", CardType.SKIP);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        Player cy = playerWith("Cy", CardType.NOPE);
+        TurnEngine engine = engineFor(gameOf(ada, bo, cy));
+        engine.playCard(0);
+
+        assertFalse(engine.canPlayNope(2));
     }
 
     private static Player playerWith(String name, CardType... types) {
