@@ -62,6 +62,20 @@ public class GamePlayControllerNopeTests {
                 view.events);
     }
 
+    // GPC-NP-04
+    @Test
+    public void HandlePlay_WithViewWithoutNopeSupport_PassesForEveryResponder() {
+        RecordingView view = new RecordingView();
+        Player ada = player("Ada", CardType.SKIP);
+        Player bo = player("Bo", CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "render:Bo"), view.events);
+        assertEquals(List.of(CardType.NOPE), typesOf(bo));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
@@ -83,9 +97,16 @@ public class GamePlayControllerNopeTests {
         return player;
     }
 
+    private static List<CardType> typesOf(Player player) {
+        List<CardType> types = new ArrayList<>();
+        for (Card card : player.getHand()) {
+            types.add(card.getType());
+        }
+        return types;
+    }
+
     /** Answers Nope questions from a queue and records every call in order. */
-    private static class NopeView implements NopeViewPort {
-        final List<String> events = new ArrayList<>();
+    private static class NopeView extends RecordingView implements NopeViewPort {
         final Deque<NopeDecision> answers = new ArrayDeque<>();
 
         NopeView(NopeDecision... decisions) {
@@ -98,6 +119,11 @@ public class GamePlayControllerNopeTests {
             events.add("nope:" + responder.getName() + ":" + cardPlayer.getName() + ":" + card);
             return answers.removeFirst();
         }
+    }
+
+    /** Records every call in order and has no Nope support. */
+    private static class RecordingView implements GamePlayViewPort {
+        final List<String> events = new ArrayList<>();
 
         @Override
         public void setOnDraw(Runnable action) {

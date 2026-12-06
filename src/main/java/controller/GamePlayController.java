@@ -116,7 +116,9 @@ public final class GamePlayController {
             GameSnapshot snapshot = actions.getSnapshot();
             PlayerSummary responder = snapshot.getPlayers().get(
                     snapshot.getNopeResponderIndex().getAsInt());
-            NopeDecision decision = ((NopeViewPort) view).requestNopeResponse(responder, cardPlayer, card);
+            NopeDecision decision = view instanceof NopeViewPort
+                    ? ((NopeViewPort) view).requestNopeResponse(responder, cardPlayer, card)
+                    : NopeDecision.PASS;
             current = ((NopeActions) actions).respondToNope(
                     responder.getPlayerIndex(), decision == NopeDecision.PLAY_NOPE);
             if (decision == NopeDecision.PLAY_NOPE) {
