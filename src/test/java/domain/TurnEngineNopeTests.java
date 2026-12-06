@@ -138,6 +138,25 @@ class TurnEngineNopeTests {
         assertSame(ada, state.getCurrentPlayer());
     }
 
+    // NW-08
+    @Test
+    void RespondToNope_WhenNopeIsNoped_RestoresTheAction() {
+        Player ada = playerWith("Ada", CardType.SKIP, CardType.NOPE);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        GameState state = gameOf(ada, bo);
+        TurnEngine engine = engineFor(state);
+        engine.playCard(0);
+        engine.respondToNope(1, true);
+
+        PlayResult result = engine.respondToNope(0, true);
+
+        assertEquals(PlayStatus.TURN_ENDED, result.getStatus());
+        assertSame(bo, state.getCurrentPlayer());
+        assertEquals(3, engine.getSnapshot().getDiscardPileSize());
+        assertEquals(List.of(), ada.getHand());
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {

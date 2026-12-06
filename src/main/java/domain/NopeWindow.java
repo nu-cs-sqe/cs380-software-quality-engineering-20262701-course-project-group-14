@@ -24,7 +24,7 @@ final class NopeWindow implements PendingAction {
     }
 
     PlayResult resolve() {
-        return nopes > 0 ? PlayResult.cancelledByNope() : action.get();
+        return nopes % 2 != 0 ? PlayResult.cancelledByNope() : action.get();
     }
 
     int getResponder() {

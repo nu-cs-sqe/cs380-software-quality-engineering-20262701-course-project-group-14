@@ -42,3 +42,4 @@ rules for this hot-seat game:
 | NW-05 | Ada played Skip; Bo (holding `[NOPE]`) is asked. | `respondToNope(1, false)` | Returns `TURN_ENDED`: the Skip runs, Bo becomes current, the phase is `ACTIONS_ALLOWED`, and Bo keeps his Nope. | :white_check_mark: |
 | NW-06 | Ada played Skip; Bo (holding `[NOPE]`) is asked; Ada holds no Nope. | `respondToNope(1, true)` | Returns `CANCELLED_BY_NOPE / NONE`; Ada stays current with one turn; the discard pile is `[SKIP, NOPE]`; Bo has no cards; the phase is `ACTIONS_ALLOWED`. | :white_check_mark: |
 | NW-07 | Ada played Skip and still holds `[NOPE]`; Bo (holding `[NOPE]`) is asked. | `respondToNope(1, true)` | Returns `AWAITING_NOPE`; the responder is now Ada (`0`), who may answer Bo's Nope. | :white_check_mark: |
+| NW-08 | As NW-07, after Bo played his Nope. | `respondToNope(0, true)` | Two Nopes restore the Skip: returns `TURN_ENDED`, Bo is current, and the discard pile holds the Skip and both Nopes. | :white_check_mark: |
