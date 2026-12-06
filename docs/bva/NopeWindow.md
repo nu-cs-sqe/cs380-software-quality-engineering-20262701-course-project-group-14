@@ -1,0 +1,33 @@
+# BVA: Nope Window
+
+Original Edition rule (rulebook, "Nope"): "Stop any action except for an
+Exploding Kitten or a Defuse Card. Imagine that any card beneath a Nope Card
+never existed. A Nope can also be played on another Nope to negate it and
+create a Yup, and so on. [...] Any cards that have been Noped are lost. Leave
+them in the Discard Pile. You can even play a Nope on a SPECIAL COMBO."
+
+`TurnEngine` implements `NopeActions` with a `NopeWindow` in the single
+pending-action slot (`docs/design/card-action-contracts.md`). Same-device
+rules for this hot-seat game:
+
+- A played action card or combo goes to the discard pile first. If another
+  player who is still in the game holds a Nope, the engine opens a window and
+  returns `AWAITING_NOPE` instead of running the effect. If nobody else holds
+  a Nope, the effect runs at once, as before.
+- Only players who hold a Nope are asked, one at a time, in stable seat order
+  starting after the player who played the latest card. That player cannot
+  counter their own card. After a Nope, a new round starts after the player
+  who played it, and the previous card player may answer.
+- An odd number of Nopes cancels the action (`CANCELLED_BY_NOPE`); the turn
+  continues and every played card stays in the discard pile. An even number
+  runs the original effect, and `respondToNope` returns the effect's result.
+- Effects that depend on another player's hand look at it when they run, after
+  the window closes.
+- Exploding Kittens and Defuse never open a window. Clicking a Nope outside a
+  window is still `CARD_NOT_PLAYABLE`.
+
+## Method under test: `TurnEngine.playCard(...)` opening a window
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| NW-01 | Ada (seat 0) holds `[SKIP]`; Bo holds `[ATTACK]`. | `playCard(0)` | Returns `TURN_ENDED` at once; Bo is current; the phase is `ACTIONS_ALLOWED`; no window opens. | :white_check_mark: |
