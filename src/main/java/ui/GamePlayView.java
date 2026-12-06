@@ -4,9 +4,11 @@ import controller.CatPairViewPort;
 import controller.FavorViewPort;
 import controller.GameOverViewPort;
 import controller.HandoffViewPort;
+import controller.NopeViewPort;
 import controller.ThreeOfAKindViewPort;
 import domain.CardType;
 import domain.GameSnapshot;
+import domain.NopeDecision;
 import domain.PlayerSummary;
 import domain.TurnPhase;
 import domain.WinReason;
@@ -67,12 +69,13 @@ import javafx.util.Duration;
  */
 public final class GamePlayView extends StackPane
         implements CatPairViewPort, FavorViewPort, GameOverViewPort, HandoffViewPort,
-        ThreeOfAKindViewPort {
+        NopeViewPort, ThreeOfAKindViewPort {
     private static final int CHRONICLE_LINES = 2;
     /** Controller message keys that also add a line to the tavern chronicle. */
     private static final Set<String> NARRATED = Set.of("draw.normal-card", "draw.player-eliminated",
             "draw.defuse-position-required", "defuse.success", "sniff.kitten-moved", "sniff.safe",
-            "favor.gift-given", "triple.received", "triple.missed", "cattax.collected");
+            "favor.gift-given", "triple.received", "triple.missed", "cattax.collected",
+            "nope.cancelled");
     /** Played cards with their own chronicle line; other cards use the generic one. */
     private static final Set<CardType> NARRATED_PLAYS = EnumSet.of(CardType.ATTACK, CardType.SKIP);
 
@@ -569,6 +572,18 @@ public final class GamePlayView extends StackPane
             node = node.getParent();
         }
         return null;
+    }
+
+    @Override
+    public NopeDecision requestNopeResponse(PlayerSummary responder, PlayerSummary cardPlayer,
+                                            CardType card) {
+        Window window = getScene() == null ? null : getScene().getWindow();
+        dimOverlay.setVisible(true);
+        try {
+            return NopeDialog.ask(window, stylesheetUrl, responder.getName(), cardPlayer.getName(), card);
+        } finally {
+            dimOverlay.setVisible(false);
+        }
     }
 
     @Override
