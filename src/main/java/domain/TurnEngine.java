@@ -158,9 +158,9 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
             return DrawResult.gameOver();
         }
         if (pendingAction != null) {
-            return getPhase() == TurnPhase.AWAITING_FAVOR_GIFT
-                    ? DrawResult.rejectedPendingAction()
-                    : DrawResult.rejectedPendingDefuse();
+            return getPhase() == TurnPhase.AWAITING_DEFUSE_POSITION
+                    ? DrawResult.rejectedPendingDefuse()
+                    : DrawResult.rejectedPendingAction();
         }
         Deck deck = state.getDeck();
         if (deck.size() == 0) {
