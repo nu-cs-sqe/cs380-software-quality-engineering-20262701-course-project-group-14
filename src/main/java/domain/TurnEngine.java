@@ -406,12 +406,14 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         if (failure != PlayFailure.NONE) {
             return PlayResult.rejected(failure);
         }
-        Player target = state.getPlayers().get(seat);
-        Card stolen = target.removeCardAt(random.nextInt(target.getHand().size()));
         Card higher = player.removeCardAt(Math.max(first, second));
         Card lower = player.removeCardAt(Math.min(first, second));
         discardPile.discardAll(List.of(lower, higher));
-        player.addCard(stolen);
+        return unlessNoped(() -> stealRandomCard(player, state.getPlayers().get(seat)));
+    }
+
+    private PlayResult stealRandomCard(Player player, Player target) {
+        player.addCard(target.removeCardAt(random.nextInt(target.getHand().size())));
         return PlayResult.continueTurn(List.of());
     }
 

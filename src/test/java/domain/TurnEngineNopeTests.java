@@ -366,6 +366,22 @@ class TurnEngineNopeTests {
         assertEquals(List.of(), bo.getHand());
     }
 
+    // NW-22
+    @Test
+    void RespondToNope_OnCatPair_DiscardsBothCatsAndStealsNothing() {
+        Player ada = playerWith("Ada", CardType.TACOCAT, CardType.TACOCAT);
+        Player bo = playerWith("Bo", CardType.ATTACK, CardType.NOPE);
+        TurnEngine engine = engineFor(gameOf(ada, bo));
+        assertEquals(PlayStatus.AWAITING_NOPE, engine.playCard(PlayCommand.pair(0, 1, 1)).getStatus());
+
+        PlayResult result = engine.respondToNope(1, true);
+
+        assertEquals(PlayStatus.CANCELLED_BY_NOPE, result.getStatus());
+        assertEquals(List.of(), ada.getHand());
+        assertEquals(List.of(CardType.ATTACK), typesOf(bo));
+        assertEquals(3, engine.getSnapshot().getDiscardPileSize());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {
