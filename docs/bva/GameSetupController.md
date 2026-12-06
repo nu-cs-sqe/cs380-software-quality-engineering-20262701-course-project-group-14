@@ -22,8 +22,8 @@
 | GSC-35 | No ready game exists; setup dependencies contain sufficient cards. | `"5"` | The draw pile has 4 Cat Tax cards and 24 cards, and no starting hand holds a Cat Tax. | :white_check_mark: |
 | GSC-36 | No ready game exists; the test supplies a deck that records its contents at each shuffle. | `"2"` | The last shuffle happens after the Exploding Kittens and original cards are added: at that shuffle the pile has 43 cards, 1 Exploding Kitten, 4 Sniff Tests and 4 Cat Tax cards, the same as the returned draw pile. | :white_check_mark: |
 | GSC-37 | No ready game exists; the test supplies a deck that records its contents at each shuffle. | `"5"` | At the last shuffle the pile has 24 cards, 4 Exploding Kittens, 4 Sniff Tests and 4 Cat Tax cards, the same as the returned draw pile. | :white_check_mark: |
-| GSC-38 | No ready game exists; the test supplies a deck that records its contents at each shuffle. | `"2"` | The first shuffle happens before the starting hands are dealt: at that shuffle the pile has 48 cards, 2 Defuses (the extras for a small game), and no Exploding Kittens, Sniff Tests or Cat Tax cards. | :x: |
-| GSC-39 | No ready game exists; the test supplies a deck that records its contents at each shuffle. | `"5"` | At the first shuffle the pile has 47 cards, 1 Defuse, and no Exploding Kittens, Sniff Tests or Cat Tax cards. | :x: |
+| GSC-38 | No ready game exists; the test supplies a deck that records its contents at each shuffle. | `"2"` | The first shuffle happens before the starting hands are dealt: at that shuffle the pile has 48 cards, 2 Defuses (the extras for a small game), and no Exploding Kittens, Sniff Tests or Cat Tax cards. | :white_check_mark: |
+| GSC-39 | No ready game exists; the test supplies a deck that records its contents at each shuffle. | `"5"` | At the first shuffle the pile has 47 cards, 1 Defuse, and no Exploding Kittens, Sniff Tests or Cat Tax cards. | :white_check_mark: |
 ## Method under test: `startNamedGame(List<String> playerNames)`
 
 Players enter their names on the setup screen. The view fills an empty field
