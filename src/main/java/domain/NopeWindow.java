@@ -19,6 +19,10 @@ final class NopeWindow implements PendingAction {
         responders = List.copyOf(nextRound);
     }
 
+    void pass() {
+        responders = responders.subList(1, responders.size());
+    }
+
     boolean isOpen() {
         return !responders.isEmpty();
     }

@@ -444,9 +444,11 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
             Player responder = state.getPlayers().get(respondingPlayerIndex);
             discardPile.discard(responder.removeCardAt(indexOfNope(responder)));
             window.addNope(nopeResponders(respondingPlayerIndex));
-            if (window.isOpen()) {
-                return PlayResult.awaitingNope();
-            }
+        } else {
+            window.pass();
+        }
+        if (window.isOpen()) {
+            return PlayResult.awaitingNope();
         }
         pendingAction = null;
         return window.resolve();
