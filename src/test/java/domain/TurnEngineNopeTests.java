@@ -305,6 +305,16 @@ class TurnEngineNopeTests {
         assertFalse(engine.canPlayNope(2));
     }
 
+    // NW-18
+    @Test
+    void CanPlayNope_WithoutAnOpenWindow_ReturnsFalse() {
+        Player ada = playerWith("Ada", CardType.SKIP);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        TurnEngine engine = engineFor(gameOf(ada, bo));
+
+        assertFalse(engine.canPlayNope(1));
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {
