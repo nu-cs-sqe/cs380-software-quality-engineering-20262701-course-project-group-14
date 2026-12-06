@@ -20,8 +20,8 @@
 | GSC-33 | No ready game exists; setup dependencies contain sufficient cards. | `"5"` | The draw pile has 4 Sniff Tests and 24 cards (including the 4 Cat Tax cards), and no starting hand holds a Sniff Test. | :white_check_mark: |
 | GSC-34 | No ready game exists; setup dependencies contain sufficient cards. | `"2"` | After the starting hands are dealt, 4 Cat Tax cards are added to the draw pile together with the 4 Sniff Tests: the pile has 4 Cat Tax cards and 43 cards, and no starting hand holds a Cat Tax. | :white_check_mark: |
 | GSC-35 | No ready game exists; setup dependencies contain sufficient cards. | `"5"` | The draw pile has 4 Cat Tax cards and 24 cards, and no starting hand holds a Cat Tax. | :white_check_mark: |
-| GSC-36 | No ready game exists; the test supplies a deck that records its contents at each shuffle. | `"2"` | The last shuffle happens after the Exploding Kittens and original cards are added: at that shuffle the pile has 43 cards, 1 Exploding Kitten, 4 Sniff Tests and 4 Cat Tax cards, the same as the returned draw pile. | :x: |
-| GSC-37 | No ready game exists; the test supplies a deck that records its contents at each shuffle. | `"5"` | At the last shuffle the pile has 24 cards, 4 Exploding Kittens, 4 Sniff Tests and 4 Cat Tax cards, the same as the returned draw pile. | :x: |
+| GSC-36 | No ready game exists; the test supplies a deck that records its contents at each shuffle. | `"2"` | The last shuffle happens after the Exploding Kittens and original cards are added: at that shuffle the pile has 43 cards, 1 Exploding Kitten, 4 Sniff Tests and 4 Cat Tax cards, the same as the returned draw pile. | :white_check_mark: |
+| GSC-37 | No ready game exists; the test supplies a deck that records its contents at each shuffle. | `"5"` | At the last shuffle the pile has 24 cards, 4 Exploding Kittens, 4 Sniff Tests and 4 Cat Tax cards, the same as the returned draw pile. | :white_check_mark: |
 ## Method under test: `startNamedGame(List<String> playerNames)`
 
 Players enter their names on the setup screen. The view fills an empty field
