@@ -13,6 +13,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.IntConsumer;
 import org.junit.jupiter.api.Test;
@@ -76,6 +77,23 @@ public class GamePlayControllerNopeTests {
         assertEquals(List.of(CardType.NOPE), typesOf(bo));
     }
 
+    // GPC-NP-05
+    @Test
+    public void HandlePlay_WhenFavorIsNoped_NeverAsksForAGift() {
+        ComboNopeView view = new ComboNopeView(NopeDecision.PLAY_NOPE);
+        view.target = OptionalInt.of(1);
+        Player ada = player("Ada", CardType.FAVOR);
+        Player bo = player("Bo", CardType.ATTACK);
+        Player cy = player("Cy", CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo, cy);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "target", "nope:Cy:Ada:FAVOR", "message:nope.cancelled",
+                "render:Ada"), view.events);
+        assertEquals(List.of(CardType.ATTACK), typesOf(bo));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
@@ -118,6 +136,41 @@ public class GamePlayControllerNopeTests {
                                                 CardType card) {
             events.add("nope:" + responder.getName() + ":" + cardPlayer.getName() + ":" + card);
             return answers.removeFirst();
+        }
+    }
+
+    /** Also picks Favor targets and gifts, and three-of-a-kind cards, targets and names. */
+    private static final class ComboNopeView extends NopeView implements FavorViewPort, ThreeOfAKindViewPort {
+        OptionalInt target = OptionalInt.empty();
+        Optional<List<Integer>> picked = Optional.empty();
+        Optional<CardType> name = Optional.empty();
+
+        ComboNopeView(NopeDecision... decisions) {
+            super(decisions);
+        }
+
+        @Override
+        public OptionalInt requestTargetPlayer(List<PlayerSummary> candidates) {
+            events.add("target");
+            return target;
+        }
+
+        @Override
+        public OptionalInt requestFavorGift(PlayerSummary giver, List<CardType> privateHand) {
+            events.add("gift:" + giver.getName());
+            return OptionalInt.empty();
+        }
+
+        @Override
+        public Optional<List<Integer>> requestMatchingCards(int clickedIndex, List<Integer> candidates) {
+            events.add("pick");
+            return picked;
+        }
+
+        @Override
+        public Optional<CardType> requestCardName(PlayerSummary owner, List<CardType> names) {
+            events.add("name");
+            return name;
         }
     }
 
