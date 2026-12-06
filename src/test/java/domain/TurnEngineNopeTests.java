@@ -398,6 +398,23 @@ class TurnEngineNopeTests {
         assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
     }
 
+    // NW-24
+    @Test
+    void RespondToNope_WhenPairTargetSpentLastCardOnNope_StealsNothing() {
+        Player ada = playerWith("Ada", CardType.TACOCAT, CardType.TACOCAT, CardType.NOPE);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        TurnEngine engine = engineFor(gameOf(ada, bo));
+        engine.playCard(PlayCommand.pair(0, 1, 1));
+        engine.respondToNope(1, true);
+
+        PlayResult result = engine.respondToNope(0, true);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(List.of(), ada.getHand());
+        assertEquals(List.of(), bo.getHand());
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {

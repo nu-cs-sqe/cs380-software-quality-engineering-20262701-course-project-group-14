@@ -413,6 +413,9 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
     }
 
     private PlayResult stealRandomCard(Player player, Player target) {
+        if (target.getHand().isEmpty()) {
+            return PlayResult.continueTurn(List.of());
+        }
         player.addCard(target.removeCardAt(random.nextInt(target.getHand().size())));
         return PlayResult.continueTurn(List.of());
     }

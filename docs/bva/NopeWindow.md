@@ -73,3 +73,4 @@ rules for this hot-seat game:
 | NW-21 | Ada plays Favor on Bo, whose only card is a Nope; Ada also holds a Nope. | Bo plays his Nope, then Ada plays hers. | The Favor runs with Bo's hand empty: returns `CONTINUE_TURN` with no card moved and the phase `ACTIONS_ALLOWED`. | :white_check_mark: |
 | NW-22 | Ada plays a Tacocat pair on Bo, who holds `[ATTACK, NOPE]`. | `respondToNope(1, true)` | Returns `CANCELLED_BY_NOPE`; both Tacocats are discarded; Bo keeps `[ATTACK]` and Ada takes nothing. | :white_check_mark: |
 | NW-23 | As NW-22. | `respondToNope(1, false)` | The pair runs: Ada takes Bo's card at the random index and the turn continues. | :white_check_mark: |
+| NW-24 | Ada plays a Tacocat pair on Bo, whose only card is a Nope; Ada also holds a Nope. | Bo plays his Nope, then Ada plays hers. | The pair runs with Bo's hand empty: returns `CONTINUE_TURN` and nothing is stolen. | :white_check_mark: |
