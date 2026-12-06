@@ -333,6 +333,21 @@ class TurnEngineNopeTests {
         assertEquals(List.of(), ada.getHand());
     }
 
+    // NW-20
+    @Test
+    void RespondToNope_WhenFavorTargetPasses_AsksTheTargetForAGift() {
+        Player ada = playerWith("Ada", CardType.FAVOR);
+        Player bo = playerWith("Bo", CardType.ATTACK, CardType.NOPE);
+        TurnEngine engine = engineFor(gameOf(ada, bo));
+        engine.playCard(PlayCommand.targeted(0, 1));
+
+        PlayResult result = engine.respondToNope(1, false);
+
+        assertEquals(PlayStatus.AWAITING_FAVOR_GIFT, result.getStatus());
+        assertEquals(TurnPhase.AWAITING_FAVOR_GIFT, engine.getPhase());
+        assertEquals(OptionalInt.of(1), engine.getSnapshot().getPendingFavorTargetIndex());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {
