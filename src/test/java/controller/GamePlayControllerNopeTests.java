@@ -159,6 +159,22 @@ public class GamePlayControllerNopeTests {
                 "render:Ada"), view.events);
     }
 
+    // GPC-NP-10
+    @Test
+    public void HandlePlay_WhenCatTaxIsNoped_ShowsCancelledAndCollectsNothing() {
+        NopeView view = new NopeView(NopeDecision.PLAY_NOPE);
+        Player ada = player("Ada", CardType.CAT_TAX);
+        Player bo = player("Bo", CardType.NOPE, CardType.ATTACK);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "nope:Bo:Ada:CAT_TAX", "message:nope.cancelled",
+                "render:Ada"), view.events);
+        assertEquals(List.of(), ada.getHand());
+        assertEquals(List.of(CardType.ATTACK), typesOf(bo));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
