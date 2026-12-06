@@ -2,6 +2,8 @@ package domain;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,6 +24,28 @@ class TurnEngineNopeTests {
         assertEquals(PlayStatus.TURN_ENDED, result.getStatus());
         assertSame(bo, state.getCurrentPlayer());
         assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
+    }
+
+    // NW-02
+    @Test
+    void PlayCard_WithNopeHeldByNextPlayer_OpensWindowBeforeTheEffect() {
+        Player ada = playerWith("Ada", CardType.SKIP);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        GameState state = gameOf(ada, bo);
+        TurnEngine engine = engineFor(state);
+
+        PlayResult result = engine.playCard(0);
+
+        assertEquals(PlayStatus.AWAITING_NOPE, result.getStatus());
+        assertEquals(PlayFailure.NONE, result.getFailure());
+        GameSnapshot snapshot = engine.getSnapshot();
+        assertEquals(TurnPhase.AWAITING_NOPE, snapshot.getPhase());
+        assertEquals(Optional.of(CardType.SKIP), snapshot.getTopDiscard());
+        assertSame(ada, state.getCurrentPlayer());
+        assertEquals(1, snapshot.getRemainingTurns());
+        assertEquals(List.of(), ada.getHand());
+        assertEquals(1, bo.getHand().size());
+        assertEquals(OptionalInt.of(1), snapshot.getNopeResponderIndex());
     }
 
     private static Player playerWith(String name, CardType... types) {

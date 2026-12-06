@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Random;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -97,7 +98,15 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
                 .withTurnDetails(summaries, players.indexOf(currentPlayer), remainingTurns)
                 .withTopDiscard(discardPile.top().map(Card::getType).orElse(null))
                 .withWinReason(winReason)
-                .withPendingFavorTarget(pendingFavorTarget());
+                .withPendingFavorTarget(pendingFavorTarget())
+                .withPendingNopeResponder(nopeResponder());
+    }
+
+    private OptionalInt nopeResponder() {
+        if (pendingAction instanceof NopeWindow) {
+            return OptionalInt.of(((NopeWindow) pendingAction).getResponder());
+        }
+        return OptionalInt.empty();
     }
 
     private OptionalInt pendingFavorTarget() {
@@ -203,9 +212,34 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         if (!effect.canPlay(currentPlayer, deck)) {
             return PlayResult.rejected(PlayFailure.PRECONDITION_NOT_MET);
         }
-        Card playedCard = currentPlayer.removeCardAt(handIndex);
-        EffectOutcome outcome = effect.play(currentPlayer, deck);
-        discardPile.discard(playedCard);
+        discardPile.discard(currentPlayer.removeCardAt(handIndex));
+        return unlessNoped(() -> runEffect(currentPlayer, effect));
+    }
+
+    // Runs the action at once unless another player holds a Nope, then waits for their answers.
+    private PlayResult unlessNoped(Supplier<PlayResult> action) {
+        List<Integer> responders = nopeResponders(state.getPlayers().indexOf(state.getCurrentPlayer()));
+        if (responders.isEmpty()) {
+            return action.get();
+        }
+        pendingAction = new NopeWindow(responders);
+        return PlayResult.awaitingNope();
+    }
+
+    private List<Integer> nopeResponders(int actor) {
+        List<Player> players = state.getPlayers();
+        return IntStream.range(actor + 1, players.size())
+                .filter(seat -> holdsNope(players.get(seat)))
+                .boxed()
+                .collect(Collectors.toList());
+    }
+
+    private static boolean holdsNope(Player player) {
+        return player.getHand().stream().anyMatch(card -> card.getType() == CardType.NOPE);
+    }
+
+    private PlayResult runEffect(Player currentPlayer, CardEffect effect) {
+        EffectOutcome outcome = effect.play(currentPlayer, state.getDeck());
         if (outcome.getTurnDirective()
                 == TurnDirective.ATTACK_NEXT_PLAYER) {
             attackNextPlayer();

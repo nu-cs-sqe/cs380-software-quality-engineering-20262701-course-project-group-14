@@ -140,7 +140,7 @@ public class TurnEngineFactoryTests {
     @Test
     public void Create_WithCatTax_TakesRandomCardFromPlayerWithMostCards() {
         Player first = playerWith("Player 1", CardType.CAT_TAX, CardType.SKIP);
-        Player second = playerWith("Player 2", CardType.ATTACK, CardType.DEFUSE, CardType.NOPE);
+        Player second = playerWith("Player 2", CardType.ATTACK, CardType.DEFUSE, CardType.SHUFFLE);
         Player third = playerWith("Player 3", CardType.FAVOR);
         GameState state = new GameState(List.of(first, second, third), emptyDeck());
         TurnActions actions = TurnEngineFactory.create(state, bound -> 1);
@@ -150,7 +150,7 @@ public class TurnEngineFactoryTests {
         assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
         assertEquals(List.of(), result.getRevealedCards());
         assertEquals(List.of(CardType.SKIP, CardType.DEFUSE), typesOf(first));
-        assertEquals(List.of(CardType.ATTACK, CardType.NOPE), typesOf(second));
+        assertEquals(List.of(CardType.ATTACK, CardType.SHUFFLE), typesOf(second));
         assertEquals(List.of(CardType.FAVOR), typesOf(third));
         assertEquals(1, actions.getSnapshot().getDiscardPileSize());
         assertSame(first, state.getCurrentPlayer());
