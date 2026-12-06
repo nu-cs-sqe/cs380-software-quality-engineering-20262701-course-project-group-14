@@ -175,6 +175,20 @@ public class GamePlayControllerNopeTests {
         assertEquals(List.of(CardType.ATTACK), typesOf(bo));
     }
 
+    // GPC-NP-11
+    @Test
+    public void HandlePlay_WhenSniffTestIsNotNoped_ShowsTheSniffResult() {
+        NopeView view = new NopeView(NopeDecision.PASS);
+        Player ada = player("Ada", CardType.SNIFF_TEST);
+        Player bo = player("Bo", CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "nope:Bo:Ada:SNIFF_TEST",
+                "future:[SHUFFLE]", "message:sniff.safe", "render:Ada"), view.events);
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {

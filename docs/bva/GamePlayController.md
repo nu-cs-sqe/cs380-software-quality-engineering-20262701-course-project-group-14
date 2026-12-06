@@ -260,3 +260,4 @@ discard: the played card first, then the latest Nope.
 | GPC-NP-08 | Ada plays three Tacocats on Bo naming `DEFUSE`; Bo holds `[DEFUSE, NOPE]` and answers `PLAY_NOPE`. | `handlePlayCard(0)` | Shows `nope.cancelled` and not `triple.missed`; Bo keeps his Defuse. | :white_check_mark: |
 | GPC-NP-09 | Ada holds `[SNIFF_TEST]`; Bo holds `[NOPE]` and answers `PLAY_NOPE`. | `handlePlayCard(0)` | Shows `nope.cancelled` and no Sniff Test message. | :white_check_mark: |
 | GPC-NP-10 | Ada holds `[CAT_TAX]`; Bo holds `[NOPE, ATTACK]` and answers `PLAY_NOPE`. | `handlePlayCard(0)` | Shows `nope.cancelled` and not `cattax.collected`; Ada takes nothing. | :white_check_mark: |
+| GPC-NP-11 | Ada holds `[SNIFF_TEST]`; the draw pile has no Kitten; Bo holds `[NOPE]` and answers `PASS`. | `handlePlayCard(0)` | After the Nope question the sniffed top card is shown to Ada with `sniff.safe`. | :white_check_mark: |
