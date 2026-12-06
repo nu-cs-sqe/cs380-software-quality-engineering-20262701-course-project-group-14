@@ -448,6 +448,26 @@ class TurnEngineNopeTests {
         assertEquals(List.of(CardType.NOPE), typesOf(bo));
     }
 
+    // NW-27
+    @Test
+    void RespondToNope_WhenSeeTheFutureIsNotNoped_RevealsTheTopThreeCards() {
+        Player ada = playerWith("Ada", CardType.SEE_THE_FUTURE);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        Deck deck = Deck.fromTopToBottom(List.of(new Card(CardType.SKIP), new Card(CardType.SHUFFLE),
+                new Card(CardType.ATTACK), new Card(CardType.FAVOR)));
+        GameState state = new GameState(List.of(ada, bo), deck);
+        DiscardPile discard = new DiscardPile();
+        TurnEngine engine = new TurnEngine(state, discard, new ExplodingKittenResolver(discard),
+                Map.of(CardType.SEE_THE_FUTURE, new SeeTheFutureEffect()), bound -> 0);
+        engine.playCard(0);
+
+        PlayResult result = engine.respondToNope(1, false);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(List.of(CardType.SKIP, CardType.SHUFFLE, CardType.ATTACK), result.getRevealedCards());
+        assertEquals(4, deck.size());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {
