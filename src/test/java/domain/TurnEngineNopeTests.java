@@ -348,6 +348,24 @@ class TurnEngineNopeTests {
         assertEquals(OptionalInt.of(1), engine.getSnapshot().getPendingFavorTargetIndex());
     }
 
+    // NW-21
+    @Test
+    void RespondToNope_WhenFavorTargetSpentLastCardOnNope_ContinuesWithoutAGift() {
+        Player ada = playerWith("Ada", CardType.FAVOR, CardType.NOPE);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        TurnEngine engine = engineFor(gameOf(ada, bo));
+        engine.playCard(PlayCommand.targeted(0, 1));
+        engine.respondToNope(1, true);
+
+        PlayResult result = engine.respondToNope(0, true);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(List.of(), result.getRevealedCards());
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
+        assertEquals(List.of(), ada.getHand());
+        assertEquals(List.of(), bo.getHand());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {

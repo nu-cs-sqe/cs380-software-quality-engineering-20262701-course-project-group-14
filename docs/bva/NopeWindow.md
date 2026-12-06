@@ -70,3 +70,4 @@ rules for this hot-seat game:
 |---|---|---|---|---|
 | NW-19 | Three players; Ada plays Favor on Bo; Cy holds `[NOPE]`. | `respondToNope(2, true)` | Returns `CANCELLED_BY_NOPE`; no gift is requested; Bo's hand is unchanged; the phase is `ACTIONS_ALLOWED`. | :white_check_mark: |
 | NW-20 | Ada plays Favor on Bo, who holds `[ATTACK, NOPE]`. | `respondToNope(1, false)` | Returns `AWAITING_FAVOR_GIFT`; the pending Favor target is Bo (`1`). | :white_check_mark: |
+| NW-21 | Ada plays Favor on Bo, whose only card is a Nope; Ada also holds a Nope. | Bo plays his Nope, then Ada plays hers. | The Favor runs with Bo's hand empty: returns `CONTINUE_TURN` with no card moved and the phase `ACTIONS_ALLOWED`. | :white_check_mark: |

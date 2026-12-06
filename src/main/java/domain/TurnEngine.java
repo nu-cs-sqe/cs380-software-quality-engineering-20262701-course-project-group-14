@@ -356,7 +356,11 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
     }
 
     private PlayResult startFavor(Player player, int seat) {
-        pendingAction = new FavorFlow(player, state.getPlayers().get(seat), seat);
+        Player target = state.getPlayers().get(seat);
+        if (target.getHand().isEmpty()) {
+            return PlayResult.continueTurn(List.of());
+        }
+        pendingAction = new FavorFlow(player, target, seat);
         return PlayResult.awaitingFavorGift();
     }
 
