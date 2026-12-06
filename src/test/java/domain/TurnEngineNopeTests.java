@@ -382,6 +382,22 @@ class TurnEngineNopeTests {
         assertEquals(3, engine.getSnapshot().getDiscardPileSize());
     }
 
+    // NW-23
+    @Test
+    void RespondToNope_WhenPairTargetPasses_StealsTheCardAtTheRandomIndex() {
+        Player ada = playerWith("Ada", CardType.TACOCAT, CardType.TACOCAT);
+        Player bo = playerWith("Bo", CardType.ATTACK, CardType.NOPE);
+        TurnEngine engine = engineFor(gameOf(ada, bo));
+        engine.playCard(PlayCommand.pair(0, 1, 1));
+
+        PlayResult result = engine.respondToNope(1, false);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(List.of(CardType.ATTACK), typesOf(ada));
+        assertEquals(List.of(CardType.NOPE), typesOf(bo));
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {
