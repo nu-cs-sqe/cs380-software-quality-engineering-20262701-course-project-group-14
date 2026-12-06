@@ -48,7 +48,7 @@
 
 **Planning and Progress Tracking**:
 1. [done] Qingyang Xu: Added the Kitten and Defuse integration tests W9-IT02 and W9-IT03 (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/71), implemented Favor with BVA/TDD tests (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/72) and its integration test W9-IT07 (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/73), wired Cat Tax into the game and added 4 copies to the draw pile at setup (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/81), and reviewed and merged #54, #56, #58, #66, #67, #70, #75, #76 and #77.
-2. [in review] Qingyang Xu: Added tests GSC-36 and GSC-37 that fail if setup skips the final shuffle after the Exploding Kittens and original cards are added, closing the Week 4 AC 5 gap (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/85).
+2. [in review] Qingyang Xu: Updated the Week 8 PIT findings: the StartingHandDealer boundary mutant is resolved, and the two setup shuffle mutants are a documented limitation following the Week 6 instructor feedback (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-14/pull/85).
 
 # One section per week until the last week of class (the week before the Finals week)
 
