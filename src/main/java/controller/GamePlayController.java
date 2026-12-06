@@ -100,6 +100,12 @@ public final class GamePlayController {
             presentCatTaxResult(result);
             return;
         }
+        if (isCardAt(before, handIndex, CardType.NOPE)
+                && result.getFailure() == PlayFailure.CARD_NOT_PLAYABLE) {
+            view.showMessage("nope.not-now");
+            view.render(actions.getSnapshot());
+            return;
+        }
         presentPlayResult(before.getCurrentPlayerIndex(), result);
     }
 

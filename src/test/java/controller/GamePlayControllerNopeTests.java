@@ -189,6 +189,20 @@ public class GamePlayControllerNopeTests {
                 "future:[SHUFFLE]", "message:sniff.safe", "render:Ada"), view.events);
     }
 
+    // GPC-NP-12
+    @Test
+    public void HandlePlay_NopeOnOwnTurn_ExplainsWhenNopeCanBePlayed() {
+        NopeView view = new NopeView();
+        Player ada = player("Ada", CardType.NOPE, CardType.SKIP);
+        Player bo = player("Bo", CardType.ATTACK);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "message:nope.not-now", "render:Ada"), view.events);
+        assertEquals(List.of(CardType.NOPE, CardType.SKIP), typesOf(ada));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
