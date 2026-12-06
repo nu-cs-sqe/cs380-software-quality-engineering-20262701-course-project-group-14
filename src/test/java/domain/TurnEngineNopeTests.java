@@ -209,6 +209,26 @@ class TurnEngineNopeTests {
         assertEquals(OptionalInt.of(2), engine.getSnapshot().getNopeResponderIndex());
     }
 
+    // NW-12
+    @Test
+    void RespondToNope_FromPlayerWhoIsNotAsked_RejectsWithoutChangingTheWindow() {
+        Player ada = playerWith("Ada", CardType.SKIP);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        Player cy = playerWith("Cy", CardType.NOPE);
+        GameState state = gameOf(ada, bo, cy);
+        TurnEngine engine = engineFor(state);
+        engine.playCard(0);
+
+        PlayResult result = engine.respondToNope(2, true);
+
+        assertEquals(PlayStatus.REJECTED, result.getStatus());
+        assertEquals(PlayFailure.INVALID_RESPONDER, result.getFailure());
+        assertEquals(OptionalInt.of(1), engine.getSnapshot().getNopeResponderIndex());
+        assertEquals(List.of(CardType.NOPE), typesOf(bo));
+        assertEquals(List.of(CardType.NOPE), typesOf(cy));
+        assertEquals(1, engine.getSnapshot().getDiscardPileSize());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {

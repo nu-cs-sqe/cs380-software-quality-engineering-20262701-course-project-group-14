@@ -440,6 +440,9 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
     @Override
     public PlayResult respondToNope(int respondingPlayerIndex, boolean playNope) {
         NopeWindow window = (NopeWindow) pendingAction;
+        if (respondingPlayerIndex != window.getResponder()) {
+            return PlayResult.rejected(PlayFailure.INVALID_RESPONDER);
+        }
         if (playNope) {
             Player responder = state.getPlayers().get(respondingPlayerIndex);
             discardPile.discard(responder.removeCardAt(indexOfNope(responder)));
