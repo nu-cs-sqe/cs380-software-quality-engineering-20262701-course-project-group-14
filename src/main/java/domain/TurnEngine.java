@@ -439,6 +439,9 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
 
     @Override
     public PlayResult respondToNope(int respondingPlayerIndex, boolean playNope) {
+        if (getPhase() != TurnPhase.AWAITING_NOPE) {
+            return PlayResult.rejected(PlayFailure.NO_PENDING_ACTION);
+        }
         NopeWindow window = (NopeWindow) pendingAction;
         if (respondingPlayerIndex != window.getResponder()) {
             return PlayResult.rejected(PlayFailure.INVALID_RESPONDER);
