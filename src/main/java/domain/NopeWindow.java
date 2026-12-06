@@ -1,13 +1,20 @@
 package domain;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /** Holds a played action while the players who hold a Nope answer in seat order. */
 final class NopeWindow implements PendingAction {
+    private final Supplier<PlayResult> action;
     private final List<Integer> responders;
 
-    NopeWindow(List<Integer> responders) {
+    NopeWindow(Supplier<PlayResult> action, List<Integer> responders) {
+        this.action = action;
         this.responders = List.copyOf(responders);
+    }
+
+    PlayResult resolve() {
+        return action.get();
     }
 
     int getResponder() {

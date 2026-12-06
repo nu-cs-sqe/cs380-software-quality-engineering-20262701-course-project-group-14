@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-public final class TurnEngine implements TurnActions, CommandPlayActions, FavorActions {
+public final class TurnEngine implements TurnActions, CommandPlayActions, FavorActions, NopeActions {
     static final int DEFUSES_TO_WIN = 4;
 
     private final GameState state;
@@ -222,7 +222,7 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         if (responders.isEmpty()) {
             return action.get();
         }
-        pendingAction = new NopeWindow(responders);
+        pendingAction = new NopeWindow(action, responders);
         return PlayResult.awaitingNope();
     }
 
@@ -429,6 +429,18 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
             pendingAction = null;
         }
         return result;
+    }
+
+    @Override
+    public boolean canPlayNope(int respondingPlayerIndex) {
+        return false;
+    }
+
+    @Override
+    public PlayResult respondToNope(int respondingPlayerIndex, boolean playNope) {
+        NopeWindow window = (NopeWindow) pendingAction;
+        pendingAction = null;
+        return window.resolve();
     }
 
     private void finishOneTurn() {

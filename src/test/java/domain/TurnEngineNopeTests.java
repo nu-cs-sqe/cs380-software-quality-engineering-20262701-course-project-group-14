@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -80,6 +81,24 @@ class TurnEngineNopeTests {
         assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
     }
 
+    // NW-05
+    @Test
+    void RespondToNope_WhenOnlyResponderPasses_RunsTheEffect() {
+        Player ada = playerWith("Ada", CardType.SKIP);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        GameState state = gameOf(ada, bo);
+        TurnEngine engine = engineFor(state);
+        engine.playCard(0);
+
+        PlayResult result = engine.respondToNope(1, false);
+
+        assertEquals(PlayStatus.TURN_ENDED, result.getStatus());
+        assertSame(bo, state.getCurrentPlayer());
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
+        assertEquals(List.of(CardType.NOPE), typesOf(bo));
+        assertEquals(OptionalInt.empty(), engine.getSnapshot().getNopeResponderIndex());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {
@@ -98,5 +117,13 @@ class TurnEngineNopeTests {
         return new TurnEngine(state, discard, new ExplodingKittenResolver(discard),
                 Map.of(CardType.SKIP, new SkipEffect(), CardType.SHUFFLE, new ShuffleEffect()),
                 bound -> 0);
+    }
+
+    private static List<CardType> typesOf(Player player) {
+        List<CardType> types = new ArrayList<>();
+        for (Card card : player.getHand()) {
+            types.add(card.getType());
+        }
+        return types;
     }
 }
