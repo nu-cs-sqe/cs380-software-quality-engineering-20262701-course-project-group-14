@@ -103,3 +103,11 @@ Present only while a Favor waits for its target (see `docs/design/card-action-co
 |---|---|---|---|---|
 | GSP-36 | A snapshot in `AWAITING_FAVOR_GIFT` was given the pending Favor target seat `1`. | None | Returns `OptionalInt.of(1)`. | :white_check_mark: |
 | GSP-37 | A snapshot was created with `create(...)` only. | None | Returns `OptionalInt.empty()`. | :white_check_mark: |
+
+## Method under test: `getNopeResponderIndex()`
+
+Present only while a Nope window waits for a player's answer (see `NopeWindow.md`).
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GSP-38 | A snapshot in `AWAITING_NOPE` was given the Nope responder seat `1`. | None | Returns `OptionalInt.of(1)`; the pending Favor target stays empty. | :white_check_mark: |

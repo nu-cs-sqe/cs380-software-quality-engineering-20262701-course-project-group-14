@@ -380,4 +380,22 @@ public class GameSnapshotTests {
 
         assertEquals(OptionalInt.empty(), snapshot.getPendingFavorTargetIndex());
     }
+
+    // GSP-38
+    @Test
+    public void WithPendingNopeResponder_ReturnsResponderSeat() {
+        GameSnapshot snapshot = GameSnapshot.create(
+                "Player 1",
+                List.of(CardType.SHUFFLE),
+                10,
+                1,
+                2,
+                TurnPhase.AWAITING_NOPE
+        ).withPendingNopeResponder(OptionalInt.of(1));
+
+        assertEquals(OptionalInt.of(1), snapshot.getNopeResponderIndex());
+        assertEquals(OptionalInt.empty(), snapshot.getPendingFavorTargetIndex());
+        assertEquals(TurnPhase.AWAITING_NOPE, snapshot.getPhase());
+        assertEquals(List.of(CardType.SHUFFLE), snapshot.getCurrentPlayerHand());
+    }
 }

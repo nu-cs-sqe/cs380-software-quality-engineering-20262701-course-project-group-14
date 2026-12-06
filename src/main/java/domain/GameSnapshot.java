@@ -18,6 +18,7 @@ public final class GameSnapshot {
     private final CardType topDiscard;
     private final WinReason winReason;
     private final OptionalInt pendingFavorTarget;
+    private final OptionalInt pendingNopeResponder;
 
     private GameSnapshot(
             String currentPlayerName,
@@ -39,6 +40,7 @@ public final class GameSnapshot {
         this.topDiscard = null;
         this.winReason = null;
         this.pendingFavorTarget = OptionalInt.empty();
+        this.pendingNopeResponder = OptionalInt.empty();
     }
 
     private GameSnapshot(GameSnapshot base, List<PlayerSummary> players,
@@ -66,9 +68,11 @@ public final class GameSnapshot {
         this.topDiscard = topDiscard;
         this.winReason = winReason;
         this.pendingFavorTarget = base.pendingFavorTarget;
+        this.pendingNopeResponder = base.pendingNopeResponder;
     }
 
-    private GameSnapshot(GameSnapshot base, OptionalInt pendingFavorTarget) {
+    private GameSnapshot(GameSnapshot base, OptionalInt pendingFavorTarget,
+                         OptionalInt pendingNopeResponder) {
         this.currentPlayerName = base.currentPlayerName;
         this.currentPlayerHand = base.currentPlayerHand;
         this.deckSize = base.deckSize;
@@ -81,6 +85,7 @@ public final class GameSnapshot {
         this.topDiscard = base.topDiscard;
         this.winReason = base.winReason;
         this.pendingFavorTarget = pendingFavorTarget;
+        this.pendingNopeResponder = pendingNopeResponder;
     }
 
     GameSnapshot withTurnDetails(List<PlayerSummary> players, int currentPlayerIndex,
@@ -94,7 +99,12 @@ public final class GameSnapshot {
 
     GameSnapshot withPendingFavorTarget(OptionalInt target) {
         return new GameSnapshot(this, Objects.requireNonNull(
-                target, "Pending Favor target must not be null."));
+                target, "Pending Favor target must not be null."), pendingNopeResponder);
+    }
+
+    GameSnapshot withPendingNopeResponder(OptionalInt responder) {
+        return new GameSnapshot(this, pendingFavorTarget, Objects.requireNonNull(
+                responder, "Pending Nope responder must not be null."));
     }
 
     GameSnapshot withWinReason(WinReason reason) {
@@ -204,6 +214,10 @@ public final class GameSnapshot {
 
     public OptionalInt getPendingFavorTargetIndex() {
         return pendingFavorTarget;
+    }
+
+    public OptionalInt getNopeResponderIndex() {
+        return pendingNopeResponder;
     }
 
     public int getRemainingTurns() {
