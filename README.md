@@ -29,6 +29,14 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
    next player presses Ready, so pass the computer before pressing it.
 4. Drawing an Exploding Kitten eliminates you unless you hold a Defuse: then
    you choose where the Kitten goes back into the draw pile.
+5. **Playing a Nope:** when someone plays an action card or a combo, every
+   other player who holds a Nope is asked in turn, in seat order: **Play Nope**
+   or **Pass** (Esc also passes). After a Nope, the others, including the
+   player who played the card, may answer it with their own Nope. An odd
+   number of Nopes cancels the card; it stays in the discard pile and the turn
+   continues. On this shared screen the question shows that the player holds a
+   Nope; the player who played the card is never asked about their own card.
+   Rules and BVA: `docs/bva/NopeWindow.md`.
 
 ## Cards
 | Card | Effect | Status |
@@ -43,7 +51,7 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
 | See the Future | Privately look at the top three cards of the draw pile. | Card effect done; not playable in the game yet (shown as SOON) |
 | Shuffle | Shuffle the draw pile. | Card effect done; not playable in the game yet (shown as SOON) |
 | Favor | Choose another player; they give you one card of their choice. | Done |
-| Nope | Original Edition rules. | Not implemented yet; shown as SOON in the hand |
+| Nope | Cancel another player's action card or combo; a Nope can cancel a Nope. Not for Exploding Kittens or Defuse. | Done; see "Playing a Nope" below |
 
 ## Win Conditions
 - **Last cat standing** (Original Edition): the last player who has not
@@ -115,13 +123,11 @@ English (default) and Simplified Chinese, chosen on the setup screen. See
   is unreachable, because every `DefuseResult` value has its own case. It
   throws `IllegalStateException` as a guard for new enum values.
 - `GamePlayController`: the play failure switch does not handle
-  `PlayFailure.NOPE_NOT_FOUND` yet. For this value the `default` branch is
-  reachable and throws `IllegalStateException`. No code on `main` returns it
-  yet, so the tests do not cover this branch. It gets a case when Nope is
-  implemented. The draw status switch's `default` branch is unreachable,
+  `PlayFailure.NOPE_NOT_FOUND`. For this value the `default` branch is
+  reachable and throws `IllegalStateException`, but the engine never returns
+  it: only players who hold a Nope are asked, so the tests do not cover this
+  branch. The draw status switch's `default` branch is unreachable,
   because every `DrawStatus` value has its own case.
-- `NopeDecision`: the contract for Nope, which is not implemented yet. It
-  is covered once Nope is implemented.
 ### Mutation Testing
 - PIT targets `domain`, `controller` and `localization`; enums without
   behavior are excluded (see `build.gradle.kts`).

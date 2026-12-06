@@ -216,6 +216,25 @@ countering that same card. After another player adds a Nope, the previous card
 player may respond in the new round. Kitten and Defuse do not open a Nope
 window.
 
+### As implemented
+
+`TurnEngine` implements `NopeActions` with a `NopeWindow` in the pending-action
+slot (BVA: `docs/bva/NopeWindow.md`; controller: `GamePlayController.md`,
+"Nope responses"). The implementation simplifies the plan above in three ways
+so that a shared screen stays playable:
+
+- A window opens only when another player who is still in the game holds a
+  Nope, and only those players are asked. Asking every player after every
+  card would add one question per player to each play. As a result the
+  question shows that the responder holds a Nope.
+- The view port is `NopeDecision requestNopeResponse(PlayerSummary responder,
+  PlayerSummary cardPlayer, CardType card)`. Closing the question counts as a
+  pass, so a play is never left half finished and `respondToNope` never
+  returns `NOPE_NOT_FOUND`.
+- The played cards are discarded when the window opens; the effect runs, with
+  the hands as they are then, only after every responder has answered and the
+  number of Nopes is even.
+
 ## View Selections and Private Handoffs
 
 The view port is extended by feature-specific narrow interfaces rather than by
