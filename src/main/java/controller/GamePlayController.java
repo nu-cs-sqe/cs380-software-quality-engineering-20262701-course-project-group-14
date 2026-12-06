@@ -310,8 +310,8 @@ public final class GamePlayController {
             return;
         }
         CommandPlayActions commandActions = (CommandPlayActions) actions;
-        PlayResult result = commandActions.playCard(
-                PlayCommand.triple(handIndex, picked.get(0), picked.get(1), seat, name.get()));
+        PlayResult result = settleNope(commandActions.playCard(
+                PlayCommand.triple(handIndex, picked.get(0), picked.get(1), seat, name.get())));
         if (result.getStatus() == PlayStatus.CONTINUE_TURN) {
             view.showMessage(result.getRevealedCards().isEmpty() ? "triple.missed" : "triple.received");
         } else {
