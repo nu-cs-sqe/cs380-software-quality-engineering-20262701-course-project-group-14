@@ -901,6 +901,61 @@ public class GamePlayControllerTests {
         assertEquals(1, view.renderCalls);
     }
 
+    @Test
+    public void HandlePlay_CatTaxCollected_ShowsCollectedMessage() {
+        StubActions actions = new StubActions(handSnapshot(CardType.CAT_TAX));
+        actions.playResult = PlayResult.continueTurn(List.of());
+        RecordingView view = new RecordingView();
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(0, actions.playedHandIndex);
+        assertEquals("cattax.collected", view.messageKey);
+        assertEquals(0, view.futureCardsCalls);
+        assertEquals(1, view.renderCalls);
+    }
+
+    @Test
+    public void HandlePlay_CatTaxWithoutPayer_ShowsNoPayerMessage() {
+        StubActions actions = new StubActions(handSnapshot(CardType.CAT_TAX));
+        actions.playResult = PlayResult.rejected(PlayFailure.PRECONDITION_NOT_MET);
+        RecordingView view = new RecordingView();
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals("cattax.no-payer", view.messageKey);
+        assertEquals(1, view.renderCalls);
+    }
+
+    @Test
+    public void HandlePlay_CatTaxAfterGameOver_ShowsGameOverMessage() {
+        StubActions actions = new StubActions(handSnapshot(CardType.CAT_TAX));
+        actions.playResult = PlayResult.rejected(PlayFailure.GAME_OVER);
+        RecordingView view = new RecordingView();
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals("game.over", view.messageKey);
+        assertEquals(1, view.renderCalls);
+    }
+
+    @Test
+    public void HandlePlay_IndexAtHandSizeWithCatTax_ShowsInvalidIndexOnly() {
+        StubActions actions = new StubActions(handSnapshot(CardType.CAT_TAX));
+        actions.playResult = PlayResult.rejected(PlayFailure.INVALID_HAND_INDEX);
+        RecordingView view = new RecordingView();
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(1);
+
+        assertEquals(1, actions.playedHandIndex);
+        assertEquals("play.invalid-hand-index", view.messageKey);
+        assertEquals(1, view.renderCalls);
+    }
+
     private static GameSnapshot handSnapshot(CardType card) {
         return GameSnapshot.create("Player 1", List.of(card), 3, 0, 2,
                 TurnPhase.ACTIONS_ALLOWED);
