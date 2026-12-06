@@ -56,3 +56,9 @@
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | PR-17 | No result exists. | None | Returns a result with status `AWAITING_NOPE`, failure `NONE`, and an empty revealed-card list. | :white_check_mark: |
+
+## Method under test: `cancelledByNope()`
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| PR-18 | No result exists. | None | Returns a result with status `CANCELLED_BY_NOPE`, failure `NONE`, and an empty revealed-card list. | :white_check_mark: |

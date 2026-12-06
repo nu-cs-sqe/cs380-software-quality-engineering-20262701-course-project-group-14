@@ -203,4 +203,14 @@ public class PlayResultTests {
         assertEquals(PlayFailure.NONE, result.getFailure());
         assertEquals(List.of(), result.getRevealedCards());
     }
+
+    // PR-18
+    @Test
+    public void CancelledByNope_ReturnsCancelledStatusWithoutFailure() {
+        PlayResult result = PlayResult.cancelledByNope();
+
+        assertEquals(PlayStatus.CANCELLED_BY_NOPE, result.getStatus());
+        assertEquals(PlayFailure.NONE, result.getFailure());
+        assertEquals(List.of(), result.getRevealedCards());
+    }
 }
