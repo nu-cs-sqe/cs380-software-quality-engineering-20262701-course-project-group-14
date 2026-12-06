@@ -251,3 +251,4 @@ discard: the played card first, then the latest Nope.
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | GPC-NP-01 | Ada holds `[SKIP]`; Bo holds `[NOPE]` and answers `PASS`. | `handlePlayCard(0)` | Bo is asked once about Ada's Skip; the Skip runs and Bo is rendered as the current player. | :white_check_mark: |
+| GPC-NP-02 | Ada holds `[SKIP]`; Bo holds `[NOPE]` and answers `PLAY_NOPE`. | `handlePlayCard(0)` | Shows `nope.cancelled`; Ada is rendered as the current player again. | :white_check_mark: |

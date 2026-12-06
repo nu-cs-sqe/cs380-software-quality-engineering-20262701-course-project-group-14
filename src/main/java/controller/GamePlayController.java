@@ -120,6 +120,9 @@ public final class GamePlayController {
             current = ((NopeActions) actions).respondToNope(
                     responder.getPlayerIndex(), decision == NopeDecision.PLAY_NOPE);
         }
+        if (current.getStatus() == PlayStatus.CANCELLED_BY_NOPE) {
+            view.showMessage("nope.cancelled");
+        }
         return current;
     }
 
