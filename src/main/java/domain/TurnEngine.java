@@ -235,7 +235,8 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
     }
 
     private static boolean holdsNope(Player player) {
-        return player.getHand().stream().anyMatch(card -> card.getType() == CardType.NOPE);
+        return !player.isEliminated()
+                && player.getHand().stream().anyMatch(card -> card.getType() == CardType.NOPE);
     }
 
     private PlayResult runEffect(Player currentPlayer, CardEffect effect) {

@@ -33,3 +33,4 @@ rules for this hot-seat game:
 | NW-01 | Ada (seat 0) holds `[SKIP]`; Bo holds `[ATTACK]`. | `playCard(0)` | Returns `TURN_ENDED` at once; Bo is current; the phase is `ACTIONS_ALLOWED`; no window opens. | :white_check_mark: |
 | NW-02 | Ada holds `[SKIP]`; Bo holds `[NOPE]`. | `playCard(0)` | Returns `AWAITING_NOPE / NONE`; the phase is `AWAITING_NOPE`; the Skip is the top discard; Ada is still current with one turn; Bo keeps his Nope; the snapshot reports Nope responder `1`. | :white_check_mark: |
 | NW-03 | Ada holds `[SKIP, NOPE]`; Bo holds `[ATTACK]`. | `playCard(0)` | Returns `TURN_ENDED`: Ada cannot counter her own card, so no window opens. | :white_check_mark: |
+| NW-04 | Three players; Ada holds `[SKIP]`; Bo is eliminated but still holds `[NOPE]`; Cy holds `[ATTACK]`. | `playCard(0)` | Returns `TURN_ENDED`: eliminated players are never asked. | :white_check_mark: |

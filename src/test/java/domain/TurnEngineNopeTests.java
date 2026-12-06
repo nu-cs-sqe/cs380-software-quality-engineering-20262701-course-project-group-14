@@ -63,6 +63,23 @@ class TurnEngineNopeTests {
         assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
     }
 
+    // NW-04
+    @Test
+    void PlayCard_WithNopeHeldOnlyByEliminatedPlayer_RunsTheEffectAtOnce() {
+        Player ada = playerWith("Ada", CardType.SKIP);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        Player cy = playerWith("Cy", CardType.ATTACK);
+        bo.eliminate();
+        GameState state = gameOf(ada, bo, cy);
+        TurnEngine engine = engineFor(state);
+
+        PlayResult result = engine.playCard(0);
+
+        assertEquals(PlayStatus.TURN_ENDED, result.getStatus());
+        assertSame(cy, state.getCurrentPlayer());
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {
