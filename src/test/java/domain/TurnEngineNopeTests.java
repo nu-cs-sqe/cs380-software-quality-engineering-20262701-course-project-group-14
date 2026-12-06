@@ -176,6 +176,23 @@ class TurnEngineNopeTests {
         assertSame(ada, state.getCurrentPlayer());
     }
 
+    // NW-10
+    @Test
+    void PlayCard_ByLastSeat_AsksFromTheFirstSeatAroundTheTable() {
+        Player ada = playerWith("Ada", CardType.NOPE);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        Player cy = playerWith("Cy", CardType.SKIP);
+        GameState state = gameOf(ada, bo, cy);
+        state.advanceCurrentPlayer();
+        state.advanceCurrentPlayer();
+        TurnEngine engine = engineFor(state);
+
+        PlayResult result = engine.playCard(0);
+
+        assertEquals(PlayStatus.AWAITING_NOPE, result.getStatus());
+        assertEquals(OptionalInt.of(0), engine.getSnapshot().getNopeResponderIndex());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {
