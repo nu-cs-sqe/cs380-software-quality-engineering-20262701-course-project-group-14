@@ -7,14 +7,19 @@ import java.util.function.Supplier;
 final class NopeWindow implements PendingAction {
     private final Supplier<PlayResult> action;
     private final List<Integer> responders;
+    private int nopes;
 
     NopeWindow(Supplier<PlayResult> action, List<Integer> responders) {
         this.action = action;
         this.responders = List.copyOf(responders);
     }
 
+    void addNope() {
+        nopes++;
+    }
+
     PlayResult resolve() {
-        return action.get();
+        return nopes > 0 ? PlayResult.cancelledByNope() : action.get();
     }
 
     int getResponder() {

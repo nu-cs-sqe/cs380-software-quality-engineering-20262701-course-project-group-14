@@ -99,6 +99,28 @@ class TurnEngineNopeTests {
         assertEquals(OptionalInt.empty(), engine.getSnapshot().getNopeResponderIndex());
     }
 
+    // NW-06
+    @Test
+    void RespondToNope_WhenResponderPlaysNope_CancelsTheActionAndKeepsTheTurn() {
+        Player ada = playerWith("Ada", CardType.SKIP);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        GameState state = gameOf(ada, bo);
+        TurnEngine engine = engineFor(state);
+        engine.playCard(0);
+
+        PlayResult result = engine.respondToNope(1, true);
+
+        assertEquals(PlayStatus.CANCELLED_BY_NOPE, result.getStatus());
+        assertEquals(PlayFailure.NONE, result.getFailure());
+        GameSnapshot snapshot = engine.getSnapshot();
+        assertSame(ada, state.getCurrentPlayer());
+        assertEquals(1, snapshot.getRemainingTurns());
+        assertEquals(2, snapshot.getDiscardPileSize());
+        assertEquals(Optional.of(CardType.NOPE), snapshot.getTopDiscard());
+        assertEquals(List.of(), bo.getHand());
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, snapshot.getPhase());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {
