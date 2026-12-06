@@ -263,6 +263,23 @@ class TurnEngineNopeTests {
         assertEquals(TurnPhase.AWAITING_NOPE, engine.getPhase());
     }
 
+    // NW-15
+    @Test
+    void PlayCard_WhileNopeWindowIsOpen_RejectsWithActionPending() {
+        Player ada = playerWith("Ada", CardType.SKIP, CardType.SHUFFLE);
+        Player bo = playerWith("Bo", CardType.NOPE);
+        GameState state = gameOf(ada, bo);
+        TurnEngine engine = engineFor(state);
+        engine.playCard(0);
+
+        PlayResult result = engine.playCard(0);
+
+        assertEquals(PlayStatus.REJECTED, result.getStatus());
+        assertEquals(PlayFailure.ACTION_PENDING, result.getFailure());
+        assertEquals(List.of(CardType.SHUFFLE), typesOf(ada));
+        assertEquals(TurnPhase.AWAITING_NOPE, engine.getPhase());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {

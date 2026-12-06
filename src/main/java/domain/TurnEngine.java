@@ -320,9 +320,9 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
     }
 
     private PlayFailure pendingFailure() {
-        return getPhase() == TurnPhase.AWAITING_FAVOR_GIFT
-                ? PlayFailure.ACTION_PENDING
-                : PlayFailure.DEFUSE_RESOLUTION_REQUIRED;
+        return getPhase() == TurnPhase.AWAITING_DEFUSE_POSITION
+                ? PlayFailure.DEFUSE_RESOLUTION_REQUIRED
+                : PlayFailure.ACTION_PENDING;
     }
 
     private PlayResult playSingleCommand(PlayCommand command) {

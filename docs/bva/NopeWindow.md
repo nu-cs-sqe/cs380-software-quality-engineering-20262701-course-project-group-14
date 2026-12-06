@@ -54,3 +54,4 @@ rules for this hot-seat game:
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | NW-14 | A window is open for Ada's Skip. | `draw()` | Returns `REJECTED_PENDING_ACTION`; the deck and hands are unchanged. | :white_check_mark: |
+| NW-15 | A window is open for Ada's Skip; Ada still holds a Shuffle. | `playCard(0)` | Returns `REJECTED / ACTION_PENDING`; Ada keeps the Shuffle. | :white_check_mark: |
