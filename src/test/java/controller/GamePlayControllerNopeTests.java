@@ -290,6 +290,21 @@ public class GamePlayControllerNopeTests {
         assertEquals(List.of(CardType.SKIP), typesOf(ada));
     }
 
+    // GPC-NP-18
+    @Test
+    public void HandlePlay_WhenFavorTargetSpentLastCardOnNope_SaysThereIsNothingToGive() {
+        ComboNopeView view = new ComboNopeView(1, 0);
+        view.target = OptionalInt.of(1);
+        Player ada = player("Ada", CardType.FAVOR, CardType.NOPE);
+        Player bo = player("Bo", CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "target", "nope:[Bo]:Ada:FAVOR", "nope:[Ada]:Bo:NOPE",
+                "message:favor.no-cards", "render:Ada"), view.events);
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {

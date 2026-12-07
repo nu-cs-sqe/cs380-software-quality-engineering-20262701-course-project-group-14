@@ -240,6 +240,9 @@ public final class GamePlayController {
     private void playFavor(GameSnapshot before, int handIndex, int seat) {
         CommandPlayActions commandActions = (CommandPlayActions) actions;
         PlayResult result = settleNope(commandActions.playCard(PlayCommand.targeted(handIndex, seat)));
+        if (result.getStatus() == PlayStatus.CONTINUE_TURN) {
+            view.showMessage("favor.no-cards");
+        }
         if (result.getStatus() != PlayStatus.AWAITING_FAVOR_GIFT) {
             presentPlayResult(before.getCurrentPlayerIndex(), result);
             return;
