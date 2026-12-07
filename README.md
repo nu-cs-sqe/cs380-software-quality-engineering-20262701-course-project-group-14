@@ -29,13 +29,14 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
    next player presses Ready, so pass the computer before pressing it.
 4. Drawing an Exploding Kitten eliminates you unless you hold a Defuse: then
    you choose where the Kitten goes back into the draw pile.
-5. **Playing a Nope:** when someone plays an action card or a combo, every
-   other player who holds a Nope is asked in turn, in seat order: **Play Nope**
-   or **Pass** (Esc also passes). After a Nope, the others, including the
-   player who played the card, may answer it with their own Nope. An odd
-   number of Nopes cancels the card; it stays in the discard pile and the turn
-   continues. On this shared screen the question shows that the player holds a
-   Nope; the player who played the card is never asked about their own card.
+5. **Playing a Nope:** when someone plays an action card or a combo and
+   another player holds a Nope, one question lists everyone who holds one:
+   click **<name>: Nope!**, or **Nobody** (Esc also means nobody). After a
+   Nope, a new question asks the others, including the player who played the
+   card, whether to answer it with their own Nope. An odd number of Nopes
+   cancels the card; it stays in the discard pile and the turn continues. On
+   this shared screen the question shows who holds a Nope; the player who
+   played the card is never asked about their own card.
    Rules and BVA: `docs/bva/NopeWindow.md`.
 
 ## Cards
