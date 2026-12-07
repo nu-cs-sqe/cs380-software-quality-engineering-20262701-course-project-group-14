@@ -1,6 +1,6 @@
 # Original Card Proposal: Time Reversal
 
-> Status: Implemented by Sifan Liu; deck composition remains open to team review.
+> Status: Implemented by Sifan Liu; integrated with game setup and the Nope flow.
 ## Card
 
 | Field         | Value                                                         |
@@ -57,8 +57,7 @@ In every successful play:
 - Cards below the first three positions remain in their original order.
 
 ## Nope
-Nope is implemented in the game. The following Time Reversal interaction still
-needs to be verified with the integrated Nope flow:
+The interaction with the Nope flow is tested in `NW-TR-01` and `NW-TR-02`.
 Time Reversal can be Noped like other action cards. The played Time Reversal
 remains in the discard pile, but the draw pile is not reversed and no cards are
 shown. If an even number of Nope cards restores the effect, Time Reversal
@@ -78,7 +77,8 @@ resolves once after the response window closes.
   Reversing one card leaves the pile unchanged. The player sees the Kitten and
   remains the current player.
 - **Empty boundary:** The draw pile is empty. Time Reversal is discarded,
-  nothing is shown, the pile remains empty and the current turn continues.
+  the player sees an empty-deck message, the pile remains empty and the
+  current turn continues.
 
 ## Deck composition
 
@@ -87,8 +87,8 @@ The standard deck built by `Deck()` remains the 56-card Original Edition deck.
 include it automatically.
 
 During game setup, four Time Reversal cards are added after the starting hands
-are dealt and before the final shuffle. Their number and the shared original-card
-deck recipe remain open to team review.
+are dealt and before the final shuffle, together with four Sniff Test cards and
+four Cat Tax cards.
 
 ## Implementation outline
 
@@ -111,15 +111,7 @@ deck recipe remain open to team review.
   card-catalog wiring and normal gameplay integration.
 - Add the confirmed number of copies during game setup.
 
-## Needs team confirmation
+## Remaining checks
 
-1. **Copies per game.** Proposal: four copies, added during setup with the other
-   original cards.
-2. **Empty and one-card piles.** Proposal: the card remains playable and is
-   discarded even when reversing cannot change the pile.
-3. **Nope.** Confirm that Nope cancels both the reversal and the private preview.
-4. **Same-screen privacy.** The reordered cards use the existing private preview
-   flow used by See the Future. Confirm that the preview is cleared during
-   player handoff.
-5. **Shared deck recipe.** Confirm when all three original card types are added
-   during setup so the setup-size expectations are updated once.
+- Verify the reordered-card preview is hidden during a Nope response and
+  cleared when the turn is handed to the next player.
