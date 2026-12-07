@@ -221,6 +221,22 @@ public class GamePlayControllerNopeTests {
         assertEquals(List.of(), cy.getHand());
     }
 
+    // GPC-NP-14
+    @Test
+    public void HandlePlay_WhenNobodyPlaysNope_AsksOnceAndRunsTheCard() {
+        NopeView view = new NopeView(NOBODY);
+        Player ada = player("Ada", CardType.SKIP);
+        Player bo = player("Bo", CardType.NOPE);
+        Player cy = player("Cy", CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo, cy);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "nope:[Bo,Cy]:Ada:SKIP", "render:Bo"), view.events);
+        assertEquals(List.of(CardType.NOPE), typesOf(bo));
+        assertEquals(List.of(CardType.NOPE), typesOf(cy));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
