@@ -33,6 +33,7 @@
 | GPC-SH-01 | A See the Future preview is visible; the current player holds Shuffle. | Play Shuffle successfully. | Clears the previous preview, shows `shuffle.success`, and renders the latest snapshot. | :white_check_mark: |
 | GPC-SH-02 | A See the Future preview is visible; the current player holds Shuffle. | Shuffle is rejected. | Does not clear the previous preview; shows the appropriate failure message and renders. | :white_check_mark: |
 | GPC-SH-03 | A See the Future preview is visible; the current player holds Shuffle. | Shuffle is cancelled by Nope. | Does not clear the previous preview and renders the latest snapshot. | :white_check_mark: |
+| GPC-SH-04 | Player 1 has viewed the top cards and holds Shuffle; Player 2 holds Nope. | Player 1 plays Shuffle and Player 2 plays Nope. | Shows the Nope cancellation message and keeps the previous preview; Shuffle does not succeed. | :white_check_mark: |
 | GPC-11 | `playCard` returns `CONTINUE_TURN` with revealed cards. | Valid index | Shows the revealed cards in order and renders the latest snapshot. | :white_check_mark: |
 | GPC-12 | `playCard` returns `TURN_ENDED`. | Valid index | Renders the latest snapshot without showing a failure message. | :white_check_mark: |
 | GPC-13 | `playCard` rejects with `INVALID_HAND_INDEX`. | Any index | Shows `play.invalid-hand-index` and renders. | :white_check_mark: |
