@@ -202,10 +202,10 @@ class CatPairJavaFxSmokeTests {
         Card held = new Card(CardType.SKIP);
         Card second = new Card(CardType.TACOCAT);
         Card favor = new Card(CardType.FAVOR);
-        Card nope = new Card(CardType.NOPE);
+        Card shuffle = new Card(CardType.SHUFFLE);
         Player current = playerWith("Player 1", first, held, second);
         Player bram = playerWith("Bram", favor);
-        Player cleo = playerWith("Cleo", nope);
+        Player cleo = playerWith("Cleo", shuffle);
         Deck deck = new Deck();
         GameState state = new GameState(List.of(current, bram, cleo), deck);
         Stage stage = new Stage();
@@ -235,7 +235,7 @@ class CatPairJavaFxSmokeTests {
 
             whileChoosingTarget(scene, () -> press(scene.lookup("#seat-2")),
                     () -> handCard(scene, 2).fire());
-            assertEquals(List.of(held, nope), current.getHand());
+            assertEquals(List.of(held, shuffle), current.getHand());
             assertEquals(List.of(favor), bram.getHand());
             assertEquals(List.of(), cleo.getHand());
             assertSame(current, state.getCurrentPlayer());

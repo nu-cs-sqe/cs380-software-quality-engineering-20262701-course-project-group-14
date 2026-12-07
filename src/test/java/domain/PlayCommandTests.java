@@ -157,4 +157,98 @@ public class PlayCommandTests {
                 exception.getMessage()
         );
     }
+
+    @Test
+    public void Triple_WithThreeIndicesTargetAndCard_PreservesSelections() {
+        PlayCommand command = PlayCommand.triple(0, 1, 2, 1, CardType.DEFUSE);
+
+        assertEquals(0, command.getFirstHandIndex());
+        assertEquals(1, command.getSecondHandIndex().orElseThrow());
+        assertEquals(2, command.getThirdHandIndex().orElseThrow());
+        assertEquals(1, command.getTargetPlayerIndex().orElseThrow());
+        assertEquals(CardType.DEFUSE, command.getRequestedCard().orElseThrow());
+    }
+
+    @Test
+    public void Single_WithIndexZero_HasNoThirdIndexOrRequestedCard() {
+        PlayCommand command = PlayCommand.single(0);
+
+        assertTrue(command.getThirdHandIndex().isEmpty());
+        assertTrue(command.getRequestedCard().isEmpty());
+    }
+
+    @Test
+    public void Triple_WithNegativeThirdIndex_ThrowsIllegalArgumentException() {
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> PlayCommand.triple(0, 1, -1, 1, CardType.DEFUSE)
+        );
+
+        assertEquals(
+                "Third hand index must not be negative.",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    public void Triple_WithNullRequestedCard_ThrowsNullPointerException() {
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> PlayCommand.triple(0, 1, 2, 1, null)
+        );
+
+        assertEquals(
+                "Requested card must not be null.",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    public void Triple_WithDuplicateIndices_PreservesCommandForEngineValidation() {
+        PlayCommand command = PlayCommand.triple(1, 1, 0, 2, CardType.NOPE);
+
+        assertEquals(1, command.getFirstHandIndex());
+        assertEquals(1, command.getSecondHandIndex().orElseThrow());
+        assertEquals(0, command.getThirdHandIndex().orElseThrow());
+        assertEquals(2, command.getTargetPlayerIndex().orElseThrow());
+    }
+
+    @Test
+    public void Triple_WithNegativeFirstIndex_ThrowsIllegalArgumentException() {
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> PlayCommand.triple(-1, 1, 2, 1, CardType.DEFUSE)
+        );
+
+        assertEquals(
+                "Hand index must not be negative.",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    public void Triple_WithNegativeSecondIndex_ThrowsIllegalArgumentException() {
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> PlayCommand.triple(0, -1, 2, 1, CardType.DEFUSE)
+        );
+
+        assertEquals(
+                "Second hand index must not be negative.",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    public void Triple_WithNegativeTarget_ThrowsIllegalArgumentException() {
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> PlayCommand.triple(0, 1, 2, -1, CardType.DEFUSE)
+        );
+
+        assertEquals(
+                "Target player index must not be negative.",
+                exception.getMessage()
+        );
+    }
 }
