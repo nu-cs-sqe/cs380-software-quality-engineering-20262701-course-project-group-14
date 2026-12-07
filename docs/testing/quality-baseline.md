@@ -76,15 +76,15 @@ This initial scope is not a claim of final course-wide compliance.
 1.`StartingHandDealer.deal()` at line 10
     - Mutation: changed the insufficient-deck conditional boundary
     - Owner: Qingyang Xu
-    - Next action: test a deck containing exactly the required number of cards.
+    - Resolved: `Deal_WithDeckOfExactlySevenCardsPerPlayer_DealsEveryCard` deals from a deck with exactly the required number of cards.
 2.`GameSetupController.startGame()` at line 37
     - Mutation: removed the first call to `Deck.shuffle()`
     - Owner: Xiaoyi Wang / team design decision
-    - Next action: discuss a deterministic or call-observable shuffle seam. Do not use a probabilistic test.
+    - Decision: documented limitation. Following the Week 6 instructor feedback, `GameSetupController` does not get a constructor or fields only for testing and is covered by integration tests only, so this mutant survives. See README "Exceptions".
 3.`GameSetupController.startGame()` at line 47
     - Mutation: removed the final call to `Deck.shuffle()`
     - Owner: Xiaoyi Wang / team design decision
-    - Next action: use the same approved shuffle seam or document the limitation following instructor guidance.
+    - Decision: documented limitation, for the same reason as finding 2.
 
 ## Limitations
 

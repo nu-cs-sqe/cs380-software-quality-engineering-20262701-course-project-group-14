@@ -96,7 +96,7 @@ public class F2Tests {
                 CardType.FAVOR,
                 CardType.SHUFFLE,
                 CardType.SEE_THE_FUTURE,
-                CardType.NOPE,
+                CardType.BEARD_CAT,
                 CardType.TACOCAT
         );
         for (Player player : players) {

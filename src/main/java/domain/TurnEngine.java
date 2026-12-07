@@ -1,15 +1,19 @@
 package domain;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Random;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-public final class TurnEngine implements TurnActions, CommandPlayActions, FavorActions {
+public final class TurnEngine implements TurnActions, CommandPlayActions, FavorActions, NopeActions {
     static final int DEFUSES_TO_WIN = 4;
 
     private final GameState state;
@@ -94,7 +98,15 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
                 .withTurnDetails(summaries, players.indexOf(currentPlayer), remainingTurns)
                 .withTopDiscard(discardPile.top().map(Card::getType).orElse(null))
                 .withWinReason(winReason)
-                .withPendingFavorTarget(pendingFavorTarget());
+                .withPendingFavorTarget(pendingFavorTarget())
+                .withPendingNopeRound(nopeRound());
+    }
+
+    private List<Integer> nopeRound() {
+        if (pendingAction instanceof NopeWindow) {
+            return ((NopeWindow) pendingAction).getRound();
+        }
+        return List.of();
     }
 
     private OptionalInt pendingFavorTarget() {
@@ -146,9 +158,9 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
             return DrawResult.gameOver();
         }
         if (pendingAction != null) {
-            return getPhase() == TurnPhase.AWAITING_FAVOR_GIFT
-                    ? DrawResult.rejectedPendingAction()
-                    : DrawResult.rejectedPendingDefuse();
+            return getPhase() == TurnPhase.AWAITING_DEFUSE_POSITION
+                    ? DrawResult.rejectedPendingDefuse()
+                    : DrawResult.rejectedPendingAction();
         }
         Deck deck = state.getDeck();
         if (deck.size() == 0) {
@@ -200,9 +212,36 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         if (!effect.canPlay(currentPlayer, deck)) {
             return PlayResult.rejected(PlayFailure.PRECONDITION_NOT_MET);
         }
-        Card playedCard = currentPlayer.removeCardAt(handIndex);
-        EffectOutcome outcome = effect.play(currentPlayer, deck);
-        discardPile.discard(playedCard);
+        discardPile.discard(currentPlayer.removeCardAt(handIndex));
+        return unlessNoped(() -> runEffect(currentPlayer, effect));
+    }
+
+    // Runs the action at once unless another player holds a Nope, then waits for their answers.
+    private PlayResult unlessNoped(Supplier<PlayResult> action) {
+        List<Integer> responders = nopeResponders(state.getPlayers().indexOf(state.getCurrentPlayer()));
+        if (responders.isEmpty()) {
+            return action.get();
+        }
+        pendingAction = new NopeWindow(action, responders);
+        return PlayResult.awaitingNope();
+    }
+
+    private List<Integer> nopeResponders(int actor) {
+        List<Player> players = state.getPlayers();
+        return IntStream.range(1, players.size())
+                .map(offset -> (actor + offset) % players.size())
+                .filter(seat -> holdsNope(players.get(seat)))
+                .boxed()
+                .collect(Collectors.toList());
+    }
+
+    private static boolean holdsNope(Player player) {
+        return !player.isEliminated()
+                && player.getHand().stream().anyMatch(card -> card.getType() == CardType.NOPE);
+    }
+
+    private PlayResult runEffect(Player currentPlayer, CardEffect effect) {
+        EffectOutcome outcome = effect.play(currentPlayer, state.getDeck());
         if (outcome.getTurnDirective()
                 == TurnDirective.ATTACK_NEXT_PLAYER) {
             attackNextPlayer();
@@ -227,13 +266,66 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         if (command.getSecondHandIndex().isEmpty()) {
             return playSingleCommand(command);
         }
+        if (command.getThirdHandIndex().isPresent()) {
+            return playThreeOfAKind(command);
+        }
         return playCatPair(command);
     }
 
+    private PlayResult playThreeOfAKind(PlayCommand command) {
+        Player player = state.getCurrentPlayer();
+        List<Integer> picked = List.of(command.getFirstHandIndex(),
+                command.getSecondHandIndex().getAsInt(), command.getThirdHandIndex().getAsInt());
+        for (int index : picked) {
+            if (index >= player.getHand().size()) {
+                return PlayResult.rejected(PlayFailure.INVALID_HAND_INDEX);
+            }
+        }
+        if (new HashSet<>(picked).size() != picked.size()) {
+            return PlayResult.rejected(PlayFailure.INVALID_SELECTION);
+        }
+        CardType title = player.getHand().get(picked.get(0)).getType();
+        for (int index : picked) {
+            if (player.getHand().get(index).getType() != title) {
+                return PlayResult.rejected(PlayFailure.INVALID_SELECTION);
+            }
+        }
+        int seat = command.getTargetPlayerIndex().getAsInt();
+        PlayFailure failure = targetFailure(player, seat);
+        if (failure != PlayFailure.NONE) {
+            return PlayResult.rejected(failure);
+        }
+        discardPile.discardAll(removeCards(player, picked));
+        CardType requested = command.getRequestedCard().orElseThrow();
+        return unlessNoped(() -> takeNamedCard(player, state.getPlayers().get(seat), requested));
+    }
+
+    private static PlayResult takeNamedCard(Player player, Player target, CardType requested) {
+        List<Card> targetHand = target.getHand();
+        for (int index = 0; index < targetHand.size(); index++) {
+            if (targetHand.get(index).getType() == requested) {
+                player.addCard(target.removeCardAt(index));
+                return PlayResult.continueTurn(List.of(requested));
+            }
+        }
+        return PlayResult.continueTurn(List.of());
+    }
+
+    // Removes the cards at the given hand indices and returns them in hand order.
+    private static List<Card> removeCards(Player player, List<Integer> indices) {
+        List<Integer> descending = new ArrayList<>(indices);
+        descending.sort(Collections.reverseOrder());
+        List<Card> removed = new ArrayList<>();
+        for (int index : descending) {
+            removed.add(0, player.removeCardAt(index));
+        }
+        return removed;
+    }
+
     private PlayFailure pendingFailure() {
-        return getPhase() == TurnPhase.AWAITING_FAVOR_GIFT
-                ? PlayFailure.ACTION_PENDING
-                : PlayFailure.DEFUSE_RESOLUTION_REQUIRED;
+        return getPhase() == TurnPhase.AWAITING_DEFUSE_POSITION
+                ? PlayFailure.DEFUSE_RESOLUTION_REQUIRED
+                : PlayFailure.ACTION_PENDING;
     }
 
     private PlayResult playSingleCommand(PlayCommand command) {
@@ -262,8 +354,15 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         if (failure != PlayFailure.NONE) {
             return PlayResult.rejected(failure);
         }
-        Player target = state.getPlayers().get(seat);
         discardPile.discard(player.removeCardAt(handIndex));
+        return unlessNoped(() -> startFavor(player, seat));
+    }
+
+    private PlayResult startFavor(Player player, int seat) {
+        Player target = state.getPlayers().get(seat);
+        if (target.getHand().isEmpty()) {
+            return PlayResult.continueTurn(List.of());
+        }
         pendingAction = new FavorFlow(player, target, seat);
         return PlayResult.awaitingFavorGift();
     }
@@ -310,12 +409,17 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
         if (failure != PlayFailure.NONE) {
             return PlayResult.rejected(failure);
         }
-        Player target = state.getPlayers().get(seat);
-        Card stolen = target.removeCardAt(random.nextInt(target.getHand().size()));
         Card higher = player.removeCardAt(Math.max(first, second));
         Card lower = player.removeCardAt(Math.min(first, second));
         discardPile.discardAll(List.of(lower, higher));
-        player.addCard(stolen);
+        return unlessNoped(() -> stealRandomCard(player, state.getPlayers().get(seat)));
+    }
+
+    private PlayResult stealRandomCard(Player player, Player target) {
+        if (target.getHand().isEmpty()) {
+            return PlayResult.continueTurn(List.of());
+        }
+        player.addCard(target.removeCardAt(random.nextInt(target.getHand().size())));
         return PlayResult.continueTurn(List.of());
     }
 
@@ -341,6 +445,44 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
             pendingAction = null;
         }
         return result;
+    }
+
+    @Override
+    public boolean canPlayNope(int respondingPlayerIndex) {
+        return getPhase() == TurnPhase.AWAITING_NOPE
+                && ((NopeWindow) pendingAction).getResponder() == respondingPlayerIndex;
+    }
+
+    @Override
+    public PlayResult respondToNope(int respondingPlayerIndex, boolean playNope) {
+        if (getPhase() != TurnPhase.AWAITING_NOPE) {
+            return PlayResult.rejected(PlayFailure.NO_PENDING_ACTION);
+        }
+        NopeWindow window = (NopeWindow) pendingAction;
+        if (respondingPlayerIndex != window.getResponder()) {
+            return PlayResult.rejected(PlayFailure.INVALID_RESPONDER);
+        }
+        if (playNope) {
+            Player responder = state.getPlayers().get(respondingPlayerIndex);
+            discardPile.discard(responder.removeCardAt(indexOfNope(responder)));
+            window.addNope(nopeResponders(respondingPlayerIndex));
+        } else {
+            window.pass();
+        }
+        if (window.isOpen()) {
+            return PlayResult.awaitingNope();
+        }
+        pendingAction = null;
+        return window.resolve();
+    }
+
+    private static int indexOfNope(Player player) {
+        List<Card> hand = player.getHand();
+        int index = 0;
+        while (hand.get(index).getType() != CardType.NOPE) {
+            index++;
+        }
+        return index;
     }
 
     private void finishOneTurn() {

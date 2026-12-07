@@ -4,6 +4,8 @@ import controller.CatPairViewPort;
 import controller.FavorViewPort;
 import controller.GameOverViewPort;
 import controller.HandoffViewPort;
+import controller.NopeViewPort;
+import controller.ThreeOfAKindViewPort;
 import domain.CardType;
 import domain.GameSnapshot;
 import domain.PlayerSummary;
@@ -12,8 +14,10 @@ import domain.WinReason;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.IntConsumer;
@@ -63,12 +67,14 @@ import javafx.util.Duration;
  * - Cat-pair combo lift & contextual unfurling parchment rule scroll
  */
 public final class GamePlayView extends StackPane
-        implements CatPairViewPort, FavorViewPort, GameOverViewPort, HandoffViewPort {
+        implements CatPairViewPort, FavorViewPort, GameOverViewPort, HandoffViewPort,
+        NopeViewPort, ThreeOfAKindViewPort {
     private static final int CHRONICLE_LINES = 2;
     /** Controller message keys that also add a line to the tavern chronicle. */
     private static final Set<String> NARRATED = Set.of("draw.normal-card", "draw.player-eliminated",
             "draw.defuse-position-required", "defuse.success", "sniff.kitten-moved", "sniff.safe",
-            "favor.gift-given", "cattax.collected");
+            "favor.gift-given", "triple.received", "triple.missed", "cattax.collected",
+            "nope.cancelled");
     /** Played cards with their own chronicle line; other cards use the generic one. */
     private static final Set<CardType> NARRATED_PLAYS = EnumSet.of(CardType.ATTACK, CardType.SKIP);
 
@@ -212,6 +218,8 @@ public final class GamePlayView extends StackPane
     private List<CardType> hand = List.of();
     private List<CardType> futureCards = List.of();
     private final List<CardType> recentDiscards = new ArrayList<>();
+    /** Nopes played while the latest card waited for answers; they are discarded on top of it. */
+    private int nopesDuringPlay;
     private boolean danger;
     private boolean turnActionsDisabled;
     private boolean waitingForGift;
@@ -229,6 +237,11 @@ public final class GamePlayView extends StackPane
     private Set<Integer> pendingPair = Set.of();
     private Set<Integer> targetSeats = Set.of();
     private Object targetChoice;
+    /** Set while the player picks matching cards for a combo; see requestMatchingCards. */
+    private Object cardChoice;
+    private int choiceFirst = -1;
+    private Set<Integer> choiceCandidates = Set.of();
+    private final List<Integer> choiceChosen = new ArrayList<>();
     private boolean swallowGesture;
 
     private Runnable onDraw = () -> { };
@@ -293,12 +306,17 @@ public final class GamePlayView extends StackPane
         sceneProperty().addListener((property, previousScene, scene) -> {
             if (scene == null) {
                 finishTargetChoice(NO_TARGET);
+                finishCardChoice(null);
                 clearEffects();
                 hideHandoff();
             }
         });
 
         addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (cardChoice != null) {
+                handleCardChoiceKey(event);
+                return;
+            }
             if (targetChoice != null) {
                 if (event.getCode() == KeyCode.ESCAPE) {
                     finishTargetChoice(NO_TARGET);
@@ -307,6 +325,15 @@ public final class GamePlayView extends StackPane
             }
         });
         addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
+            if (cardChoice != null) {
+                event.consume();
+                swallowGesture = true;
+                Integer index = handIndexAt(event.getTarget());
+                if (event.getButton() == MouseButton.PRIMARY && index != null) {
+                    pickChoiceCard(index);
+                }
+                return;
+            }
             if (targetChoice == null) {
                 swallowGesture = false;
                 return;
@@ -452,6 +479,130 @@ public final class GamePlayView extends StackPane
         dimOverlay.setVisible(true);
         try {
             return DefusePositionDialog.show(owner, stylesheetUrl, minimum, maximum);
+        } finally {
+            dimOverlay.setVisible(false);
+        }
+    }
+
+    @Override
+    public Optional<List<Integer>> requestMatchingCards(int clickedIndex, List<Integer> candidates) {
+        Object key = new Object();
+        cardChoice = key;
+        choiceFirst = clickedIndex;
+        choiceCandidates = Set.copyOf(candidates);
+        choiceChosen.clear();
+        refreshCardChoice();
+        Object result;
+        try {
+            result = Platform.enterNestedEventLoop(key);
+        } finally {
+            cardChoice = null;
+            choiceFirst = -1;
+            choiceCandidates = Set.of();
+            choiceChosen.clear();
+            pendingPair = Set.of();
+            applyFanElevation();
+            layoutStage();
+        }
+        if (!(result instanceof List)) {
+            return Optional.empty();
+        }
+        List<Integer> chosen = new ArrayList<>();
+        for (Object index : (List<?>) result) {
+            chosen.add((Integer) index);
+        }
+        return Optional.of(chosen);
+    }
+
+    /** A click or Space on a hand card while picking: the raised card confirms, a candidate toggles. */
+    private void pickChoiceCard(int index) {
+        if (index == choiceFirst) {
+            List<Integer> chosen = new ArrayList<>(choiceChosen);
+            Collections.sort(chosen);
+            finishCardChoice(chosen);
+        } else if (choiceCandidates.contains(index)) {
+            if (!choiceChosen.remove(Integer.valueOf(index))) {
+                choiceChosen.add(index);
+            }
+            refreshCardChoice();
+        }
+    }
+
+    private void handleCardChoiceKey(KeyEvent event) {
+        KeyCode code = event.getCode();
+        if (code == KeyCode.LEFT || code == KeyCode.RIGHT) {
+            return;
+        }
+        event.consume();
+        if (code == KeyCode.ESCAPE) {
+            finishCardChoice(null);
+        } else if (code == KeyCode.ENTER) {
+            pickChoiceCard(choiceFirst);
+        } else if (code == KeyCode.SPACE) {
+            for (int i = 0; i < cardButtons.size(); i++) {
+                if (cardButtons.get(i).isFocused()) {
+                    pickChoiceCard(i);
+                }
+            }
+        }
+    }
+
+    private void refreshCardChoice() {
+        Set<Integer> lifted = new HashSet<>(choiceChosen);
+        lifted.add(choiceFirst);
+        pendingPair = Set.copyOf(lifted);
+        applyFanElevation();
+        layoutStage();
+    }
+
+    private void finishCardChoice(Object result) {
+        Object key = cardChoice;
+        if (key != null) {
+            cardChoice = null;
+            Platform.exitNestedEventLoop(key, result);
+        }
+    }
+
+    private Integer handIndexAt(EventTarget target) {
+        Node node = target instanceof Node ? (Node) target : null;
+        while (node != null) {
+            int index = cardButtons.indexOf(node);
+            if (index >= 0) {
+                return index;
+            }
+            node = node.getParent();
+        }
+        return null;
+    }
+
+    @Override
+    public OptionalInt requestNope(List<PlayerSummary> holders, PlayerSummary cardPlayer, CardType card) {
+        Window window = getScene() == null ? null : getScene().getWindow();
+        // Other players look at the screen now, so hide the current player's hand and peeked cards.
+        boolean handShown = handFanPane.isVisible();
+        boolean futureShown = futureOverlay.isVisible();
+        handFanPane.setVisible(false);
+        futureOverlay.setVisible(false);
+        dimOverlay.setVisible(true);
+        try {
+            OptionalInt seat = NopeDialog.ask(window, stylesheetUrl, holders, cardPlayer.getName(), card);
+            if (seat.isPresent()) {
+                nopesDuringPlay++;
+            }
+            return seat;
+        } finally {
+            dimOverlay.setVisible(false);
+            handFanPane.setVisible(handShown);
+            futureOverlay.setVisible(futureShown);
+        }
+    }
+
+    @Override
+    public Optional<CardType> requestCardName(PlayerSummary owner, List<CardType> names) {
+        Window window = getScene() == null ? null : getScene().getWindow();
+        dimOverlay.setVisible(true);
+        try {
+            return ThreeOfAKindDialog.chooseName(window, stylesheetUrl, owner.getName(), names);
         } finally {
             dimOverlay.setVisible(false);
         }
@@ -1060,6 +1211,9 @@ public final class GamePlayView extends StackPane
         if (winnerMessage != null) {
             return winnerMessage;
         }
+        if (cardChoice != null) {
+            return Texts.get("combo.pick.prompt", choiceChosen.size() + 1);
+        }
         if (targetChoice != null) {
             // A pair is lifted while its target is chosen; without one the target is for Favor.
             return Texts.get(pendingPair.isEmpty() ? "chronicle.target.favor" : "chronicle.target");
@@ -1584,11 +1738,12 @@ public final class GamePlayView extends StackPane
         double startX = handFanPane.getLayoutX() + source.getLayoutX() + source.getTranslateX();
         double startY = handFanPane.getLayoutY() + source.getLayoutY() + source.getTranslateY();
         double angle = source.getRotate();
+        nopesDuringPlay = 0;
         submit.run();
-        int discarded = discardSize - previousDiscardSize;
-        if (discarded == 1 || (discarded == 2 && type.isCatCard())) {
+        int played = discardSize - previousDiscardSize - nopesDuringPlay;
+        if (played == 1 || (played == 2 && type.isCatCard())) {
             narratePlay(actor, type, info, chronicleMark);
-            showPlayedCards(previousDiscards, type, discarded);
+            showPlayedCards(previousDiscards, type, played, nopesDuringPlay);
             launchPlayCardFlight(info, startX, startY, angle);
         }
     }
@@ -1614,10 +1769,11 @@ public final class GamePlayView extends StackPane
         layoutStage();
     }
 
-    private void showPlayedCards(List<CardType> previousDiscards, CardType type, int count) {
+    private void showPlayedCards(List<CardType> previousDiscards, CardType type, int count, int nopes) {
         recentDiscards.clear();
         recentDiscards.addAll(previousDiscards);
         recentDiscards.addAll(Collections.nCopies(count, type));
+        recentDiscards.addAll(Collections.nCopies(nopes, CardType.NOPE));
         int excess = recentDiscards.size() - DISPLAYED_DISCARDS;
         if (excess > 0) {
             recentDiscards.subList(0, excess).clear();
@@ -1699,7 +1855,8 @@ public final class GamePlayView extends StackPane
             Button btn = cardButtons.get(i);
             boolean paired = pendingPair.contains(i);
             boolean active = pairPending ? paired : i == activeCardIndex;
-            boolean twin = !pairPending && isCatPairTwin(i);
+            boolean twin = cardChoice != null ? choiceCandidates.contains(i) && !paired
+                    : !pairPending && isCatPairTwin(i);
             btn.pseudoClassStateChanged(PAIR_FIRST, paired);
             btn.setViewOrder(active ? -n : twin ? -n + 0.5 : -i);
             if (active) {

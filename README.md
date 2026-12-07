@@ -29,6 +29,15 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
    next player presses Ready, so pass the computer before pressing it.
 4. Drawing an Exploding Kitten eliminates you unless you hold a Defuse: then
    you choose where the Kitten goes back into the draw pile.
+5. **Playing a Nope:** when someone plays an action card or a combo and
+   another player holds a Nope, one question lists everyone who holds one:
+   click **<name>: Nope!**, or **Nobody** (Esc also means nobody). After a
+   Nope, a new question asks the others, including the player who played the
+   card, whether to answer it with their own Nope. An odd number of Nopes
+   cancels the card; it stays in the discard pile and the turn continues. On
+   this shared screen the question shows who holds a Nope; the player who
+   played the card is never asked about their own card.
+   Rules and BVA: `docs/bva/NopeWindow.md`.
 
 ## Cards
 | Card | Effect | Status |
@@ -43,7 +52,7 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
 | See the Future | Privately look at the top three cards of the draw pile. | Card effect done; not playable in the game yet (shown as SOON) |
 | Shuffle | Shuffle the draw pile. | Card effect done; not playable in the game yet (shown as SOON) |
 | Favor | Choose another player; they give you one card of their choice. | Done |
-| Nope | Original Edition rules. | Not implemented yet; shown as SOON in the hand |
+| Nope | Cancel another player's action card or combo; a Nope can cancel a Nope. Not for Exploding Kittens or Defuse. | Done; see "Playing a Nope" below |
 
 ## Win Conditions
 - **Last cat standing** (Original Edition): the last player who has not
@@ -53,6 +62,21 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
 
 Whichever condition is met first ends the game. The rules are in
 `docs/requirements/game-rules.md`.
+
+## Special Combos
+- **Three of a kind** (Original Edition): play any three cards with the same
+  title, pick another player and name a card. If they have that card, they
+  must give one to you; otherwise you get nothing. The cards' own effects are
+  ignored and your turn continues. In the game, click one of the cards: the
+  other cards with that title light up. Click them to add them (click again to
+  remove one), then click the raised card or press Enter; Esc cancels. With
+  three or more Cat Cards of one kind, picking two plays a pair. BVA:
+  `docs/bva/ThreeOfAKind.md`.
+- **Pair**: two matching Cat Cards steal a random card (see Cards). The
+  rulebook also allows a pair of any two cards with the same title; we keep
+  pairs to Cat Cards.
+- "Five different cards" is not part of the 2022 Original Edition rulebook,
+  so the game does not offer it.
 
 ## Original Card: Sniff Test
 The current player sniffs the top card of the draw pile. If it is an Exploding
@@ -101,13 +125,11 @@ English (default) and Simplified Chinese, chosen on the setup screen. See
   is unreachable, because every `DefuseResult` value has its own case. It
   throws `IllegalStateException` as a guard for new enum values.
 - `GamePlayController`: the play failure switch does not handle
-  `PlayFailure.NOPE_NOT_FOUND` yet. For this value the `default` branch is
-  reachable and throws `IllegalStateException`. No code on `main` returns it
-  yet, so the tests do not cover this branch. It gets a case when Nope is
-  implemented. The draw status switch's `default` branch is unreachable,
+  `PlayFailure.NOPE_NOT_FOUND`. For this value the `default` branch is
+  reachable and throws `IllegalStateException`, but the engine never returns
+  it: only players who hold a Nope are asked, so the tests do not cover this
+  branch. The draw status switch's `default` branch is unreachable,
   because every `DrawStatus` value has its own case.
-- `NopeDecision`: the contract for Nope, which is not implemented yet. It
-  is covered once Nope is implemented.
 ### Mutation Testing
 - PIT targets `domain`, `controller` and `localization`; enums without
   behavior are excluded (see `build.gradle.kts`).
