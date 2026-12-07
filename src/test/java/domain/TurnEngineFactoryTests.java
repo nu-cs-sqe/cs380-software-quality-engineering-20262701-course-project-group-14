@@ -148,7 +148,7 @@ public class TurnEngineFactoryTests {
         PlayResult result = actions.playCard(0);
 
         assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
-        assertEquals(List.of(), result.getRevealedCards());
+        assertEquals(List.of(CardType.DEFUSE), result.getRevealedCards());
         assertEquals(List.of(CardType.SKIP, CardType.DEFUSE), typesOf(first));
         assertEquals(List.of(CardType.ATTACK, CardType.SHUFFLE), typesOf(second));
         assertEquals(List.of(CardType.FAVOR), typesOf(third));
