@@ -102,11 +102,6 @@ public final class GameSnapshot {
                 target, "Pending Favor target must not be null."), pendingNopeRound);
     }
 
-    GameSnapshot withPendingNopeResponder(OptionalInt responder) {
-        Objects.requireNonNull(responder, "Pending Nope responder must not be null.");
-        return withPendingNopeRound(responder.isPresent() ? List.of(responder.getAsInt()) : List.of());
-    }
-
     GameSnapshot withPendingNopeRound(List<Integer> round) {
         return new GameSnapshot(this, pendingFavorTarget, round);
     }

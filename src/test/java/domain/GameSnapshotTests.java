@@ -383,7 +383,7 @@ public class GameSnapshotTests {
 
     // GSP-38
     @Test
-    public void WithPendingNopeResponder_ReturnsResponderSeat() {
+    public void WithPendingNopeRoundOfOneSeat_ReturnsThatResponder() {
         GameSnapshot snapshot = GameSnapshot.create(
                 "Player 1",
                 List.of(CardType.SHUFFLE),
@@ -391,7 +391,7 @@ public class GameSnapshotTests {
                 1,
                 2,
                 TurnPhase.AWAITING_NOPE
-        ).withPendingNopeResponder(OptionalInt.of(1));
+        ).withPendingNopeRound(List.of(1));
 
         assertEquals(OptionalInt.of(1), snapshot.getNopeResponderIndex());
         assertEquals(OptionalInt.empty(), snapshot.getPendingFavorTargetIndex());
@@ -447,7 +447,7 @@ public class GameSnapshotTests {
 
     // GSP-42
     @Test
-    public void WithEmptyPendingNopeResponder_HasNoNopeRound() {
+    public void WithEmptyPendingNopeRound_HasNoNopeResponder() {
         GameSnapshot snapshot = GameSnapshot.create(
                 "Player 1",
                 List.of(CardType.SHUFFLE),
@@ -455,7 +455,7 @@ public class GameSnapshotTests {
                 1,
                 2,
                 TurnPhase.ACTIONS_ALLOWED
-        ).withPendingNopeResponder(OptionalInt.empty());
+        ).withPendingNopeRound(List.of());
 
         assertEquals(List.of(), snapshot.getNopeRound());
         assertEquals(OptionalInt.empty(), snapshot.getNopeResponderIndex());

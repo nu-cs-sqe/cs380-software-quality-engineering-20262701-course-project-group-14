@@ -110,7 +110,7 @@ Present only while a Nope window waits for a player's answer (see `NopeWindow.md
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
-| GSP-38 | A snapshot in `AWAITING_NOPE` was given the Nope responder seat `1`. | None | Returns `OptionalInt.of(1)`; the pending Favor target stays empty. | :white_check_mark: |
+| GSP-38 | A snapshot in `AWAITING_NOPE` was given the Nope round `[1]`. | None | Returns `OptionalInt.of(1)`; the pending Favor target stays empty. | :white_check_mark: |
 | GSP-39 | A snapshot was created with `create(...)` only. | None | Returns `OptionalInt.empty()`. | :white_check_mark: |
 
 ## Method under test: `getNopeRound()`
@@ -121,4 +121,4 @@ The Nope holders still to answer in the current round, in the order they are ask
 |---|---|---|---|---|
 | GSP-40 | A snapshot in `AWAITING_NOPE` was given the round `[2, 0]`. | None | Returns `[2, 0]`; `getNopeResponderIndex()` returns `2`. | :white_check_mark: |
 | GSP-41 | A snapshot was created with `create(...)` only. | None | Returns an empty list. | :white_check_mark: |
-| GSP-42 | A snapshot was given an empty pending Nope responder. | None | Returns an empty round; `getNopeResponderIndex()` is empty. | :white_check_mark: |
+| GSP-42 | A snapshot was given an empty Nope round. | None | Returns an empty round; `getNopeResponderIndex()` is empty. | :white_check_mark: |
