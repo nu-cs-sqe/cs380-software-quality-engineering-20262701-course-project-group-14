@@ -78,3 +78,4 @@ rules for this hot-seat game:
 | NW-25 | Ada plays three Tacocats on Bo naming `DEFUSE`; Bo holds `[DEFUSE, NOPE]`. | `respondToNope(1, true)` | Returns `CANCELLED_BY_NOPE`; the three Tacocats are discarded; Bo keeps his Defuse. | :white_check_mark: |
 | NW-26 | As NW-25. | `respondToNope(1, false)` | Returns `CONTINUE_TURN` revealing `[DEFUSE]`; Ada takes Bo's Defuse. | :white_check_mark: |
 | NW-27 | Ada plays See the Future; Bo holds `[NOPE]`; the deck is `[SKIP, SHUFFLE, ATTACK, FAVOR]`. | `respondToNope(1, false)` | Returns `CONTINUE_TURN` revealing `[SKIP, SHUFFLE, ATTACK]`. | :white_check_mark: |
+| NW-29 | Three players; Ada plays Cat Tax and keeps one card; Bo holds `[NOPE, ATTACK]` (the most cards); Cy holds `[NOPE]`. | Bo plays his Nope, then Cy plays hers; nobody holds another Nope. | Cat Tax runs after two Nopes but compares hand sizes again: Bo now has one card, no more than Ada, so no card moves. Returns `CONTINUE_TURN`. | :white_check_mark: |

@@ -484,6 +484,26 @@ class TurnEngineNopeTests {
         assertEquals(List.of(3), engine.getSnapshot().getNopeRound());
     }
 
+    // NW-29
+    @Test
+    void RespondToNope_WhenCatTaxPayerSpentACardOnNope_TakesNothing() {
+        Player ada = playerWith("Ada", CardType.CAT_TAX, CardType.SKIP);
+        Player bo = playerWith("Bo", CardType.NOPE, CardType.ATTACK);
+        Player cy = playerWith("Cy", CardType.NOPE);
+        GameState state = gameOf(ada, bo, cy);
+        DiscardPile discard = new DiscardPile();
+        TurnEngine engine = new TurnEngine(state, discard, new ExplodingKittenResolver(discard),
+                Map.of(CardType.CAT_TAX, new CatTaxEffect(state.getPlayers(), bound -> 0)), bound -> 0);
+        assertEquals(PlayStatus.AWAITING_NOPE, engine.playCard(0).getStatus());
+        engine.respondToNope(1, true);
+
+        PlayResult result = engine.respondToNope(2, true);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(List.of(CardType.SKIP), typesOf(ada));
+        assertEquals(List.of(CardType.ATTACK), typesOf(bo));
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {
