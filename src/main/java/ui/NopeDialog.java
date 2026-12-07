@@ -1,13 +1,16 @@
 package ui;
 
 import domain.CardType;
-import domain.NopeDecision;
+import domain.PlayerSummary;
+import java.util.List;
+import java.util.OptionalInt;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
@@ -16,8 +19,8 @@ import javafx.stage.StageStyle;
 import javafx.stage.Window;
 
 /**
- * Asks one player who holds a Nope whether to play it on the latest card.
- * Pass, Esc or closing the window lets the card happen.
+ * Asks every player who may answer the latest card at once: each of them has a "Nope" button,
+ * and "Nobody", Esc or closing the window lets the card happen.
  */
 final class NopeDialog {
 
@@ -26,10 +29,10 @@ final class NopeDialog {
     private NopeDialog() {
     }
 
-    static NopeDecision ask(Window owner, String stylesheet, String responderName,
-                            String cardPlayerName, CardType card) {
+    static OptionalInt ask(Window owner, String stylesheet, List<PlayerSummary> holders,
+                           String cardPlayerName, CardType card) {
         Stage stage = new Stage();
-        NopeDecision[] answer = {NopeDecision.PASS};
+        OptionalInt[] answer = {OptionalInt.empty()};
 
         CardCatalog.Info nope = CardCatalog.lookup(CardType.NOPE.name());
         HBox header = new HBox(14, PixelArt.view(CardCatalog.icon(nope, false)),
@@ -37,17 +40,21 @@ final class NopeDialog {
         header.setAlignment(Pos.CENTER_LEFT);
 
         String cardName = CardCatalog.lookup(card.name()).displayName();
-        Node prompt = PixelArt.paragraphView(
-                Texts.get("nope.prompt", responderName, cardPlayerName, cardName),
+        Node prompt = PixelArt.paragraphView(Texts.get("nope.prompt", cardPlayerName, cardName),
                 2, GameTheme.SAND, CONTENT_WIDTH);
 
-        Button play = button("nope.play", "nope-play", stage);
-        play.setOnAction(event -> {
-            answer[0] = NopeDecision.PLAY_NOPE;
-            stage.close();
-        });
-        Button pass = button("nope.pass", "nope-pass", stage);
-        HBox buttons = new HBox(12, play, pass);
+        FlowPane buttons = new FlowPane(12, 12);
+        buttons.setPrefWrapLength(CONTENT_WIDTH);
+        for (PlayerSummary holder : holders) {
+            Button play = button(Texts.get("nope.play", holder.getName()),
+                    "nope-play-" + holder.getPlayerIndex(), stage);
+            play.setOnAction(event -> {
+                answer[0] = OptionalInt.of(holder.getPlayerIndex());
+                stage.close();
+            });
+            buttons.getChildren().add(play);
+        }
+        buttons.getChildren().add(button(Texts.get("nope.pass"), "nope-pass", stage));
 
         VBox root = new VBox(14, header, prompt, buttons);
         root.getStyleClass().add("dialog-root");
@@ -79,11 +86,11 @@ final class NopeDialog {
         return answer[0];
     }
 
-    private static Button button(String key, String styleClass, Stage stage) {
+    private static Button button(String text, String styleClass, Stage stage) {
         Button button = new Button();
         button.getStyleClass().addAll("dialog-button", "cancel-button", styleClass);
-        button.setGraphic(PixelArt.textView(Texts.get(key), 2, GameTheme.CREAM));
-        button.setAccessibleText(Texts.get(key));
+        button.setGraphic(PixelArt.textView(text, 2, GameTheme.CREAM));
+        button.setAccessibleText(text);
         button.setOnAction(event -> stage.close());
         return button;
     }

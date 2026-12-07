@@ -8,7 +8,6 @@ import controller.NopeViewPort;
 import controller.ThreeOfAKindViewPort;
 import domain.CardType;
 import domain.GameSnapshot;
-import domain.NopeDecision;
 import domain.PlayerSummary;
 import domain.TurnPhase;
 import domain.WinReason;
@@ -575,12 +574,11 @@ public final class GamePlayView extends StackPane
     }
 
     @Override
-    public NopeDecision requestNopeResponse(PlayerSummary responder, PlayerSummary cardPlayer,
-                                            CardType card) {
+    public OptionalInt requestNope(List<PlayerSummary> holders, PlayerSummary cardPlayer, CardType card) {
         Window window = getScene() == null ? null : getScene().getWindow();
         dimOverlay.setVisible(true);
         try {
-            return NopeDialog.ask(window, stylesheetUrl, responder.getName(), cardPlayer.getName(), card);
+            return NopeDialog.ask(window, stylesheetUrl, holders, cardPlayer.getName(), card);
         } finally {
             dimOverlay.setVisible(false);
         }

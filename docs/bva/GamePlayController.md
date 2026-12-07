@@ -243,10 +243,11 @@ combo (`ThreeOfAKind.md`). These cases use the real engine from
 ## Nope responses
 
 Uses the real `TurnEngine` from `TurnEngineFactory` (rules in `NopeWindow.md`). While the engine
-returns `AWAITING_NOPE`, the controller asks the responder named in the snapshot through
-`NopeViewPort.requestNopeResponse(responder, cardPlayer, card)` and submits the answer. Closing the
-question counts as a pass, so a play never stays half finished. The card shown is the newest
-discard: the played card first, then the latest Nope.
+returns `AWAITING_NOPE`, the controller asks every Nope holder of the round (`getNopeRound()`) in
+one question through `NopeViewPort.requestNope(holders, cardPlayer, card)`. It passes for the holders
+ahead of the chosen one and plays that player's Nope, then asks the next round; "nobody" passes for
+everyone left. Closing the question counts as nobody, so a play never stays half finished. The card
+shown is the newest discard: the played card first, then the latest Nope.
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
@@ -262,3 +263,4 @@ discard: the played card first, then the latest Nope.
 | GPC-NP-10 | Ada holds `[CAT_TAX]`; Bo holds `[NOPE, ATTACK]` and answers `PLAY_NOPE`. | `handlePlayCard(0)` | Shows `nope.cancelled` and not `cattax.collected`; Ada takes nothing. | :white_check_mark: |
 | GPC-NP-11 | Ada holds `[SNIFF_TEST]`; the draw pile has no Kitten; Bo holds `[NOPE]` and answers `PASS`. | `handlePlayCard(0)` | After the Nope question the sniffed top card is shown to Ada with `sniff.safe`. | :white_check_mark: |
 | GPC-NP-12 | Ada holds `[NOPE, SKIP]` during her own turn; no window is open. | `handlePlayCard(0)` | Shows `nope.not-now` instead of the generic message; Ada keeps both cards and her turn. | :white_check_mark: |
+| GPC-NP-13 | Three players; Ada holds `[SKIP]`; Bo and Cy hold `[NOPE]`; the view picks Cy, then nobody. | `handlePlayCard(0)` | One question lists Bo and Cy; Bo passes and Cy's Nope cancels the Skip; the next question offers only Bo. Shows `nope.cancelled`; Bo keeps his Nope. | :white_check_mark: |

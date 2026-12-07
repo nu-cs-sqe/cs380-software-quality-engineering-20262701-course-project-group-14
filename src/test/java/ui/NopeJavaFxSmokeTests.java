@@ -42,7 +42,7 @@ class NopeJavaFxSmokeTests {
             try {
                 stage.show();
                 MainApp.showGameplay(scene, state);
-                Platform.runLater(() -> ((Button) dialog(stage).getRoot().lookup(".nope-play")).fire());
+                Platform.runLater(() -> ((Button) dialog(stage).getRoot().lookup(".nope-play-1")).fire());
 
                 ((Button) scene.lookup("#hand-card-0")).fire();
 

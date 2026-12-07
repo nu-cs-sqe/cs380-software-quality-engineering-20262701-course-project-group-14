@@ -8,7 +8,6 @@ import domain.DrawStatus;
 import domain.FavorActions;
 import domain.GameSnapshot;
 import domain.NopeActions;
-import domain.NopeDecision;
 import domain.PlayCommand;
 import domain.PlayFailure;
 import domain.PlayResult;
@@ -120,20 +119,41 @@ public final class GamePlayController {
         CardType card = opened.getTopDiscard().orElseThrow();
         while (current.getStatus() == PlayStatus.AWAITING_NOPE) {
             GameSnapshot snapshot = actions.getSnapshot();
-            PlayerSummary responder = snapshot.getPlayers().get(
-                    snapshot.getNopeResponderIndex().getAsInt());
-            NopeDecision decision = view instanceof NopeViewPort
-                    ? ((NopeViewPort) view).requestNopeResponse(responder, cardPlayer, card)
-                    : NopeDecision.PASS;
-            current = ((NopeActions) actions).respondToNope(
-                    responder.getPlayerIndex(), decision == NopeDecision.PLAY_NOPE);
-            if (decision == NopeDecision.PLAY_NOPE) {
-                cardPlayer = responder;
+            List<Integer> round = snapshot.getNopeRound();
+            int nopeSeat = chooseNopePlayer(snapshot, round, cardPlayer, card);
+            current = passUntil(current, nopeSeat);
+            if (nopeSeat >= 0) {
+                current = ((NopeActions) actions).respondToNope(nopeSeat, true);
+                cardPlayer = snapshot.getPlayers().get(nopeSeat);
                 card = CardType.NOPE;
             }
         }
         if (current.getStatus() == PlayStatus.CANCELLED_BY_NOPE) {
             view.showMessage("nope.cancelled");
+        }
+        return current;
+    }
+
+    // Returns the seat that plays a Nope, or -1 when nobody in the round does.
+    private int chooseNopePlayer(GameSnapshot snapshot, List<Integer> round,
+                                 PlayerSummary cardPlayer, CardType card) {
+        if (!(view instanceof NopeViewPort)) {
+            return -1;
+        }
+        List<PlayerSummary> holders = round.stream()
+                .map(seat -> snapshot.getPlayers().get(seat))
+                .collect(Collectors.toUnmodifiableList());
+        OptionalInt chosen = ((NopeViewPort) view).requestNope(holders, cardPlayer, card);
+        return chosen.isPresent() && round.contains(chosen.getAsInt()) ? chosen.getAsInt() : -1;
+    }
+
+    // Passes for each responder ahead of the given seat; with -1 it passes for everyone left.
+    private PlayResult passUntil(PlayResult result, int seat) {
+        PlayResult current = result;
+        while (current.getStatus() == PlayStatus.AWAITING_NOPE
+                && actions.getSnapshot().getNopeResponderIndex().getAsInt() != seat) {
+            current = ((NopeActions) actions).respondToNope(
+                    actions.getSnapshot().getNopeResponderIndex().getAsInt(), false);
         }
         return current;
     }

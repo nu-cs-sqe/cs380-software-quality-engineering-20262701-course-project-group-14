@@ -227,10 +227,13 @@ so that a shared screen stays playable:
   Nope, and only those players are asked. Asking every player after every
   card would add one question per player to each play. As a result the
   question shows that the responder holds a Nope.
-- The view port is `NopeDecision requestNopeResponse(PlayerSummary responder,
-  PlayerSummary cardPlayer, CardType card)`. Closing the question counts as a
-  pass, so a play is never left half finished and `respondToNope` never
-  returns `NOPE_NOT_FOUND`.
+- The view port is `OptionalInt requestNope(List<PlayerSummary> holders,
+  PlayerSummary cardPlayer, CardType card)`: one question per round lists every
+  holder still to answer (`GameSnapshot.getNopeRound()`) and returns the seat
+  that plays a Nope, or empty for nobody. The controller passes for the holders
+  ahead of that seat. Closing the question counts as nobody, so a play is never
+  left half finished, `respondToNope` never returns `NOPE_NOT_FOUND`, and the
+  `NopeDecision` enum was removed.
 - The played cards are discarded when the window opens; the effect runs, with
   the hands as they are then, only after every responder has answered and the
   number of Nopes is even.

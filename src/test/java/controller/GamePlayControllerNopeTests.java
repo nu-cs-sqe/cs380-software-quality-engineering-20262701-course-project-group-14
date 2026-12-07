@@ -5,7 +5,6 @@ import domain.CardType;
 import domain.Deck;
 import domain.GameSnapshot;
 import domain.GameState;
-import domain.NopeDecision;
 import domain.Player;
 import domain.PlayerSummary;
 import domain.TurnEngineFactory;
@@ -21,45 +20,47 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class GamePlayControllerNopeTests {
+    private static final int NOBODY = -1;
+
 
     // GPC-NP-01
     @Test
     public void HandlePlay_WhenResponderPasses_AsksOnceAndRunsTheCard() {
-        NopeView view = new NopeView(NopeDecision.PASS);
+        NopeView view = new NopeView(NOBODY);
         Player ada = player("Ada", CardType.SKIP);
         Player bo = player("Bo", CardType.NOPE);
         GamePlayController controller = start(view, ada, bo);
 
         controller.handlePlayCard(0);
 
-        assertEquals(List.of("render:Ada", "nope:Bo:Ada:SKIP", "render:Bo"), view.events);
+        assertEquals(List.of("render:Ada", "nope:[Bo]:Ada:SKIP", "render:Bo"), view.events);
     }
 
     // GPC-NP-02
     @Test
     public void HandlePlay_WhenResponderPlaysNope_ShowsCancelledAndKeepsTheTurn() {
-        NopeView view = new NopeView(NopeDecision.PLAY_NOPE);
+        NopeView view = new NopeView(1);
         Player ada = player("Ada", CardType.SKIP);
         Player bo = player("Bo", CardType.NOPE);
         GamePlayController controller = start(view, ada, bo);
 
         controller.handlePlayCard(0);
 
-        assertEquals(List.of("render:Ada", "nope:Bo:Ada:SKIP", "message:nope.cancelled", "render:Ada"),
+        assertEquals(List.of("render:Ada", "nope:[Bo]:Ada:SKIP", "message:nope.cancelled", "render:Ada"),
                 view.events);
     }
 
     // GPC-NP-03
     @Test
     public void HandlePlay_WhenNopeIsNoped_AsksAboutTheNopeAndRunsTheCard() {
-        NopeView view = new NopeView(NopeDecision.PLAY_NOPE, NopeDecision.PLAY_NOPE);
+        NopeView view = new NopeView(1, 0);
         Player ada = player("Ada", CardType.SKIP, CardType.NOPE);
         Player bo = player("Bo", CardType.NOPE);
         GamePlayController controller = start(view, ada, bo);
 
         controller.handlePlayCard(0);
 
-        assertEquals(List.of("render:Ada", "nope:Bo:Ada:SKIP", "nope:Ada:Bo:NOPE", "render:Bo"),
+        assertEquals(List.of("render:Ada", "nope:[Bo]:Ada:SKIP", "nope:[Ada]:Bo:NOPE", "render:Bo"),
                 view.events);
     }
 
@@ -80,7 +81,7 @@ public class GamePlayControllerNopeTests {
     // GPC-NP-05
     @Test
     public void HandlePlay_WhenFavorIsNoped_NeverAsksForAGift() {
-        ComboNopeView view = new ComboNopeView(NopeDecision.PLAY_NOPE);
+        ComboNopeView view = new ComboNopeView(2);
         view.target = OptionalInt.of(1);
         Player ada = player("Ada", CardType.FAVOR);
         Player bo = player("Bo", CardType.ATTACK);
@@ -89,7 +90,7 @@ public class GamePlayControllerNopeTests {
 
         controller.handlePlayCard(0);
 
-        assertEquals(List.of("render:Ada", "target", "nope:Cy:Ada:FAVOR", "message:nope.cancelled",
+        assertEquals(List.of("render:Ada", "target", "nope:[Cy]:Ada:FAVOR", "message:nope.cancelled",
                 "render:Ada"), view.events);
         assertEquals(List.of(CardType.ATTACK), typesOf(bo));
     }
@@ -97,7 +98,7 @@ public class GamePlayControllerNopeTests {
     // GPC-NP-06
     @Test
     public void HandlePlay_WhenFavorTargetPasses_AsksTheTargetForAGift() {
-        ComboNopeView view = new ComboNopeView(NopeDecision.PASS);
+        ComboNopeView view = new ComboNopeView(NOBODY);
         view.target = OptionalInt.of(1);
         Player ada = player("Ada", CardType.FAVOR);
         Player bo = player("Bo", CardType.ATTACK, CardType.NOPE);
@@ -105,14 +106,14 @@ public class GamePlayControllerNopeTests {
 
         controller.handlePlayCard(0);
 
-        assertEquals(List.of("render:Ada", "target", "nope:Bo:Ada:FAVOR", "render:Ada", "gift:Bo"),
+        assertEquals(List.of("render:Ada", "target", "nope:[Bo]:Ada:FAVOR", "render:Ada", "gift:Bo"),
                 view.events);
     }
 
     // GPC-NP-07
     @Test
     public void HandlePlay_WhenCatPairIsNoped_ShowsCancelledAndStealsNothing() {
-        ComboNopeView view = new ComboNopeView(NopeDecision.PLAY_NOPE);
+        ComboNopeView view = new ComboNopeView(1);
         view.picked = Optional.of(List.of(1));
         view.target = OptionalInt.of(1);
         Player ada = player("Ada", CardType.TACOCAT, CardType.TACOCAT, CardType.TACOCAT);
@@ -121,7 +122,7 @@ public class GamePlayControllerNopeTests {
 
         controller.handlePlayCard(0);
 
-        assertEquals(List.of("render:Ada", "pick", "target", "nope:Bo:Ada:TACOCAT",
+        assertEquals(List.of("render:Ada", "pick", "target", "nope:[Bo]:Ada:TACOCAT",
                 "message:nope.cancelled", "render:Ada"), view.events);
         assertEquals(List.of(CardType.TACOCAT), typesOf(ada));
         assertEquals(List.of(CardType.ATTACK), typesOf(bo));
@@ -130,7 +131,7 @@ public class GamePlayControllerNopeTests {
     // GPC-NP-08
     @Test
     public void HandlePlay_WhenThreeOfAKindIsNoped_ShowsCancelledInsteadOfMissed() {
-        ComboNopeView view = new ComboNopeView(NopeDecision.PLAY_NOPE);
+        ComboNopeView view = new ComboNopeView(1);
         view.picked = Optional.of(List.of(1, 2));
         view.target = OptionalInt.of(1);
         view.name = Optional.of(CardType.DEFUSE);
@@ -140,7 +141,7 @@ public class GamePlayControllerNopeTests {
 
         controller.handlePlayCard(0);
 
-        assertEquals(List.of("render:Ada", "pick", "target", "name", "nope:Bo:Ada:TACOCAT",
+        assertEquals(List.of("render:Ada", "pick", "target", "name", "nope:[Bo]:Ada:TACOCAT",
                 "message:nope.cancelled", "render:Ada"), view.events);
         assertEquals(List.of(CardType.DEFUSE), typesOf(bo));
     }
@@ -148,28 +149,28 @@ public class GamePlayControllerNopeTests {
     // GPC-NP-09
     @Test
     public void HandlePlay_WhenSniffTestIsNoped_ShowsOnlyCancelled() {
-        NopeView view = new NopeView(NopeDecision.PLAY_NOPE);
+        NopeView view = new NopeView(1);
         Player ada = player("Ada", CardType.SNIFF_TEST);
         Player bo = player("Bo", CardType.NOPE);
         GamePlayController controller = start(view, ada, bo);
 
         controller.handlePlayCard(0);
 
-        assertEquals(List.of("render:Ada", "nope:Bo:Ada:SNIFF_TEST", "message:nope.cancelled",
+        assertEquals(List.of("render:Ada", "nope:[Bo]:Ada:SNIFF_TEST", "message:nope.cancelled",
                 "render:Ada"), view.events);
     }
 
     // GPC-NP-10
     @Test
     public void HandlePlay_WhenCatTaxIsNoped_ShowsCancelledAndCollectsNothing() {
-        NopeView view = new NopeView(NopeDecision.PLAY_NOPE);
+        NopeView view = new NopeView(1);
         Player ada = player("Ada", CardType.CAT_TAX);
         Player bo = player("Bo", CardType.NOPE, CardType.ATTACK);
         GamePlayController controller = start(view, ada, bo);
 
         controller.handlePlayCard(0);
 
-        assertEquals(List.of("render:Ada", "nope:Bo:Ada:CAT_TAX", "message:nope.cancelled",
+        assertEquals(List.of("render:Ada", "nope:[Bo]:Ada:CAT_TAX", "message:nope.cancelled",
                 "render:Ada"), view.events);
         assertEquals(List.of(), ada.getHand());
         assertEquals(List.of(CardType.ATTACK), typesOf(bo));
@@ -178,14 +179,14 @@ public class GamePlayControllerNopeTests {
     // GPC-NP-11
     @Test
     public void HandlePlay_WhenSniffTestIsNotNoped_ShowsTheSniffResult() {
-        NopeView view = new NopeView(NopeDecision.PASS);
+        NopeView view = new NopeView(NOBODY);
         Player ada = player("Ada", CardType.SNIFF_TEST);
         Player bo = player("Bo", CardType.NOPE);
         GamePlayController controller = start(view, ada, bo);
 
         controller.handlePlayCard(0);
 
-        assertEquals(List.of("render:Ada", "nope:Bo:Ada:SNIFF_TEST",
+        assertEquals(List.of("render:Ada", "nope:[Bo]:Ada:SNIFF_TEST",
                 "future:[SHUFFLE]", "message:sniff.safe", "render:Ada"), view.events);
     }
 
@@ -201,6 +202,23 @@ public class GamePlayControllerNopeTests {
 
         assertEquals(List.of("render:Ada", "message:nope.not-now", "render:Ada"), view.events);
         assertEquals(List.of(CardType.NOPE, CardType.SKIP), typesOf(ada));
+    }
+
+    // GPC-NP-13
+    @Test
+    public void HandlePlay_WithTwoNopeHolders_AsksBothInOneQuestion() {
+        NopeView view = new NopeView(2, NOBODY);
+        Player ada = player("Ada", CardType.SKIP);
+        Player bo = player("Bo", CardType.NOPE);
+        Player cy = player("Cy", CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo, cy);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "nope:[Bo,Cy]:Ada:SKIP", "nope:[Bo]:Cy:NOPE",
+                "message:nope.cancelled", "render:Ada"), view.events);
+        assertEquals(List.of(CardType.NOPE), typesOf(bo));
+        assertEquals(List.of(), cy.getHand());
     }
 
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
@@ -234,17 +252,23 @@ public class GamePlayControllerNopeTests {
 
     /** Answers Nope questions from a queue and records every call in order. */
     private static class NopeView extends RecordingView implements NopeViewPort {
-        final Deque<NopeDecision> answers = new ArrayDeque<>();
+        final Deque<Integer> answers = new ArrayDeque<>();
 
-        NopeView(NopeDecision... decisions) {
-            answers.addAll(List.of(decisions));
+        NopeView(int... seats) {
+            for (int seat : seats) {
+                answers.add(seat);
+            }
         }
 
         @Override
-        public NopeDecision requestNopeResponse(PlayerSummary responder, PlayerSummary cardPlayer,
-                                                CardType card) {
-            events.add("nope:" + responder.getName() + ":" + cardPlayer.getName() + ":" + card);
-            return answers.removeFirst();
+        public OptionalInt requestNope(List<PlayerSummary> holders, PlayerSummary cardPlayer, CardType card) {
+            List<String> names = new ArrayList<>();
+            for (PlayerSummary holder : holders) {
+                names.add(holder.getName());
+            }
+            events.add("nope:" + names.toString().replace(" ", "") + ":" + cardPlayer.getName() + ":" + card);
+            int seat = answers.removeFirst();
+            return seat == NOBODY ? OptionalInt.empty() : OptionalInt.of(seat);
         }
     }
 
@@ -254,8 +278,8 @@ public class GamePlayControllerNopeTests {
         Optional<List<Integer>> picked = Optional.empty();
         Optional<CardType> name = Optional.empty();
 
-        ComboNopeView(NopeDecision... decisions) {
-            super(decisions);
+        ComboNopeView(int... seats) {
+            super(seats);
         }
 
         @Override
