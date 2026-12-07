@@ -44,7 +44,7 @@ public class GamePlayStartupTests {
         List<Player> players = List.of(first, second);
         List<CardType> hand = List.of(
                 CardType.SKIP, CardType.DEFUSE, CardType.FAVOR, CardType.ATTACK,
-                CardType.SHUFFLE, CardType.SEE_THE_FUTURE, CardType.NOPE, CardType.TACOCAT);
+                CardType.SHUFFLE, CardType.SEE_THE_FUTURE, CardType.BEARD_CAT, CardType.TACOCAT);
         for (Player player : players) {
             for (CardType type : hand) {
                 player.addCard(new Card(type));

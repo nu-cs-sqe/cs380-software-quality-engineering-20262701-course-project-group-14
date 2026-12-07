@@ -18,6 +18,7 @@ public final class GameSnapshot {
     private final CardType topDiscard;
     private final WinReason winReason;
     private final OptionalInt pendingFavorTarget;
+    private final List<Integer> pendingNopeRound;
 
     private GameSnapshot(
             String currentPlayerName,
@@ -39,6 +40,7 @@ public final class GameSnapshot {
         this.topDiscard = null;
         this.winReason = null;
         this.pendingFavorTarget = OptionalInt.empty();
+        this.pendingNopeRound = List.of();
     }
 
     private GameSnapshot(GameSnapshot base, List<PlayerSummary> players,
@@ -66,9 +68,11 @@ public final class GameSnapshot {
         this.topDiscard = topDiscard;
         this.winReason = winReason;
         this.pendingFavorTarget = base.pendingFavorTarget;
+        this.pendingNopeRound = base.pendingNopeRound;
     }
 
-    private GameSnapshot(GameSnapshot base, OptionalInt pendingFavorTarget) {
+    private GameSnapshot(GameSnapshot base, OptionalInt pendingFavorTarget,
+                         List<Integer> pendingNopeRound) {
         this.currentPlayerName = base.currentPlayerName;
         this.currentPlayerHand = base.currentPlayerHand;
         this.deckSize = base.deckSize;
@@ -81,6 +85,7 @@ public final class GameSnapshot {
         this.topDiscard = base.topDiscard;
         this.winReason = base.winReason;
         this.pendingFavorTarget = pendingFavorTarget;
+        this.pendingNopeRound = List.copyOf(pendingNopeRound);
     }
 
     GameSnapshot withTurnDetails(List<PlayerSummary> players, int currentPlayerIndex,
@@ -94,7 +99,11 @@ public final class GameSnapshot {
 
     GameSnapshot withPendingFavorTarget(OptionalInt target) {
         return new GameSnapshot(this, Objects.requireNonNull(
-                target, "Pending Favor target must not be null."));
+                target, "Pending Favor target must not be null."), pendingNopeRound);
+    }
+
+    GameSnapshot withPendingNopeRound(List<Integer> round) {
+        return new GameSnapshot(this, pendingFavorTarget, round);
     }
 
     GameSnapshot withWinReason(WinReason reason) {
@@ -204,6 +213,15 @@ public final class GameSnapshot {
 
     public OptionalInt getPendingFavorTargetIndex() {
         return pendingFavorTarget;
+    }
+
+    public OptionalInt getNopeResponderIndex() {
+        return pendingNopeRound.isEmpty() ? OptionalInt.empty() : OptionalInt.of(pendingNopeRound.get(0));
+    }
+
+    /** The Nope holders still to answer in this round, in the order they are asked. */
+    public List<Integer> getNopeRound() {
+        return pendingNopeRound;
     }
 
     public int getRemainingTurns() {

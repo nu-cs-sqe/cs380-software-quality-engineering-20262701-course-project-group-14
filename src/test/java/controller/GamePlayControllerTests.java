@@ -904,7 +904,7 @@ public class GamePlayControllerTests {
     @Test
     public void HandlePlay_CatTaxCollected_ShowsCollectedMessage() {
         StubActions actions = new StubActions(handSnapshot(CardType.CAT_TAX));
-        actions.playResult = PlayResult.continueTurn(List.of());
+        actions.playResult = PlayResult.continueTurn(List.of(CardType.DEFUSE));
         RecordingView view = new RecordingView();
         GamePlayController controller = new GamePlayController(actions, view);
 

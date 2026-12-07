@@ -25,11 +25,13 @@ public final class CatTaxEffect implements CardEffect {
     }
 
     @Override
+    // Reports the collected card so the player can be told whether anyone paid.
     public EffectOutcome play(Player player, Deck deck) {
         validate(player, deck);
-        findPayer(player, player.getHand().size())
-                .ifPresent(payer -> takeRandomCard(payer, player));
-        return new EffectOutcome(false, List.of());
+        List<CardType> collected = findPayer(player, player.getHand().size())
+                .map(payer -> List.of(takeRandomCard(payer, player)))
+                .orElse(List.of());
+        return new EffectOutcome(false, collected);
     }
 
     private void validate(Player player, Deck deck) {
@@ -55,9 +57,10 @@ public final class CatTaxEffect implements CardEffect {
         return Optional.ofNullable(payer);
     }
 
-    private void takeRandomCard(Player payer, Player player) {
+    private CardType takeRandomCard(Player payer, Player player) {
         List<Card> hand = payer.getHand();
         CardType type = hand.get(random.nextInt(hand.size())).getType();
         payer.removeOne(type).ifPresent(player::addCard);
+        return type;
     }
 }
