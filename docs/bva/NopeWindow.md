@@ -79,3 +79,9 @@ rules for this hot-seat game:
 | NW-26 | As NW-25. | `respondToNope(1, false)` | Returns `CONTINUE_TURN` revealing `[DEFUSE]`; Ada takes Bo's Defuse. | :white_check_mark: |
 | NW-27 | Ada plays See the Future; Bo holds `[NOPE]`; the deck is `[SKIP, SHUFFLE, ATTACK, FAVOR]`. | `respondToNope(1, false)` | Returns `CONTINUE_TURN` revealing `[SKIP, SHUFFLE, ATTACK]`. | :white_check_mark: |
 | NW-29 | Three players; Ada plays Cat Tax and keeps one card; Bo holds `[NOPE, ATTACK]` (the most cards); Cy holds `[NOPE]`. | Bo plays his Nope, then Cy plays hers; nobody holds another Nope. | Cat Tax runs after two Nopes but compares hand sizes again: Bo now has one card, no more than Ada, so no card moves. Returns `CONTINUE_TURN`. | :white_check_mark: |
+
+## Time Reversal interaction
+
+| ID       | State of the system                                                                  | Input                                   | Expected output                                                                                                                       | Implemented? |
+|----------|--------------------------------------------------------------------------------------|-----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|--------------|
+| NW-TR-01 | Ada holds Time Reversal; Bo holds Nope. The deck is `[ATTACK, SKIP, FAVOR, DEFUSE]`. | Ada plays Time Reversal; Bo plays Nope. | The action is cancelled, no cards are revealed, the deck remains unchanged, both played cards are discarded, and Ada remains current. | Yes          |
