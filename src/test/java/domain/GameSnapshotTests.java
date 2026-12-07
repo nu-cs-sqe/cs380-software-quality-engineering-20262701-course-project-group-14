@@ -413,4 +413,20 @@ public class GameSnapshotTests {
 
         assertEquals(OptionalInt.empty(), snapshot.getNopeResponderIndex());
     }
+
+    // GSP-40
+    @Test
+    public void WithPendingNopeRound_ReturnsTheRoundAndItsFirstResponder() {
+        GameSnapshot snapshot = GameSnapshot.create(
+                "Player 1",
+                List.of(CardType.SHUFFLE),
+                10,
+                1,
+                3,
+                TurnPhase.AWAITING_NOPE
+        ).withPendingNopeRound(List.of(2, 0));
+
+        assertEquals(List.of(2, 0), snapshot.getNopeRound());
+        assertEquals(OptionalInt.of(2), snapshot.getNopeResponderIndex());
+    }
 }
