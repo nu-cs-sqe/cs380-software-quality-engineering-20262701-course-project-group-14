@@ -251,6 +251,29 @@ public class GamePlayControllerNopeTests {
         assertEquals(List.of(CardType.NOPE), typesOf(ada));
     }
 
+    // GPC-NP-16
+    @Test
+    public void HandlePlay_NopeWhileDefuseIsPending_ShowsTheDefuseMessage() {
+        NopeView view = new NopeView();
+        Player ada = player("Ada", CardType.DEFUSE, CardType.NOPE);
+        Player bo = player("Bo", CardType.ATTACK);
+        Deck deck = new Deck();
+        for (CardType type : CardType.values()) {
+            deck.removeCards(type, deck.countOf(type));
+        }
+        deck.addCards(List.of(new Card(CardType.EXPLODING_KITTEN), new Card(CardType.SHUFFLE)));
+        GamePlayController controller = new GamePlayController(
+                TurnEngineFactory.create(new GameState(List.of(ada, bo), deck), bound -> 0), view);
+        controller.initialize();
+        controller.handleDraw();
+        view.events.clear();
+
+        controller.handlePlayCard(1);
+
+        assertEquals(List.of("message:play.defuse-required", "render:Ada"), view.events);
+        assertEquals(List.of(CardType.DEFUSE, CardType.NOPE), typesOf(ada));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
@@ -370,7 +393,8 @@ public class GamePlayControllerNopeTests {
 
         @Override
         public OptionalInt requestDefusePosition(int minimum, int maximum) {
-            throw new AssertionError("No Defuse in these scenarios.");
+            events.add("defuse-position");
+            return OptionalInt.empty();
         }
     }
 }
