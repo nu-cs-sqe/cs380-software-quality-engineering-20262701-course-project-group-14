@@ -272,6 +272,7 @@ public class GamePlayControllerTests {
         assertEquals(2, view.futureCardsCalls);
         assertEquals(List.of(), view.futureCards);
         assertSame(first, state.getCurrentPlayer());
+        assertEquals("shuffle.success", view.messageKey);
     }
 
     @Test
