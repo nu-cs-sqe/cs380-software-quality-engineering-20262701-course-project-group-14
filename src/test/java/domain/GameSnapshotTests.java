@@ -429,4 +429,19 @@ public class GameSnapshotTests {
         assertEquals(List.of(2, 0), snapshot.getNopeRound());
         assertEquals(OptionalInt.of(2), snapshot.getNopeResponderIndex());
     }
+
+    // GSP-41
+    @Test
+    public void Create_WithoutNopeDetails_HasAnEmptyNopeRound() {
+        GameSnapshot snapshot = GameSnapshot.create(
+                "Player 1",
+                List.of(CardType.ATTACK),
+                10,
+                0,
+                2,
+                TurnPhase.ACTIONS_ALLOWED
+        );
+
+        assertEquals(List.of(), snapshot.getNopeRound());
+    }
 }

@@ -120,3 +120,4 @@ The Nope holders still to answer in the current round, in the order they are ask
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | GSP-40 | A snapshot in `AWAITING_NOPE` was given the round `[2, 0]`. | None | Returns `[2, 0]`; `getNopeResponderIndex()` returns `2`. | :white_check_mark: |
+| GSP-41 | A snapshot was created with `create(...)` only. | None | Returns an empty list. | :white_check_mark: |
