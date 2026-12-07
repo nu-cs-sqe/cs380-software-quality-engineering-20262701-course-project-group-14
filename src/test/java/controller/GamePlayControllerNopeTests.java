@@ -344,6 +344,26 @@ public class GamePlayControllerNopeTests {
         assertEquals(List.of(), typesOf(bo));
     }
 
+    // GPC-TR-02
+    @Test
+    public void HandlePlay_WhenTimeReversalIsNoped_DoesNotRevealCards() {
+        NopeView view = new NopeView(1);
+        Player ada = player("Ada", CardType.TIME_REVERSAL);
+        Player bo = player("Bo", CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of(
+                "render:Ada",
+                "nope:[Bo]:Ada:TIME_REVERSAL",
+                "message:nope.cancelled",
+                "render:Ada"
+        ), view.events);
+        assertEquals(List.of(), typesOf(ada));
+        assertEquals(List.of(), typesOf(bo));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
