@@ -116,6 +116,11 @@ public final class GamePlayController {
             view.showMessage("draw.empty-deck");
         }
 
+        if (isCardAt(before, handIndex, CardType.SHUFFLE)
+                && result.getStatus() == PlayStatus.CONTINUE_TURN) {
+            view.showFutureCards(List.of());
+        }
+
         presentPlayResult(before.getCurrentPlayerIndex(), result);
     }
 

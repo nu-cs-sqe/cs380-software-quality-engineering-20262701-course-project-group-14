@@ -237,6 +237,44 @@ public class GamePlayControllerTests {
     }
 
     @Test
+    public void HandlePlay_ShuffleAfterSeeTheFuture_ClearsPreviousPreview() {
+        Player first = new Player("Player 1");
+        Player second = new Player("Player 2");
+        first.addCard(new Card(CardType.SEE_THE_FUTURE));
+        first.addCard(new Card(CardType.SHUFFLE));
+
+        Deck deck = new Deck();
+        for (CardType type : CardType.values()) {
+            deck.removeCards(type, deck.countOf(type));
+        }
+        deck.addCards(List.of(
+                new Card(CardType.ATTACK),
+                new Card(CardType.SKIP),
+                new Card(CardType.FAVOR)
+        ));
+
+        GameState state = new GameState(List.of(first, second), deck);
+        RecordingView view = new RecordingView();
+        GamePlayController controller = new GamePlayController(
+                TurnEngineFactory.create(state),
+                view
+        );
+
+        controller.handlePlayCard(0);
+
+        assertEquals(
+                List.of(CardType.ATTACK, CardType.SKIP, CardType.FAVOR),
+                view.futureCards
+        );
+
+        controller.handlePlayCard(0);
+
+        assertEquals(2, view.futureCardsCalls);
+        assertEquals(List.of(), view.futureCards);
+        assertSame(first, state.getCurrentPlayer());
+    }
+
+    @Test
     public void HandlePlay_TurnEnded_RendersWithoutFailureMessage() {
         GameSnapshot snapshot = createSnapshot(7);
         StubActions actions = new StubActions(snapshot);
