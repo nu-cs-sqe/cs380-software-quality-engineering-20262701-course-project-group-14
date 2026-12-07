@@ -202,6 +202,8 @@ public class TurnEngineFactoryTests {
         assertEquals(1, actions.getSnapshot().getDiscardPileSize());
         assertSame(first, state.getCurrentPlayer());
         assertEquals(4, deck.size());
+
+        // With zero chosen at each shuffle step, the original top card moves to the bottom.
         assertEquals(
                 List.of(skip, favor, seeTheFuture, attack),
                 deck.peekTop(4)
