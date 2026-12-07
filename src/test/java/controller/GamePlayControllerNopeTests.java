@@ -274,6 +274,22 @@ public class GamePlayControllerNopeTests {
         assertEquals(List.of(CardType.DEFUSE, CardType.NOPE), typesOf(ada));
     }
 
+    // GPC-NP-17
+    @Test
+    public void HandlePlay_WhenCatTaxRunsButNobodyCanPayAnyMore_ShowsNoPayer() {
+        NopeView view = new NopeView(1, 2);
+        Player ada = player("Ada", CardType.CAT_TAX, CardType.SKIP);
+        Player bo = player("Bo", CardType.NOPE, CardType.ATTACK);
+        Player cy = player("Cy", CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo, cy);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "nope:[Bo,Cy]:Ada:CAT_TAX", "nope:[Cy]:Bo:NOPE",
+                "message:cattax.no-payer", "render:Ada"), view.events);
+        assertEquals(List.of(CardType.SKIP), typesOf(ada));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {

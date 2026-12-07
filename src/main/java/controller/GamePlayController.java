@@ -96,7 +96,7 @@ public final class GamePlayController {
             return;
         }
         if (isCardAt(before, handIndex, CardType.CAT_TAX)) {
-            presentCatTaxResult(result);
+            presentCatTaxResult(before, result);
             return;
         }
         if (isCardAt(before, handIndex, CardType.NOPE)
@@ -168,9 +168,12 @@ public final class GamePlayController {
         view.render(actions.getSnapshot());
     }
 
-    private void presentCatTaxResult(PlayResult result) {
+    // After a Nope chain the payer may have spent a card, so a played Cat Tax can collect nothing.
+    private void presentCatTaxResult(GameSnapshot before, PlayResult result) {
+        boolean collected = actions.getSnapshot().getCurrentPlayerHand().size()
+                == before.getCurrentPlayerHand().size();
         if (result.getStatus() == PlayStatus.CONTINUE_TURN) {
-            view.showMessage("cattax.collected");
+            view.showMessage(collected ? "cattax.collected" : "cattax.no-payer");
         } else if (result.getFailure() == PlayFailure.PRECONDITION_NOT_MET) {
             view.showMessage("cattax.no-payer");
         } else {
