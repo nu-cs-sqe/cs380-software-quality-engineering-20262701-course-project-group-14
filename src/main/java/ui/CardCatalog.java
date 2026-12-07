@@ -7,13 +7,13 @@ import java.util.Set;
 import javafx.scene.image.WritableImage;
 
 /**
- * Everything the view knows about each card type: display name, role colour,
+ * Everything the view knows about each supported card type: display name, role colour,
  * effect text and icon, rendered as tactile parchment-and-brass tavern cards.
  */
 final class CardCatalog {
 
     enum Icon {
-        BOMB, SCISSORS, CLAW, SKIP, GIFT, SHUFFLE, EYE, NOPE, PAW, COIN,
+        BOMB, SCISSORS, CLAW, SKIP, GIFT, SHUFFLE, EYE, REVERSE, NOPE, PAW, COIN,
         CAT_TACO, CAT_MELON, CAT_POTATO, CAT_BEARD, CAT_RAINBOW
     }
 
@@ -71,6 +71,7 @@ final class CardCatalog {
         add("FAVOR", "PLAYER", GameTheme.ROLE_FAVOR, Icon.GIFT);
         add("SHUFFLE", "DECK", GameTheme.ROLE_SHUFFLE, Icon.SHUFFLE);
         add("SEE_THE_FUTURE", "DECK", GameTheme.ROLE_FUTURE, Icon.EYE);
+        add("TIME_REVERSAL", "DECK", GameTheme.ROLE_REVERSAL, Icon.REVERSE);
         add("NOPE", "PLAYER", GameTheme.ROLE_NOPE, Icon.NOPE);
         add("SNIFF_TEST", "DECK", GameTheme.ROLE_SNIFF, Icon.PAW);
         add("CAT_TAX", "PLAYER", GameTheme.ROLE_TAX, Icon.COIN);
@@ -299,6 +300,8 @@ final class CardCatalog {
                 return PixelData.ICON_SHUFFLE;
             case EYE:
                 return PixelData.ICON_EYE;
+            case REVERSE:
+                return PixelData.ICON_REVERSE;
             case NOPE:
                 return PixelData.ICON_NOPE;
             case PAW:

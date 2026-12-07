@@ -49,6 +49,7 @@ final class GameTheme {
     static final int ROLE_ATTACK = 0xFFFF9B3D;
     static final int ROLE_SKIP = 0xFFFFD166;
     static final int ROLE_FUTURE = 0xFF7CC4FF;
+    static final int ROLE_REVERSAL = 0xFFFF8FB3;
     static final int ROLE_SHUFFLE = 0xFF9AA5FF;
     static final int ROLE_FAVOR = 0xFFE59BFF;
     static final int ROLE_NOPE = 0xFFB7B1A6;

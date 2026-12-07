@@ -13,7 +13,7 @@ import java.util.Set;
 public class Deck {
     // Team-invented cards are added during setup, not to the original deck.
     private static final Set<CardType> ORIGINAL_CARDS =
-            EnumSet.of(CardType.SNIFF_TEST, CardType.CAT_TAX);
+            EnumSet.of(CardType.SNIFF_TEST, CardType.CAT_TAX, CardType.TIME_REVERSAL);
     private final List<Card> cards = new ArrayList<>();
     private final Random random;
     // Creates the complete original 56-card deck without shuffling
@@ -102,6 +102,14 @@ public class Deck {
 
         int end = Math.min(count, cards.size());
         return List.copyOf(cards.subList(0, end));
+    }
+
+    public void reverseTop(int count) {
+        if (count < 0) {
+            throw new IllegalArgumentException("Count must not be negative");
+        }
+        int end = Math.min(count, cards.size());
+        Collections.reverse(cards.subList(0, end));
     }
 
     public void insertAt(Card card, int position) {

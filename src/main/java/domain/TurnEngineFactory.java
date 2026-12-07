@@ -31,7 +31,8 @@ public final class TurnEngineFactory {
                         CardType.SEE_THE_FUTURE, new SeeTheFutureEffect(),
                         CardType.SHUFFLE, new ShuffleEffect(),
                         CardType.CAT_TAX, new CatTaxEffect(checkedState.getPlayers(), random),
-                        CardType.SNIFF_TEST, new SniffTestEffect()
+                        CardType.SNIFF_TEST, new SniffTestEffect(),
+                        CardType.TIME_REVERSAL, new TimeReversalEffect()
                 ),
                 random
         );

@@ -568,6 +568,20 @@ final class PixelData {
         "...........",
     };
 
+    static final String[] ICON_REVERSE = {
+            ".......c...",
+            "........c..",
+            ".ccccccccc.",
+            "........c..",
+            ".......c...",
+            "...c.......",
+            "..c........",
+            ".ccccccccc.",
+            "..c........",
+            "...c.......",
+            "...........",
+    };
+
     static final String[] ICON_NOPE = {
         "...ccccc...",
         "..ccccccc..",

@@ -110,7 +110,8 @@ public final class GamePlayController {
             return;
         }
 
-        if (isCardAt(before, handIndex, CardType.SEE_THE_FUTURE)
+        if ((isCardAt(before, handIndex, CardType.SEE_THE_FUTURE)
+                || isCardAt(before, handIndex, CardType.TIME_REVERSAL))
                 && result.getStatus() == PlayStatus.CONTINUE_TURN
                 && result.getRevealedCards().isEmpty()) {
             view.showMessage("draw.empty-deck");

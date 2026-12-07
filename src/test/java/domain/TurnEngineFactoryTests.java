@@ -230,6 +230,57 @@ public class TurnEngineFactoryTests {
     }
 
     @Test
+    public void Create_WithTimeReversal_ReversesTopThreeAndKeepsTurn() {
+        Player first = new Player("Player 1");
+        Player second = new Player("Player 2");
+        first.addCard(new Card(CardType.TIME_REVERSAL));
+
+        Card attack = new Card(CardType.ATTACK);
+        Card skip = new Card(CardType.SKIP);
+        Card favor = new Card(CardType.FAVOR);
+        Card defuse = new Card(CardType.DEFUSE);
+        Deck deck = Deck.fromTopToBottom(
+                List.of(attack, skip, favor, defuse)
+        );
+        GameState state = new GameState(List.of(first, second), deck);
+        TurnActions actions = TurnEngineFactory.create(state);
+
+        PlayResult result = actions.playCard(0);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(
+                List.of(CardType.FAVOR, CardType.SKIP, CardType.ATTACK),
+                result.getRevealedCards()
+        );
+        assertEquals(0, first.getHand().size());
+        assertEquals(1, actions.getSnapshot().getDiscardPileSize());
+        assertSame(first, state.getCurrentPlayer());
+        assertEquals(
+                List.of(favor, skip, attack, defuse),
+                deck.peekTop(4)
+        );
+    }
+
+    @Test
+    public void Create_WithTimeReversalAndEmptyDeck_RevealsNothingAndKeepsTurn() {
+        Player first = new Player("Player 1");
+        Player second = new Player("Player 2");
+        first.addCard(new Card(CardType.TIME_REVERSAL));
+        Deck deck = emptyDeck();
+        GameState state = new GameState(List.of(first, second), deck);
+        TurnActions actions = TurnEngineFactory.create(state);
+
+        PlayResult result = actions.playCard(0);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(List.of(), result.getRevealedCards());
+        assertEquals(0, first.getHand().size());
+        assertEquals(1, actions.getSnapshot().getDiscardPileSize());
+        assertSame(first, state.getCurrentPlayer());
+        assertEquals(0, deck.size());
+    }
+
+    @Test
     public void Create_WithRandomAndNullState_RejectsState() {
         NullPointerException exception = assertThrows(NullPointerException.class,
                 () -> TurnEngineFactory.create(null, bound -> 0));

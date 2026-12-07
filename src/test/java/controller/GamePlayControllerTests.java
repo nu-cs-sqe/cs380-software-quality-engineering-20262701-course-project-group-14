@@ -237,6 +237,28 @@ public class GamePlayControllerTests {
     }
 
     @Test
+    public void HandlePlay_TimeReversalWithEmptyDeck_ShowsEmptyDeckMessage() {
+        GameSnapshot snapshot = GameSnapshot.create(
+                "Player 1",
+                List.of(CardType.TIME_REVERSAL),
+                0,
+                0,
+                2,
+                TurnPhase.ACTIONS_ALLOWED
+        );
+        StubActions actions = new StubActions(snapshot);
+        actions.playResult = PlayResult.continueTurn(List.of());
+        RecordingView view = new RecordingView();
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals("draw.empty-deck", view.messageKey);
+        assertEquals(0, view.futureCardsCalls);
+        assertEquals(1, view.renderCalls);
+    }
+
+    @Test
     public void HandlePlay_ShuffleAfterSeeTheFuture_ClearsPreviousPreview() {
         Player first = new Player("Player 1");
         Player second = new Player("Player 2");
