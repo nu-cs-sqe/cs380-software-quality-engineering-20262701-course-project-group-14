@@ -7,6 +7,7 @@ import domain.DrawResult;
 import domain.DrawStatus;
 import domain.FavorActions;
 import domain.GameSnapshot;
+import domain.NopeActions;
 import domain.PlayCommand;
 import domain.PlayFailure;
 import domain.PlayResult;
@@ -14,9 +15,13 @@ import domain.PlayStatus;
 import domain.PlayerSummary;
 import domain.TurnActions;
 import domain.TurnPhase;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -79,28 +84,95 @@ public final class GamePlayController {
     }
 
     public void handlePlayCard(int handIndex) {
-        if (resumeFavorGift() || requestFavor(handIndex) || requestCatPair(handIndex)) {
+        if (resumeFavorGift() || requestThreeOfAKind(handIndex) || requestFavor(handIndex)
+                || requestCatPair(handIndex)) {
             return;
         }
 
         GameSnapshot before = actions.getSnapshot();
-        PlayResult result = actions.playCard(handIndex);
+        PlayResult result = settleNope(actions.playCard(handIndex));
 
-        if (isSniffTest(before, handIndex) && !result.getRevealedCards().isEmpty()) {
+        if (isCardAt(before, handIndex, CardType.SNIFF_TEST)
+                && !result.getRevealedCards().isEmpty()) {
             presentSniffResult(result);
             return;
         }
 
-        List<CardType> hand = before.getCurrentPlayerHand();
-        if (handIndex >= 0
-                && handIndex < hand.size()
-                && hand.get(handIndex) == CardType.SEE_THE_FUTURE
+        if (isCardAt(before, handIndex, CardType.CAT_TAX)) {
+            presentCatTaxResult(result);
+            return;
+        }
+
+        if (isCardAt(before, handIndex, CardType.NOPE)
+                && result.getFailure() == PlayFailure.CARD_NOT_PLAYABLE) {
+            view.showMessage("nope.not-now");
+            view.render(actions.getSnapshot());
+            return;
+        }
+
+        if (isCardAt(before, handIndex, CardType.SEE_THE_FUTURE)
                 && result.getStatus() == PlayStatus.CONTINUE_TURN
                 && result.getRevealedCards().isEmpty()) {
             view.showMessage("draw.empty-deck");
         }
 
+        if (isCardAt(before, handIndex, CardType.SHUFFLE)
+                && result.getStatus() == PlayStatus.CONTINUE_TURN) {
+            view.showFutureCards(List.of());
+            view.showMessage("shuffle.success");
+        }
+
         presentPlayResult(before.getCurrentPlayerIndex(), result);
+    }
+
+    // Asks each Nope holder the engine names until the window closes, then returns the final result.
+    private PlayResult settleNope(PlayResult result) {
+        if (result.getStatus() != PlayStatus.AWAITING_NOPE) {
+            return result;
+        }
+        PlayResult current = result;
+        GameSnapshot opened = actions.getSnapshot();
+        PlayerSummary cardPlayer = opened.getPlayers().get(opened.getCurrentPlayerIndex());
+        CardType card = opened.getTopDiscard().orElseThrow();
+        while (current.getStatus() == PlayStatus.AWAITING_NOPE) {
+            GameSnapshot snapshot = actions.getSnapshot();
+            List<Integer> round = snapshot.getNopeRound();
+            int nopeSeat = chooseNopePlayer(snapshot, round, cardPlayer, card);
+            current = passUntil(current, nopeSeat);
+            if (nopeSeat >= 0) {
+                current = ((NopeActions) actions).respondToNope(nopeSeat, true);
+                cardPlayer = snapshot.getPlayers().get(nopeSeat);
+                card = CardType.NOPE;
+            }
+        }
+        if (current.getStatus() == PlayStatus.CANCELLED_BY_NOPE) {
+            view.showMessage("nope.cancelled");
+        }
+        return current;
+    }
+
+    // Returns the seat that plays a Nope, or -1 when nobody in the round does.
+    private int chooseNopePlayer(GameSnapshot snapshot, List<Integer> round,
+                                 PlayerSummary cardPlayer, CardType card) {
+        if (!(view instanceof NopeViewPort)) {
+            return -1;
+        }
+        List<PlayerSummary> holders = round.stream()
+                .map(seat -> snapshot.getPlayers().get(seat))
+                .collect(Collectors.toUnmodifiableList());
+        OptionalInt chosen = ((NopeViewPort) view).requestNope(holders, cardPlayer, card);
+        return chosen.isPresent() && round.contains(chosen.getAsInt()) ? chosen.getAsInt() : -1;
+    }
+
+    // Passes for each responder ahead of the given seat; with -1 it passes for everyone left.
+    private PlayResult passUntil(PlayResult result, int seat) {
+        PlayResult current = result;
+        while (current.getStatus() == PlayStatus.AWAITING_NOPE
+                && actions.getSnapshot().getNopeResponderIndex().getAsInt() != seat) {
+            current = ((NopeActions) actions).respondToNope(
+                    actions.getSnapshot().getNopeResponderIndex().getAsInt(), false);
+        }
+        return current;
     }
 
     private void presentSniffResult(PlayResult result) {
@@ -113,10 +185,23 @@ public final class GamePlayController {
         view.render(actions.getSnapshot());
     }
 
-    private static boolean isSniffTest(GameSnapshot snapshot, int handIndex) {
+    // After a Nope chain the payer may have spent a card, so a played Cat Tax can collect nothing;
+    // the engine reports the collected card.
+    private void presentCatTaxResult(PlayResult result) {
+        if (result.getStatus() == PlayStatus.CONTINUE_TURN) {
+            view.showMessage(result.getRevealedCards().isEmpty() ? "cattax.no-payer" : "cattax.collected");
+        } else if (result.getFailure() == PlayFailure.PRECONDITION_NOT_MET) {
+            view.showMessage("cattax.no-payer");
+        } else {
+            showPlayFailure(result.getFailure());
+        }
+        view.render(actions.getSnapshot());
+    }
+
+    private static boolean isCardAt(GameSnapshot snapshot, int handIndex, CardType type) {
         List<CardType> hand = snapshot.getCurrentPlayerHand();
         return handIndex >= 0 && handIndex < hand.size()
-                && hand.get(handIndex) == CardType.SNIFF_TEST;
+                && hand.get(handIndex) == type;
     }
 
     private void presentPlayResult(int previousSeat, PlayResult result) {
@@ -170,7 +255,10 @@ public final class GamePlayController {
 
     private void playFavor(GameSnapshot before, int handIndex, int seat) {
         CommandPlayActions commandActions = (CommandPlayActions) actions;
-        PlayResult result = commandActions.playCard(PlayCommand.targeted(handIndex, seat));
+        PlayResult result = settleNope(commandActions.playCard(PlayCommand.targeted(handIndex, seat)));
+        if (result.getStatus() == PlayStatus.CONTINUE_TURN) {
+            view.showMessage("favor.no-cards");
+        }
         if (result.getStatus() != PlayStatus.AWAITING_FAVOR_GIFT) {
             presentPlayResult(before.getCurrentPlayerIndex(), result);
             return;
@@ -215,6 +303,78 @@ public final class GamePlayController {
         }
     }
 
+    private boolean requestThreeOfAKind(int handIndex) {
+        if (!(view instanceof ThreeOfAKindViewPort) || !(actions instanceof CommandPlayActions)) {
+            return false;
+        }
+        GameSnapshot snapshot = actions.getSnapshot();
+        List<CardType> hand = snapshot.getCurrentPlayerHand();
+        if (snapshot.getPhase() != TurnPhase.ACTIONS_ALLOWED
+                || handIndex < 0 || handIndex >= hand.size()) {
+            return false;
+        }
+        List<Integer> matches = matchingCards(hand, handIndex);
+        if (matches.size() < 2) {
+            return false;
+        }
+        ThreeOfAKindViewPort comboView = (ThreeOfAKindViewPort) view;
+        Optional<List<Integer>> picked = comboView.requestMatchingCards(handIndex, matches);
+        if (picked.isEmpty() || !matches.containsAll(picked.get())
+                || new HashSet<>(picked.get()).size() != picked.get().size()) {
+            return true;
+        }
+        boolean catCard = hand.get(handIndex).isCatCard();
+        if (picked.get().isEmpty() && !catCard) {
+            return false;
+        }
+        if (picked.get().isEmpty() || picked.get().size() == 1 && !catCard
+                || picked.get().size() > 2) {
+            showPlayFailure(PlayFailure.INVALID_SELECTION);
+            return true;
+        }
+        if (picked.get().size() == 1) {
+            chooseCatPairTarget(snapshot, handIndex, picked.get().get(0), comboView::requestTargetPlayer);
+            return true;
+        }
+        playThreeOfAKind(snapshot, handIndex, picked.get());
+        return true;
+    }
+
+    private void playThreeOfAKind(GameSnapshot snapshot, int handIndex, List<Integer> picked) {
+        ThreeOfAKindViewPort comboView = (ThreeOfAKindViewPort) view;
+        List<PlayerSummary> targets = eligibleTargets(snapshot);
+        if (targets.isEmpty()) {
+            showPlayFailure(PlayFailure.TARGET_HAND_EMPTY);
+            return;
+        }
+        OptionalInt target = comboView.requestTargetPlayer(targets);
+        if (target.isEmpty() || !includesSeat(targets, target.getAsInt())) {
+            return;
+        }
+        int seat = target.getAsInt();
+        Optional<CardType> name = comboView.requestCardName(
+                snapshot.getPlayers().get(seat), nameableCards());
+        if (name.isEmpty()) {
+            return;
+        }
+        CommandPlayActions commandActions = (CommandPlayActions) actions;
+        PlayResult result = settleNope(commandActions.playCard(
+                PlayCommand.triple(handIndex, picked.get(0), picked.get(1), seat, name.get())));
+        if (result.getStatus() == PlayStatus.CONTINUE_TURN) {
+            view.showMessage(result.getRevealedCards().isEmpty() ? "triple.missed" : "triple.received");
+        } else {
+            showPlayFailure(result.getFailure());
+        }
+        view.render(actions.getSnapshot());
+    }
+
+    /** Every card a player can name for three of a kind; nobody holds an Exploding Kitten. */
+    private static List<CardType> nameableCards() {
+        return Arrays.stream(CardType.values())
+                .filter(type -> type != CardType.EXPLODING_KITTEN)
+                .collect(Collectors.toUnmodifiableList());
+    }
+
     private boolean requestCatPair(int handIndex) {
         if (!(view instanceof CatPairViewPort) || !(actions instanceof CommandPlayActions)) {
             return false;
@@ -233,26 +393,26 @@ public final class GamePlayController {
         CatPairViewPort choiceView = (CatPairViewPort) view;
         choiceView.requestSecondCard(handIndex, matchingIndices, secondIndex -> {
             if (matchingIndices.contains(secondIndex)) {
-                chooseCatPairTarget(snapshot, handIndex, secondIndex);
+                chooseCatPairTarget(snapshot, handIndex, secondIndex, choiceView::requestTargetPlayer);
             }
         });
         return true;
     }
 
-    private void chooseCatPairTarget(GameSnapshot snapshot, int firstIndex, int secondIndex) {
-        CatPairViewPort choiceView = (CatPairViewPort) view;
+    private void chooseCatPairTarget(GameSnapshot snapshot, int firstIndex, int secondIndex,
+                                     Function<List<PlayerSummary>, OptionalInt> chooseTarget) {
         List<PlayerSummary> targets = eligibleTargets(snapshot);
         if (targets.isEmpty()) {
             showPlayFailure(PlayFailure.TARGET_HAND_EMPTY);
             return;
         }
-        OptionalInt target = choiceView.requestTargetPlayer(targets);
+        OptionalInt target = chooseTarget.apply(targets);
         if (target.isEmpty() || !includesSeat(targets, target.getAsInt())) {
             return;
         }
         CommandPlayActions commandActions = (CommandPlayActions) actions;
         PlayCommand command = PlayCommand.pair(firstIndex, secondIndex, target.getAsInt());
-        presentPlayResult(snapshot.getCurrentPlayerIndex(), commandActions.playCard(command));
+        presentPlayResult(snapshot.getCurrentPlayerIndex(), settleNope(commandActions.playCard(command)));
     }
 
     private static boolean includesSeat(List<PlayerSummary> targets, int seat) {

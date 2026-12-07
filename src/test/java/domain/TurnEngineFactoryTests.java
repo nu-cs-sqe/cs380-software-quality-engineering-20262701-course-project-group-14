@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
@@ -201,6 +202,8 @@ public class TurnEngineFactoryTests {
         assertEquals(1, actions.getSnapshot().getDiscardPileSize());
         assertSame(first, state.getCurrentPlayer());
         assertEquals(4, deck.size());
+
+        // With zero chosen at each shuffle step, the original top card moves to the bottom.
         assertEquals(
                 List.of(skip, favor, seeTheFuture, attack),
                 deck.peekTop(4)
@@ -290,6 +293,58 @@ public class TurnEngineFactoryTests {
         NullPointerException exception = assertThrows(NullPointerException.class,
                 () -> TurnEngineFactory.create(state, null));
         assertEquals("Random source must not be null.", exception.getMessage());
+    }
+
+    @Test
+    public void Create_WithCatTax_TakesRandomCardFromPlayerWithMostCards() {
+        Player first = playerWith("Player 1", CardType.CAT_TAX, CardType.SKIP);
+        Player second = playerWith("Player 2", CardType.ATTACK, CardType.DEFUSE, CardType.SHUFFLE);
+        Player third = playerWith("Player 3", CardType.FAVOR);
+        GameState state = new GameState(List.of(first, second, third), emptyDeck());
+        TurnActions actions = TurnEngineFactory.create(state, bound -> 1);
+
+        PlayResult result = actions.playCard(0);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(List.of(CardType.DEFUSE), result.getRevealedCards());
+        assertEquals(List.of(CardType.SKIP, CardType.DEFUSE), typesOf(first));
+        assertEquals(List.of(CardType.ATTACK, CardType.SHUFFLE), typesOf(second));
+        assertEquals(List.of(CardType.FAVOR), typesOf(third));
+        assertEquals(1, actions.getSnapshot().getDiscardPileSize());
+        assertSame(first, state.getCurrentPlayer());
+    }
+
+    @Test
+    public void Create_WithCatTaxAndNoRicherPlayer_RejectsAndKeepsHands() {
+        Player first = playerWith("Player 1", CardType.CAT_TAX, CardType.SKIP);
+        Player second = playerWith("Player 2", CardType.ATTACK);
+        GameState state = new GameState(List.of(first, second), emptyDeck());
+        TurnActions actions = TurnEngineFactory.create(state, bound -> 0);
+
+        PlayResult result = actions.playCard(0);
+
+        assertEquals(PlayStatus.REJECTED, result.getStatus());
+        assertEquals(PlayFailure.PRECONDITION_NOT_MET, result.getFailure());
+        assertEquals(List.of(CardType.CAT_TAX, CardType.SKIP), typesOf(first));
+        assertEquals(List.of(CardType.ATTACK), typesOf(second));
+        assertEquals(0, actions.getSnapshot().getDiscardPileSize());
+        assertSame(first, state.getCurrentPlayer());
+    }
+
+    private static Player playerWith(String name, CardType... types) {
+        Player player = new Player(name);
+        for (CardType type : types) {
+            player.addCard(new Card(type));
+        }
+        return player;
+    }
+
+    private static List<CardType> typesOf(Player player) {
+        List<CardType> types = new ArrayList<>();
+        for (Card card : player.getHand()) {
+            types.add(card.getType());
+        }
+        return types;
     }
 
     private static Deck emptyDeck() {

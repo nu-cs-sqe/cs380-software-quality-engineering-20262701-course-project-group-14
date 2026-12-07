@@ -237,6 +237,78 @@ public class GamePlayControllerTests {
     }
 
     @Test
+    public void HandlePlay_ShuffleAfterSeeTheFuture_ClearsPreviousPreview() {
+        Player first = new Player("Player 1");
+        Player second = new Player("Player 2");
+        first.addCard(new Card(CardType.SEE_THE_FUTURE));
+        first.addCard(new Card(CardType.SHUFFLE));
+
+        Deck deck = new Deck();
+        for (CardType type : CardType.values()) {
+            deck.removeCards(type, deck.countOf(type));
+        }
+        deck.addCards(List.of(
+                new Card(CardType.ATTACK),
+                new Card(CardType.SKIP),
+                new Card(CardType.FAVOR)
+        ));
+
+        GameState state = new GameState(List.of(first, second), deck);
+        RecordingView view = new RecordingView();
+        GamePlayController controller = new GamePlayController(
+                TurnEngineFactory.create(state),
+                view
+        );
+
+        controller.handlePlayCard(0);
+
+        assertEquals(
+                List.of(CardType.ATTACK, CardType.SKIP, CardType.FAVOR),
+                view.futureCards
+        );
+
+        controller.handlePlayCard(0);
+
+        assertEquals(2, view.futureCardsCalls);
+        assertEquals(List.of(), view.futureCards);
+        assertSame(first, state.getCurrentPlayer());
+        assertEquals("shuffle.success", view.messageKey);
+    }
+
+    @Test
+    public void HandlePlay_RejectedShuffle_DoesNotClearPreviousPreview() {
+        GameSnapshot snapshot = handSnapshot(CardType.SHUFFLE);
+        StubActions actions = new StubActions(snapshot);
+        actions.playResult = PlayResult.rejected(PlayFailure.CARD_NOT_PLAYABLE);
+        RecordingView view = new RecordingView();
+        view.futureCards = List.of(CardType.ATTACK, CardType.SKIP);
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(0, view.futureCardsCalls);
+        assertEquals(List.of(CardType.ATTACK, CardType.SKIP), view.futureCards);
+        assertEquals("play.card-not-playable", view.messageKey);
+        assertEquals(1, view.renderCalls);
+    }
+
+    @Test
+    public void HandlePlay_ShuffleCancelledByNope_DoesNotClearPreviousPreview() {
+        GameSnapshot snapshot = handSnapshot(CardType.SHUFFLE);
+        StubActions actions = new StubActions(snapshot);
+        actions.playResult = PlayResult.cancelledByNope();
+        RecordingView view = new RecordingView();
+        view.futureCards = List.of(CardType.ATTACK, CardType.SKIP);
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(0, view.futureCardsCalls);
+        assertEquals(List.of(CardType.ATTACK, CardType.SKIP), view.futureCards);
+        assertEquals(1, view.renderCalls);
+    }
+
+    @Test
     public void HandlePlay_TurnEnded_RendersWithoutFailureMessage() {
         GameSnapshot snapshot = createSnapshot(7);
         StubActions actions = new StubActions(snapshot);
@@ -920,6 +992,61 @@ public class GamePlayControllerTests {
         assertEquals(1, actions.playedHandIndex);
         assertEquals("play.invalid-hand-index", view.messageKey);
         assertEquals(0, view.futureCardsCalls);
+        assertEquals(1, view.renderCalls);
+    }
+
+    @Test
+    public void HandlePlay_CatTaxCollected_ShowsCollectedMessage() {
+        StubActions actions = new StubActions(handSnapshot(CardType.CAT_TAX));
+        actions.playResult = PlayResult.continueTurn(List.of(CardType.DEFUSE));
+        RecordingView view = new RecordingView();
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(0, actions.playedHandIndex);
+        assertEquals("cattax.collected", view.messageKey);
+        assertEquals(0, view.futureCardsCalls);
+        assertEquals(1, view.renderCalls);
+    }
+
+    @Test
+    public void HandlePlay_CatTaxWithoutPayer_ShowsNoPayerMessage() {
+        StubActions actions = new StubActions(handSnapshot(CardType.CAT_TAX));
+        actions.playResult = PlayResult.rejected(PlayFailure.PRECONDITION_NOT_MET);
+        RecordingView view = new RecordingView();
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals("cattax.no-payer", view.messageKey);
+        assertEquals(1, view.renderCalls);
+    }
+
+    @Test
+    public void HandlePlay_CatTaxAfterGameOver_ShowsGameOverMessage() {
+        StubActions actions = new StubActions(handSnapshot(CardType.CAT_TAX));
+        actions.playResult = PlayResult.rejected(PlayFailure.GAME_OVER);
+        RecordingView view = new RecordingView();
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals("game.over", view.messageKey);
+        assertEquals(1, view.renderCalls);
+    }
+
+    @Test
+    public void HandlePlay_IndexAtHandSizeWithCatTax_ShowsInvalidIndexOnly() {
+        StubActions actions = new StubActions(handSnapshot(CardType.CAT_TAX));
+        actions.playResult = PlayResult.rejected(PlayFailure.INVALID_HAND_INDEX);
+        RecordingView view = new RecordingView();
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(1);
+
+        assertEquals(1, actions.playedHandIndex);
+        assertEquals("play.invalid-hand-index", view.messageKey);
         assertEquals(1, view.renderCalls);
     }
 

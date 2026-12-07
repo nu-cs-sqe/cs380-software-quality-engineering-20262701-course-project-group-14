@@ -57,7 +57,8 @@ In every successful play:
 - Cards below the first three positions remain in their original order.
 
 ## Nope
-The following describes the proposed interaction; Nope is not implemented yet. The following describes the proposed interaction; Nope is not implemented yet.
+Nope is implemented in the game. The following Time Reversal interaction still
+needs to be verified with the integrated Nope flow:
 Time Reversal can be Noped like other action cards. The played Time Reversal
 remains in the discard pile, but the draw pile is not reversed and no cards are
 shown. If an even number of Nope cards restores the effect, Time Reversal

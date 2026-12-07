@@ -380,4 +380,84 @@ public class GameSnapshotTests {
 
         assertEquals(OptionalInt.empty(), snapshot.getPendingFavorTargetIndex());
     }
+
+    // GSP-38
+    @Test
+    public void WithPendingNopeRoundOfOneSeat_ReturnsThatResponder() {
+        GameSnapshot snapshot = GameSnapshot.create(
+                "Player 1",
+                List.of(CardType.SHUFFLE),
+                10,
+                1,
+                2,
+                TurnPhase.AWAITING_NOPE
+        ).withPendingNopeRound(List.of(1));
+
+        assertEquals(OptionalInt.of(1), snapshot.getNopeResponderIndex());
+        assertEquals(OptionalInt.empty(), snapshot.getPendingFavorTargetIndex());
+        assertEquals(TurnPhase.AWAITING_NOPE, snapshot.getPhase());
+        assertEquals(List.of(CardType.SHUFFLE), snapshot.getCurrentPlayerHand());
+    }
+
+    // GSP-39
+    @Test
+    public void Create_WithoutNopeDetails_HasNoNopeResponder() {
+        GameSnapshot snapshot = GameSnapshot.create(
+                "Player 1",
+                List.of(CardType.ATTACK),
+                10,
+                0,
+                2,
+                TurnPhase.ACTIONS_ALLOWED
+        );
+
+        assertEquals(OptionalInt.empty(), snapshot.getNopeResponderIndex());
+    }
+
+    // GSP-40
+    @Test
+    public void WithPendingNopeRound_ReturnsTheRoundAndItsFirstResponder() {
+        GameSnapshot snapshot = GameSnapshot.create(
+                "Player 1",
+                List.of(CardType.SHUFFLE),
+                10,
+                1,
+                3,
+                TurnPhase.AWAITING_NOPE
+        ).withPendingNopeRound(List.of(2, 0));
+
+        assertEquals(List.of(2, 0), snapshot.getNopeRound());
+        assertEquals(OptionalInt.of(2), snapshot.getNopeResponderIndex());
+    }
+
+    // GSP-41
+    @Test
+    public void Create_WithoutNopeDetails_HasAnEmptyNopeRound() {
+        GameSnapshot snapshot = GameSnapshot.create(
+                "Player 1",
+                List.of(CardType.ATTACK),
+                10,
+                0,
+                2,
+                TurnPhase.ACTIONS_ALLOWED
+        );
+
+        assertEquals(List.of(), snapshot.getNopeRound());
+    }
+
+    // GSP-42
+    @Test
+    public void WithEmptyPendingNopeRound_HasNoNopeResponder() {
+        GameSnapshot snapshot = GameSnapshot.create(
+                "Player 1",
+                List.of(CardType.SHUFFLE),
+                10,
+                1,
+                2,
+                TurnPhase.ACTIONS_ALLOWED
+        ).withPendingNopeRound(List.of());
+
+        assertEquals(List.of(), snapshot.getNopeRound());
+        assertEquals(OptionalInt.empty(), snapshot.getNopeResponderIndex());
+    }
 }

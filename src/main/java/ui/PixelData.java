@@ -512,6 +512,20 @@ final class PixelData {
         "...........",
     };
 
+    static final String[] ICON_COIN = {
+        "...ccccc...",
+        "..c.....c..",
+        ".c...c...c.",
+        ".c..ccc..c.",
+        ".c..c....c.",
+        ".c...cc..c.",
+        ".c.....c.c.",
+        ".c..ccc..c.",
+        ".c...c...c.",
+        "..c.....c..",
+        "...ccccc...",
+    };
+
     static final String[] ICON_GIFT = {
         "..ccc.ccc..",
         ".c...c...c.",
