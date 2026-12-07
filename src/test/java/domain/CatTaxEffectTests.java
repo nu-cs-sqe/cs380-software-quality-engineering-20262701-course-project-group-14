@@ -202,7 +202,7 @@ public class CatTaxEffectTests {
         assertEquals(1, deck.size());
         assertSame(topCard, deck.drawCard());
         assertFalse(outcome.endsTurn());
-        assertTrue(outcome.getRevealedCards().isEmpty());
+        assertEquals(List.of(CardType.DEFUSE), outcome.getRevealedCards());
     }
 
     // CT-13

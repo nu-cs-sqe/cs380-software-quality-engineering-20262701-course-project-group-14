@@ -29,6 +29,7 @@ public final class TurnEngineFactory {
                         CardType.ATTACK, new AttackEffect(),
                         CardType.SKIP, new SkipEffect(),
                         CardType.SEE_THE_FUTURE, new SeeTheFutureEffect(),
+                        CardType.CAT_TAX, new CatTaxEffect(checkedState.getPlayers(), random),
                         CardType.SNIFF_TEST, new SniffTestEffect()
                 ),
                 random
