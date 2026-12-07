@@ -305,6 +305,21 @@ public class GamePlayControllerNopeTests {
                 "message:favor.no-cards", "render:Ada"), view.events);
     }
 
+    // GPC-NP-19
+    @Test
+    public void HandlePlay_WhenCatTaxPlayerAlsoSpendsANope_StillShowsCollected() {
+        NopeView view = new NopeView(1, 0);
+        Player ada = player("Ada", CardType.CAT_TAX, CardType.NOPE, CardType.SKIP);
+        Player bo = player("Bo", CardType.NOPE, CardType.ATTACK, CardType.SHUFFLE, CardType.FAVOR);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "nope:[Bo]:Ada:CAT_TAX", "nope:[Ada]:Bo:NOPE",
+                "message:cattax.collected", "render:Ada"), view.events);
+        assertEquals(List.of(CardType.SKIP, CardType.ATTACK), typesOf(ada));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {

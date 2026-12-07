@@ -123,7 +123,7 @@ play, so it can explain a successful tax or why no one can pay.
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
-| GPC-CT-01 | The current hand is `[CAT_TAX]`; `playCard` returns `CONTINUE_TURN`. | Click hand index `0`. | Shows `cattax.collected`, shows no preview, and renders the latest snapshot. | :white_check_mark: |
+| GPC-CT-01 | The current hand is `[CAT_TAX]`; `playCard` returns `CONTINUE_TURN` reporting the collected `[DEFUSE]`. | Click hand index `0`. | Shows `cattax.collected`, shows no preview, and renders the latest snapshot. | :white_check_mark: |
 | GPC-CT-02 | The current hand is `[CAT_TAX]`; `playCard` rejects with `PRECONDITION_NOT_MET`. | Click hand index `0`. | Shows `cattax.no-payer` instead of the generic precondition message, and renders. | :white_check_mark: |
 | GPC-CT-03 | The current hand is `[CAT_TAX]`; `playCard` rejects with `GAME_OVER`. | Click hand index `0`. | Shows the usual failure message `game.over`, and renders. | :white_check_mark: |
 | GPC-CT-04 | The current hand is `[CAT_TAX]` (size `1`); `playCard` rejects with `INVALID_HAND_INDEX`. | Click hand index `1`, equal to the hand size. | Does not read past the hand; shows only `play.invalid-hand-index` and renders. | :white_check_mark: |
@@ -269,3 +269,4 @@ shown is the newest discard: the played card first, then the latest Nope.
 | GPC-NP-16 | Ada drew a Kitten and closed the Defuse placement, so the Defuse is pending; she holds `[DEFUSE, NOPE]`. | `handlePlayCard(1)` (the Nope) | Shows the usual `play.defuse-required`, not `nope.not-now`. | :white_check_mark: |
 | GPC-NP-17 | Three players; Ada holds `[CAT_TAX, SKIP]`; Bo holds `[NOPE, ATTACK]`; Cy holds `[NOPE]`; the view picks Bo, then Cy. | `handlePlayCard(0)` | After two Nopes Bo has no more cards than Ada, so nobody pays: shows `cattax.no-payer`, not `cattax.collected`. | :white_check_mark: |
 | GPC-NP-18 | Ada holds `[FAVOR, NOPE]` and picks Bo, whose only card is a Nope; the view picks Bo, then Ada. | `handlePlayCard(0)` | The Favor runs after two Nopes, but Bo has no cards left: shows `favor.no-cards` and asks for no gift. | :white_check_mark: |
+| GPC-NP-19 | Ada holds `[CAT_TAX, NOPE, SKIP]`; Bo holds `[NOPE, ATTACK, SHUFFLE, FAVOR]`; the view picks Bo, then Ada. | `handlePlayCard(0)` | Ada spends her own Nope, and Bo still has more cards, so Cat Tax collects one: shows `cattax.collected`. | :white_check_mark: |
