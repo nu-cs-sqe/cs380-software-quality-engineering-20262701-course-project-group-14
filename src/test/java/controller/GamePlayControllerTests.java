@@ -292,6 +292,22 @@ public class GamePlayControllerTests {
     }
 
     @Test
+    public void HandlePlay_ShuffleCancelledByNope_DoesNotClearPreviousPreview() {
+        GameSnapshot snapshot = handSnapshot(CardType.SHUFFLE);
+        StubActions actions = new StubActions(snapshot);
+        actions.playResult = PlayResult.cancelledByNope();
+        RecordingView view = new RecordingView();
+        view.futureCards = List.of(CardType.ATTACK, CardType.SKIP);
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(0, view.futureCardsCalls);
+        assertEquals(List.of(CardType.ATTACK, CardType.SKIP), view.futureCards);
+        assertEquals(1, view.renderCalls);
+    }
+
+    @Test
     public void HandlePlay_TurnEnded_RendersWithoutFailureMessage() {
         GameSnapshot snapshot = createSnapshot(7);
         StubActions actions = new StubActions(snapshot);
