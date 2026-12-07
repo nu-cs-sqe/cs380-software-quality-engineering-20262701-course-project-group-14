@@ -54,7 +54,8 @@ final class NopeDialog {
             });
             buttons.getChildren().add(play);
         }
-        buttons.getChildren().add(button(Texts.get("nope.pass"), "nope-pass", stage));
+        Button nobody = button(Texts.get("nope.pass"), "nope-pass", stage);
+        buttons.getChildren().add(nobody);
 
         VBox root = new VBox(14, header, prompt, buttons);
         root.getStyleClass().add("dialog-root");
@@ -77,6 +78,8 @@ final class NopeDialog {
         stage.setTitle(Texts.get("nope.window"));
         stage.setScene(scene);
         stage.setOnShown(event -> {
+            // Focus "Nobody" so a stray Space key never plays a Nope by accident.
+            nobody.requestFocus();
             if (owner != null) {
                 stage.setX(owner.getX() + (owner.getWidth() - stage.getWidth()) / 2);
                 stage.setY(owner.getY() + (owner.getHeight() - stage.getHeight()) / 2);

@@ -218,6 +218,8 @@ public final class GamePlayView extends StackPane
     private List<CardType> hand = List.of();
     private List<CardType> futureCards = List.of();
     private final List<CardType> recentDiscards = new ArrayList<>();
+    /** Nopes played while the latest card waited for answers; they are discarded on top of it. */
+    private int nopesDuringPlay;
     private boolean danger;
     private boolean turnActionsDisabled;
     private boolean waitingForGift;
@@ -576,11 +578,22 @@ public final class GamePlayView extends StackPane
     @Override
     public OptionalInt requestNope(List<PlayerSummary> holders, PlayerSummary cardPlayer, CardType card) {
         Window window = getScene() == null ? null : getScene().getWindow();
+        // Other players look at the screen now, so hide the current player's hand and peeked cards.
+        boolean handShown = handFanPane.isVisible();
+        boolean futureShown = futureOverlay.isVisible();
+        handFanPane.setVisible(false);
+        futureOverlay.setVisible(false);
         dimOverlay.setVisible(true);
         try {
-            return NopeDialog.ask(window, stylesheetUrl, holders, cardPlayer.getName(), card);
+            OptionalInt seat = NopeDialog.ask(window, stylesheetUrl, holders, cardPlayer.getName(), card);
+            if (seat.isPresent()) {
+                nopesDuringPlay++;
+            }
+            return seat;
         } finally {
             dimOverlay.setVisible(false);
+            handFanPane.setVisible(handShown);
+            futureOverlay.setVisible(futureShown);
         }
     }
 
@@ -1725,11 +1738,12 @@ public final class GamePlayView extends StackPane
         double startX = handFanPane.getLayoutX() + source.getLayoutX() + source.getTranslateX();
         double startY = handFanPane.getLayoutY() + source.getLayoutY() + source.getTranslateY();
         double angle = source.getRotate();
+        nopesDuringPlay = 0;
         submit.run();
-        int discarded = discardSize - previousDiscardSize;
-        if (discarded == 1 || (discarded == 2 && type.isCatCard())) {
+        int played = discardSize - previousDiscardSize - nopesDuringPlay;
+        if (played == 1 || (played == 2 && type.isCatCard())) {
             narratePlay(actor, type, info, chronicleMark);
-            showPlayedCards(previousDiscards, type, discarded);
+            showPlayedCards(previousDiscards, type, played, nopesDuringPlay);
             launchPlayCardFlight(info, startX, startY, angle);
         }
     }
@@ -1755,10 +1769,11 @@ public final class GamePlayView extends StackPane
         layoutStage();
     }
 
-    private void showPlayedCards(List<CardType> previousDiscards, CardType type, int count) {
+    private void showPlayedCards(List<CardType> previousDiscards, CardType type, int count, int nopes) {
         recentDiscards.clear();
         recentDiscards.addAll(previousDiscards);
         recentDiscards.addAll(Collections.nCopies(count, type));
+        recentDiscards.addAll(Collections.nCopies(nopes, CardType.NOPE));
         int excess = recentDiscards.size() - DISPLAYED_DISCARDS;
         if (excess > 0) {
             recentDiscards.subList(0, excess).clear();

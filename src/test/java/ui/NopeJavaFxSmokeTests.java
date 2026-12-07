@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import javafx.application.Platform;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.input.KeyCode;
@@ -22,6 +23,7 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @EnabledIfEnvironmentVariable(named = "CS380_RUN_JAVAFX_SMOKE", matches = "1")
 class NopeJavaFxSmokeTests {
@@ -42,10 +44,18 @@ class NopeJavaFxSmokeTests {
             try {
                 stage.show();
                 MainApp.showGameplay(scene, state);
-                Platform.runLater(() -> ((Button) dialog(stage).getRoot().lookup(".nope-play-1")).fire());
+                List<Boolean> seenWhileAsking = new ArrayList<>();
+                Platform.runLater(() -> {
+                    Scene question = dialog(stage);
+                    seenWhileAsking.add(shown(scene.lookup("#hand-card-0")));
+                    seenWhileAsking.add(question.getFocusOwner().getStyleClass().contains("nope-pass"));
+                    ((Button) question.getRoot().lookup(".nope-play-1")).fire();
+                });
 
                 ((Button) scene.lookup("#hand-card-0")).fire();
 
+                assertEquals(List.of(false, true), seenWhileAsking, "Hand hidden and Nobody focused.");
+                assertTrue(shown(scene.lookup("#hand-card-0")), "The hand is shown again.");
                 assertEquals(List.of(CardType.SHUFFLE), typesOf(ada));
                 assertEquals(List.of(CardType.ATTACK), typesOf(bo));
                 assertSame(ada, state.getCurrentPlayer());
@@ -78,6 +88,15 @@ class NopeJavaFxSmokeTests {
                 stage.close();
             }
         });
+    }
+
+    private static boolean shown(Node node) {
+        for (Node current = node; current != null; current = current.getParent()) {
+            if (!current.isVisible()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static Scene dialog(Stage owner) {
