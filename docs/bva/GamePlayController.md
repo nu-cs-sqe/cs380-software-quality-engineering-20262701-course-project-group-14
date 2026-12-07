@@ -28,8 +28,9 @@
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
-| GPC-10 | The current card is neither See the Future nor Shuffle; `playCard` returns `CONTINUE_TURN` without revealed cards. | Valid index | Delegates the exact index, does not show future cards, and renders the latest snapshot. | :white_check_mark: |
+| GPC-10 | The current card is neither See the Future, Time Reversal nor Shuffle; `playCard` returns `CONTINUE_TURN` without revealed cards. | Valid index | Delegates the exact index, does not show future cards, and renders the latest snapshot. | :white_check_mark: |
 | GPC-STF-01 | The current hand contains See the Future; the deck is empty and `playCard` returns `CONTINUE_TURN` without revealed cards. | The See the Future hand index | Shows `draw.empty-deck`, does not show future cards, and renders the latest snapshot. | :white_check_mark: |
+| GPC-TR-01 | The current hand contains Time Reversal; the deck is empty and `playCard` returns `CONTINUE_TURN` without revealed cards. | The Time Reversal hand index | Shows `draw.empty-deck`, does not show future cards, and renders the latest snapshot. | :white_check_mark: |
 | GPC-SH-01 | A See the Future preview is visible; the current player holds Shuffle. | Play Shuffle successfully. | Clears the previous preview, shows `shuffle.success`, and renders the latest snapshot. | :white_check_mark: |
 | GPC-SH-02 | A See the Future preview is visible; the current player holds Shuffle. | Shuffle is rejected. | Does not clear the previous preview; shows the appropriate failure message and renders. | :white_check_mark: |
 | GPC-SH-03 | A See the Future preview is visible; the current player holds Shuffle. | Shuffle is cancelled by Nope. | Does not clear the previous preview and renders the latest snapshot. | :white_check_mark: |
