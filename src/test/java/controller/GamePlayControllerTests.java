@@ -275,6 +275,23 @@ public class GamePlayControllerTests {
     }
 
     @Test
+    public void HandlePlay_RejectedShuffle_DoesNotClearPreviousPreview() {
+        GameSnapshot snapshot = handSnapshot(CardType.SHUFFLE);
+        StubActions actions = new StubActions(snapshot);
+        actions.playResult = PlayResult.rejected(PlayFailure.CARD_NOT_PLAYABLE);
+        RecordingView view = new RecordingView();
+        view.futureCards = List.of(CardType.ATTACK, CardType.SKIP);
+        GamePlayController controller = new GamePlayController(actions, view);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(0, view.futureCardsCalls);
+        assertEquals(List.of(CardType.ATTACK, CardType.SKIP), view.futureCards);
+        assertEquals("play.card-not-playable", view.messageKey);
+        assertEquals(1, view.renderCalls);
+    }
+
+    @Test
     public void HandlePlay_TurnEnded_RendersWithoutFailureMessage() {
         GameSnapshot snapshot = createSnapshot(7);
         StubActions actions = new StubActions(snapshot);
