@@ -29,6 +29,15 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
    next player presses Ready, so pass the computer before pressing it.
 4. Drawing an Exploding Kitten eliminates you unless you hold a Defuse: then
    you choose where the Kitten goes back into the draw pile.
+5. **Playing a Nope:** when someone plays an action card or a combo and
+   another player holds a Nope, one question lists everyone who holds one:
+   click **<name>: Nope!**, or **Nobody** (Esc also means nobody). After a
+   Nope, a new question asks the others, including the player who played the
+   card, whether to answer it with their own Nope. An odd number of Nopes
+   cancels the card; it stays in the discard pile and the turn continues. On
+   this shared screen the question shows who holds a Nope; the player who
+   played the card is never asked about their own card.
+   Rules and BVA: `docs/bva/NopeWindow.md`.
 
 ## Cards
 | Card | Effect | Status |
@@ -38,11 +47,12 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
 | Attack | Ends your turn without drawing; the next player takes two turns. | Done |
 | Skip | Ends your turn without drawing. | Done |
 | Cat Cards (5 kinds) | Play two matching Cat Cards to take a random card from another player. | Done |
-| Sniff Test (original) | See below. | Done; number of copies in the deck to be decided by the team |
-| Cat Tax (original) | The other active player with the most cards gives you one random card; see `docs/design/original-card-cat-tax.md`. | Card effect done; not in the deck yet |
+| Sniff Test (original) | See below. | Done; 4 copies are added to the draw pile at setup |
+| Cat Tax (original) | The other active player with the most cards gives you one random card; see `docs/design/original-card-cat-tax.md`. | Done; 4 copies are added to the draw pile at setup |
 | See the Future | Privately look at the top three cards of the draw pile. | Done |
 | Shuffle | Shuffle the draw pile. | Done |
-| Favor, Nope | Original Edition rules. | Not implemented yet; shown as SOON in the hand |
+| Favor | Choose another player; they give you one card of their choice. | Done |
+| Nope | Cancel another player's action card or combo; a Nope can cancel a Nope. Not for Exploding Kittens or Defuse. | Done; see "Playing a Nope" below |
 
 ## Win Conditions
 - **Last cat standing** (Original Edition): the last player who has not
@@ -52,6 +62,21 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
 
 Whichever condition is met first ends the game. The rules are in
 `docs/requirements/game-rules.md`.
+
+## Special Combos
+- **Three of a kind** (Original Edition): play any three cards with the same
+  title, pick another player and name a card. If they have that card, they
+  must give one to you; otherwise you get nothing. The cards' own effects are
+  ignored and your turn continues. In the game, click one of the cards: the
+  other cards with that title light up. Click them to add them (click again to
+  remove one), then click the raised card or press Enter; Esc cancels. With
+  three or more Cat Cards of one kind, picking two plays a pair. BVA:
+  `docs/bva/ThreeOfAKind.md`.
+- **Pair**: two matching Cat Cards steal a random card (see Cards). The
+  rulebook also allows a pair of any two cards with the same title; we keep
+  pairs to Cat Cards.
+- "Five different cards" is not part of the 2022 Original Edition rulebook,
+  so the game does not offer it.
 
 ## Original Card: Sniff Test
 The current player sniffs the top card of the draw pile. If it is an Exploding
@@ -64,6 +89,7 @@ Design notes: `docs/design/original-card-sniff-test.md`.
 |---|---|---|
 | `./gradlew test` | Unit and integration tests | `build/reports/tests/test/index.html` |
 | `CS380_RUN_JAVAFX_SMOKE=1 ./gradlew test` | Also runs the JavaFX smoke tests (opens real windows) | same |
+| `./gradlew runFixed --args="<game> [language]"` | Opens the game on a fixed game for manual checks: `defuse`, `sniff`, `cards`, `defuse-master` | `docs/testing/fixed-games.md` |
 | `./gradlew jacocoTestReport` | Code coverage | `build/reports/jacoco/test/html/index.html` |
 | `./gradlew pitest` | Mutation testing of `domain`, `controller` and `localization` | `build/reports/pitest/index.html` |
 | `./gradlew build` | Everything CI runs on pull requests | — |
@@ -99,13 +125,11 @@ English (default) and Simplified Chinese, chosen on the setup screen. See
   is unreachable, because every `DefuseResult` value has its own case. It
   throws `IllegalStateException` as a guard for new enum values.
 - `GamePlayController`: the play failure switch does not handle
-  `PlayFailure.NOPE_NOT_FOUND` yet. For this value the `default` branch is
-  reachable and throws `IllegalStateException`. No code on `main` returns it
-  yet, so the tests do not cover this branch. It gets a case when Nope is
-  implemented. The draw status switch's `default` branch is unreachable,
+  `PlayFailure.NOPE_NOT_FOUND`. For this value the `default` branch is
+  reachable and throws `IllegalStateException`, but the engine never returns
+  it: only players who hold a Nope are asked, so the tests do not cover this
+  branch. The draw status switch's `default` branch is unreachable,
   because every `DrawStatus` value has its own case.
-- `NopeDecision`: the contract for Nope, which is not implemented yet. It
-  is covered once Nope is implemented.
 ### Mutation Testing
 - PIT targets `domain`, `controller` and `localization`; enums without
   behavior are excluded (see `build.gradle.kts`).

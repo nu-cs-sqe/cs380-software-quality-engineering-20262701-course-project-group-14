@@ -7,13 +7,13 @@ import java.util.Set;
 import javafx.scene.image.WritableImage;
 
 /**
- * Everything the view knows about the 14 card types: display name, role colour,
+ * Everything the view knows about each card type: display name, role colour,
  * effect text and icon, rendered as tactile parchment-and-brass tavern cards.
  */
 final class CardCatalog {
 
     enum Icon {
-        BOMB, SCISSORS, CLAW, SKIP, GIFT, SHUFFLE, EYE, NOPE, PAW,
+        BOMB, SCISSORS, CLAW, SKIP, GIFT, SHUFFLE, EYE, NOPE, PAW, COIN,
         CAT_TACO, CAT_MELON, CAT_POTATO, CAT_BEARD, CAT_RAINBOW
     }
 
@@ -56,7 +56,7 @@ final class CardCatalog {
     }
 
     // Cards whose effects are not registered in TurnEngineFactory yet.
-    static final Set<String> NOT_WIRED_YET = Set.of("NOPE");
+    static final Set<String> NOT_WIRED_YET = Set.of();
     // Cards that are never played from the hand; the engine uses them automatically.
     static final Set<String> AUTOMATIC = Set.of("DEFUSE", "EXPLODINGKITTEN");
 
@@ -73,6 +73,7 @@ final class CardCatalog {
         add("SEE_THE_FUTURE", "DECK", GameTheme.ROLE_FUTURE, Icon.EYE);
         add("NOPE", "PLAYER", GameTheme.ROLE_NOPE, Icon.NOPE);
         add("SNIFF_TEST", "DECK", GameTheme.ROLE_SNIFF, Icon.PAW);
+        add("CAT_TAX", "PLAYER", GameTheme.ROLE_TAX, Icon.COIN);
         addCat("TACOCAT", Icon.CAT_TACO);
         addCat("CATTERMELON", Icon.CAT_MELON);
         addCat("HAIRY_POTATO_CAT", Icon.CAT_POTATO);
@@ -302,6 +303,8 @@ final class CardCatalog {
                 return PixelData.ICON_NOPE;
             case PAW:
                 return PixelData.ICON_PAW;
+            case COIN:
+                return PixelData.ICON_COIN;
             default:
                 return PixelData.HEAD_OPEN;
         }

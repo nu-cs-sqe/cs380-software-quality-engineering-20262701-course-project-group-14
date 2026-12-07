@@ -41,6 +41,15 @@ application {
     mainClass.set("ui.MainApp")
 }
 
+// Starts the game window on a fixed game for manual checks (docs/testing/fixed-games.md):
+// ./gradlew runFixed --args="<game> [language]"
+tasks.register<JavaExec>("runFixed") {
+    group = "application"
+    description = "Starts the game on a fixed game: --args=\"<game> [language]\"."
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("ui.FixedGameLauncher")
+}
+
 checkstyle {
     toolVersion = "10.12.4"
     isIgnoreFailures = false

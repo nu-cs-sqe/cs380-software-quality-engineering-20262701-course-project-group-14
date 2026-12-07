@@ -28,7 +28,8 @@
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
-| GPC-10 | `playCard` returns `CONTINUE_TURN` without revealed cards. | Valid index | Delegates the exact index, does not show future cards, and renders the latest snapshot. | :white_check_mark: |
+| GPC-10 | The current card is not See the Future; `playCard` returns `CONTINUE_TURN` without revealed cards. | Valid index | Delegates the exact index, does not show future cards, and renders the latest snapshot. | :white_check_mark: |
+| GPC-STF-01 | The current hand contains See the Future; the deck is empty and `playCard` returns `CONTINUE_TURN` without revealed cards. | The See the Future hand index | Shows `draw.empty-deck`, does not show future cards, and renders the latest snapshot. | :white_check_mark: |
 | GPC-11 | `playCard` returns `CONTINUE_TURN` with revealed cards. | Valid index | Shows the revealed cards in order and renders the latest snapshot. | :white_check_mark: |
 | GPC-12 | `playCard` returns `TURN_ENDED`. | Valid index | Renders the latest snapshot without showing a failure message. | :white_check_mark: |
 | GPC-13 | `playCard` rejects with `INVALID_HAND_INDEX`. | Any index | Shows `play.invalid-hand-index` and renders. | :white_check_mark: |
@@ -115,6 +116,19 @@ moved to the bottom, so the "top of the deck" preview must not show it.
 | GPC-SN-04 | The current hand is `[SEE_THE_FUTURE]`; one card is left and `playCard` returns `CONTINUE_TURN` revealing `[EXPLODING_KITTEN]`. | Click hand index `0`. | Shows the preview `[EXPLODING_KITTEN]` as before and no Sniff Test message. | :white_check_mark: |
 | GPC-SN-05 | The current hand is `[SNIFF_TEST]` (size `1`); `playCard` rejects with `INVALID_HAND_INDEX`. | Click hand index `1`, equal to the hand size. | Does not read past the hand; shows only `play.invalid-hand-index` and renders. | :white_check_mark: |
 
+## Method under test: `handlePlayCard(int handIndex)` for Cat Tax
+
+Cat Tax has no choices: the engine picks the player who pays and the card.
+The controller reads the clicked card type from the snapshot taken before the
+play, so it can explain a successful tax or why no one can pay.
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GPC-CT-01 | The current hand is `[CAT_TAX]`; `playCard` returns `CONTINUE_TURN` reporting the collected `[DEFUSE]`. | Click hand index `0`. | Shows `cattax.collected`, shows no preview, and renders the latest snapshot. | :white_check_mark: |
+| GPC-CT-02 | The current hand is `[CAT_TAX]`; `playCard` rejects with `PRECONDITION_NOT_MET`. | Click hand index `0`. | Shows `cattax.no-payer` instead of the generic precondition message, and renders. | :white_check_mark: |
+| GPC-CT-03 | The current hand is `[CAT_TAX]`; `playCard` rejects with `GAME_OVER`. | Click hand index `0`. | Shows the usual failure message `game.over`, and renders. | :white_check_mark: |
+| GPC-CT-04 | The current hand is `[CAT_TAX]` (size `1`); `playCard` rejects with `INVALID_HAND_INDEX`. | Click hand index `1`, equal to the hand size. | Does not read past the hand; shows only `play.invalid-hand-index` and renders. | :white_check_mark: |
+
 ## Gameplay events after a winner is declared
 
 Controller unit tests cover these cases with a recording view and a real turn
@@ -189,3 +203,71 @@ current. GPC-FV-10 to GPC-FV-12 use a stub that returns the given result.
 | GPC-FV-19 | Same as GPC-FV-01. | Click hand index `1` (`SKIP`). | Opens no target chooser; plays Skip, renders Bo's turn and shows the handoff screen for `Bo`. | :white_check_mark: |
 | GPC-FV-20 | Same hands as GPC-FV-01; the engine rejects the targeted Favor with `INVALID_TARGET`. | Click `0` and choose seat `1`. | Shows `play.card-not-playable` and renders Ada's turn; no handoff screen or gift picker. | :white_check_mark: |
 | GPC-FV-21 | Same as GPC-FV-01; the view has the Favor chooser but no handoff screen. | Click `0`, choose seat `1`, then pick gift index `1`. | Asks Bo for the gift directly, without a handoff screen. Bo gives Tacocat, `favor.gift-given` is shown, and Ada's turn is rendered. | :white_check_mark: |
+
+## Method under test: `handlePlayCard(int handIndex)` for three of a kind
+
+When the clicked card has at least two other cards with the same title and the
+view implements `ThreeOfAKindViewPort`, the player picks the matching cards by
+hand (the view offers the other cards with that title). The number of cards
+decides the play: one non-cat card is a single play, two Cat Cards are a pair,
+and any three cards with the same title are three of a kind. For three of a
+kind the controller asks for a target among the other active players with cards
+and for a card name, then submits `PlayCommand.triple`. The engine checks the
+combo (`ThreeOfAKind.md`). These cases use the real engine from
+`TurnEngineFactory` and a recording view.
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GPC-T3-01 | Ada holds `[TACOCAT, SKIP, TACOCAT, TACOCAT]`; Bo holds `[ATTACK, DEFUSE]`; the view supports three of a kind. | Click index `0`, pick indices `2` and `3`, choose seat `1` and name `DEFUSE` | Offers candidates `[2, 3]`, then the target chooser with seat `1`, then the card names for Bo; submits `triple(0, 2, 3, 1, DEFUSE)`; shows `triple.received` and renders Ada with `[SKIP, DEFUSE]`. | :white_check_mark: |
+| GPC-T3-02 | Ada holds three Tacocats and `SKIP`; Bo holds `[ATTACK, DEFUSE]`. | Pick both other Tacocats, choose seat `1`, name `NOPE` | Submits the triple; shows `triple.missed`; Ada keeps only `[SKIP]` and Bo keeps both cards. | :white_check_mark: |
+| GPC-T3-03 | Ada holds three Tacocats. | Click index `1` and cancel the card selection (Esc) | Offers candidates `[0, 2]`, then asks nothing else, submits nothing and does not render again. | :white_check_mark: |
+| GPC-T3-04 | Ada holds three Tacocats; Bo holds `[DEFUSE]`. | Click index `0`, pick only index `2`, choose seat `1` | Two Cat Cards make a pair: submits `pair(0, 2, 1)` without asking for a name; Ada keeps the Tacocat at index `1` and takes Bo's Defuse. | :white_check_mark: |
+| GPC-T3-05 | Ada holds `[SKIP x3]` (not Cat Cards); Bo holds `[DEFUSE]`. | Click index `2` and confirm without picking another card | Plays the clicked Skip as a single card: the turn passes to Bo and Ada keeps two Skips. | :white_check_mark: |
+| GPC-T3-06 | Ada holds `[TACOCAT, SKIP, TACOCAT]`: only two Tacocats. | Click index `0` | Does not open the card selection; keeps the existing pair flow with candidate `[2]`. | :white_check_mark: |
+| GPC-T3-07 | Ada holds three Tacocats; Bo has no cards. | Pick both other Tacocats | Shows the existing rejection feedback (`TARGET_HAND_EMPTY`) without opening the target or name chooser; nothing is played. | :white_check_mark: |
+| GPC-T3-08 | Ada holds three Tacocats; Bo holds a card. | Pick both other Tacocats, then close the target chooser | Does not ask for a name and plays nothing. | :white_check_mark: |
+| GPC-T3-09 | As GPC-T3-08. | Pick both, choose seat `1`, then close the name chooser | Plays nothing; both hands are unchanged. | :white_check_mark: |
+| GPC-T3-10 | As GPC-T3-08. | Pick both, then return seat `0` (Ada herself, not offered) | Does not ask for a name and plays nothing. | :white_check_mark: |
+| GPC-T3-11 | As GPC-T3-08. | Pick both and choose seat `1` | The name chooser offers every card type in `CardType` order except `EXPLODING_KITTEN`, which no player can hold. | :white_check_mark: |
+| GPC-T3-12 | Ada holds three Tacocats; the view supports pairs but not three of a kind. | Click index `0` | Keeps the existing pair flow (candidates `[1, 2]`) without opening the card selection. | :white_check_mark: |
+| GPC-T3-13 | The engine rejects the submitted triple with `INVALID_TARGET` (for example after a state change). | Pick both, choose seat `1` and `DEFUSE` | Shows the usual rejection feedback `play.card-not-playable`, not `triple.missed`, and renders the latest snapshot. | :white_check_mark: |
+| GPC-T3-14 | Ada holds three Tacocats. | Click index `3` (one past the last card) | Does not open the card selection; the single-card play is rejected with `play.invalid-hand-index`. | :white_check_mark: |
+| GPC-T3-15 | Ada holds three Tacocats. | Click index `-1` | Does not open the card selection; the single-card play is rejected with `play.invalid-hand-index`. | :white_check_mark: |
+| GPC-T3-16 | Ada exploded, so Bo (holding three Tacocats) has won. | Click index `0` | Does not open the card selection; the play is rejected with `game.over`. | :white_check_mark: |
+| GPC-T3-17 | Ada holds three Tacocats; the turn actions accept no play commands. | Click index `0` | Does not open the card selection; the single Tacocat is rejected with `play.card-not-playable`. | :white_check_mark: |
+| GPC-T3-18 | Ada holds `[TACOCAT x3, SKIP]`. | Click index `0`; the view returns index `3` (the Skip, not a candidate) | Ignores the selection: asks nothing else and plays nothing. | :white_check_mark: |
+| GPC-T3-19 | Ada holds three Tacocats; the view also supports pairs. | Click index `0` and confirm without picking another card | A single Cat Card cannot be played: shows `play.card-not-playable` and does not start the automatic pair flow. | :white_check_mark: |
+| GPC-T3-20 | Ada holds `[SKIP x3]`. | Click index `0` and pick index `1` (two Skips) | Pairs need Cat Cards: shows `play.card-not-playable`, asks for no target and plays nothing. | :white_check_mark: |
+| GPC-T3-21 | Ada holds four Tacocats. | Click index `0` and pick all three others | Four cards are not a combo: shows `play.card-not-playable` and plays nothing. | :white_check_mark: |
+| GPC-T3-22 | Ada holds three Tacocats. | Click index `0`; the view returns index `1` twice | Ignores the selection: asks nothing else and plays nothing. | :white_check_mark: |
+
+## Nope responses
+
+Uses the real `TurnEngine` from `TurnEngineFactory` (rules in `NopeWindow.md`). While the engine
+returns `AWAITING_NOPE`, the controller asks every Nope holder of the round (`getNopeRound()`) in
+one question through `NopeViewPort.requestNope(holders, cardPlayer, card)`. It passes for the holders
+ahead of the chosen one and plays that player's Nope, then asks the next round; "nobody" passes for
+everyone left. Closing the question counts as nobody, so a play never stays half finished. The card
+shown is the newest discard: the played card first, then the latest Nope.
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GPC-NP-01 | Ada holds `[SKIP]`; Bo holds `[NOPE]` and answers `PASS`. | `handlePlayCard(0)` | Bo is asked once about Ada's Skip; the Skip runs and Bo is rendered as the current player. | :white_check_mark: |
+| GPC-NP-02 | Ada holds `[SKIP]`; Bo holds `[NOPE]` and answers `PLAY_NOPE`. | `handlePlayCard(0)` | Shows `nope.cancelled`; Ada is rendered as the current player again. | :white_check_mark: |
+| GPC-NP-03 | Ada holds `[SKIP, NOPE]`; Bo holds `[NOPE]`; both answer `PLAY_NOPE`. | `handlePlayCard(0)` | Bo is asked about Ada's Skip, then Ada is asked about Bo's Nope; the Skip runs and Bo becomes current. | :white_check_mark: |
+| GPC-NP-04 | The view has no Nope support; Ada holds `[SKIP]`; Bo holds `[NOPE]`. | `handlePlayCard(0)` | Every answer counts as a pass: the Skip runs and Bo becomes current. | :white_check_mark: |
+| GPC-NP-05 | Three players; Ada holds `[FAVOR]` and picks Bo; Cy holds `[NOPE]` and answers `PLAY_NOPE`. | `handlePlayCard(0)` | Shows `nope.cancelled`; Bo is never asked for a gift. | :white_check_mark: |
+| GPC-NP-06 | Ada holds `[FAVOR]` and picks Bo; Bo holds `[ATTACK, NOPE]` and answers `PASS`. | `handlePlayCard(0)` | Bo is asked for a gift after the Nope question. | :white_check_mark: |
+| GPC-NP-07 | Ada holds three Tacocats, picks one more and pairs them on Bo; Bo holds `[ATTACK, NOPE]` and answers `PLAY_NOPE`. | `handlePlayCard(0)` | Shows `nope.cancelled`; Ada keeps one Tacocat and Bo keeps his Attack. | :white_check_mark: |
+| GPC-NP-08 | Ada plays three Tacocats on Bo naming `DEFUSE`; Bo holds `[DEFUSE, NOPE]` and answers `PLAY_NOPE`. | `handlePlayCard(0)` | Shows `nope.cancelled` and not `triple.missed`; Bo keeps his Defuse. | :white_check_mark: |
+| GPC-NP-09 | Ada holds `[SNIFF_TEST]`; Bo holds `[NOPE]` and answers `PLAY_NOPE`. | `handlePlayCard(0)` | Shows `nope.cancelled` and no Sniff Test message. | :white_check_mark: |
+| GPC-NP-10 | Ada holds `[CAT_TAX]`; Bo holds `[NOPE, ATTACK]` and answers `PLAY_NOPE`. | `handlePlayCard(0)` | Shows `nope.cancelled` and not `cattax.collected`; Ada takes nothing. | :white_check_mark: |
+| GPC-NP-11 | Ada holds `[SNIFF_TEST]`; the draw pile has no Kitten; Bo holds `[NOPE]` and answers `PASS`. | `handlePlayCard(0)` | After the Nope question the sniffed top card is shown to Ada with `sniff.safe`. | :white_check_mark: |
+| GPC-NP-12 | Ada holds `[NOPE, SKIP]` during her own turn; no window is open. | `handlePlayCard(0)` | Shows `nope.not-now` instead of the generic message; Ada keeps both cards and her turn. | :white_check_mark: |
+| GPC-NP-13 | Three players; Ada holds `[SKIP]`; Bo and Cy hold `[NOPE]`; the view picks Cy, then nobody. | `handlePlayCard(0)` | One question lists Bo and Cy; Bo passes and Cy's Nope cancels the Skip; the next question offers only Bo. Shows `nope.cancelled`; Bo keeps his Nope. | :white_check_mark: |
+| GPC-NP-14 | As GPC-NP-13; the view answers nobody. | `handlePlayCard(0)` | One question only; the Skip runs and Bo becomes current; Bo and Cy keep their Nopes. | :white_check_mark: |
+| GPC-NP-15 | Ada holds `[SKIP, NOPE]`; Bo holds `[NOPE]`; the view answers Ada's seat, which was not offered. | `handlePlayCard(0)` | Counts as nobody: the Skip runs and Ada keeps her Nope. | :white_check_mark: |
+| GPC-NP-16 | Ada drew a Kitten and closed the Defuse placement, so the Defuse is pending; she holds `[DEFUSE, NOPE]`. | `handlePlayCard(1)` (the Nope) | Shows the usual `play.defuse-required`, not `nope.not-now`. | :white_check_mark: |
+| GPC-NP-17 | Three players; Ada holds `[CAT_TAX, SKIP]`; Bo holds `[NOPE, ATTACK]`; Cy holds `[NOPE]`; the view picks Bo, then Cy. | `handlePlayCard(0)` | After two Nopes Bo has no more cards than Ada, so nobody pays: shows `cattax.no-payer`, not `cattax.collected`. | :white_check_mark: |
+| GPC-NP-18 | Ada holds `[FAVOR, NOPE]` and picks Bo, whose only card is a Nope; the view picks Bo, then Ada. | `handlePlayCard(0)` | The Favor runs after two Nopes, but Bo has no cards left: shows `favor.no-cards` and asks for no gift. | :white_check_mark: |
+| GPC-NP-19 | Ada holds `[CAT_TAX, NOPE, SKIP]`; Bo holds `[NOPE, ATTACK, SHUFFLE, FAVOR]`; the view picks Bo, then Ada. | `handlePlayCard(0)` | Ada spends her own Nope, and Bo still has more cards, so Cat Tax collects one: shows `cattax.collected`. | :white_check_mark: |

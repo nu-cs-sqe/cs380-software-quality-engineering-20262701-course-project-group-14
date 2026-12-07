@@ -114,7 +114,7 @@ class TurnEngineGameOverTests {
             assertEquals(List.of(CardType.TACOCAT, CardType.TACOCAT), snapshot.getCurrentPlayerHand());
             assertEquals(List.of(), loser.getHand());
             assertEquals(1, deck.size());
-            assertEquals(CardType.SKIP, deck.peekTopCard().getType());
+            assertEquals(CardType.SKIP, deck.peekTop(1).get(0).getType());
             assertEquals(0, discard.size());
         }
     }
