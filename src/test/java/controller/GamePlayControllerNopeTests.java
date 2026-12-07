@@ -237,6 +237,20 @@ public class GamePlayControllerNopeTests {
         assertEquals(List.of(CardType.NOPE), typesOf(cy));
     }
 
+    // GPC-NP-15
+    @Test
+    public void HandlePlay_WhenAnUnofferedSeatIsChosen_CountsAsNobody() {
+        NopeView view = new NopeView(0);
+        Player ada = player("Ada", CardType.SKIP, CardType.NOPE);
+        Player bo = player("Bo", CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of("render:Ada", "nope:[Bo]:Ada:SKIP", "render:Bo"), view.events);
+        assertEquals(List.of(CardType.NOPE), typesOf(ada));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {
