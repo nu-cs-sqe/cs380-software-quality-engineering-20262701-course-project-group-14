@@ -468,6 +468,22 @@ class TurnEngineNopeTests {
         assertEquals(4, deck.size());
     }
 
+    // NW-28
+    @Test
+    void Snapshot_DuringNopeWindow_ListsTheHoldersStillToAnswerInOrder() {
+        Player ada = playerWith("Ada", CardType.SKIP);
+        Player bo = playerWith("Bo", CardType.ATTACK);
+        Player cy = playerWith("Cy", CardType.NOPE);
+        Player dee = playerWith("Dee", CardType.NOPE);
+        TurnEngine engine = engineFor(gameOf(ada, bo, cy, dee));
+        engine.playCard(0);
+        assertEquals(List.of(2, 3), engine.getSnapshot().getNopeRound());
+
+        engine.respondToNope(2, false);
+
+        assertEquals(List.of(3), engine.getSnapshot().getNopeRound());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {

@@ -99,14 +99,14 @@ public final class TurnEngine implements TurnActions, CommandPlayActions, FavorA
                 .withTopDiscard(discardPile.top().map(Card::getType).orElse(null))
                 .withWinReason(winReason)
                 .withPendingFavorTarget(pendingFavorTarget())
-                .withPendingNopeResponder(nopeResponder());
+                .withPendingNopeRound(nopeRound());
     }
 
-    private OptionalInt nopeResponder() {
+    private List<Integer> nopeRound() {
         if (pendingAction instanceof NopeWindow) {
-            return OptionalInt.of(((NopeWindow) pendingAction).getResponder());
+            return ((NopeWindow) pendingAction).getRound();
         }
-        return OptionalInt.empty();
+        return List.of();
     }
 
     private OptionalInt pendingFavorTarget() {

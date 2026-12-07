@@ -56,13 +56,14 @@ rules for this hot-seat game:
 | NW-14 | A window is open for Ada's Skip. | `draw()` | Returns `REJECTED_PENDING_ACTION`; the deck and hands are unchanged. | :white_check_mark: |
 | NW-15 | A window is open for Ada's Skip; Ada still holds a Shuffle. | `playCard(0)` | Returns `REJECTED / ACTION_PENDING`; Ada keeps the Shuffle. | :white_check_mark: |
 
-## Method under test: `TurnEngine.canPlayNope(int)`
+## Methods under test: `TurnEngine.canPlayNope(int)` and the snapshot's Nope round
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | NW-16 | A window is open and Bo (seat 1) is the responder. | `canPlayNope(1)` | Returns `true`. | :white_check_mark: |
 | NW-17 | A window is open; Bo is the responder; Cy (seat 2) also holds a Nope. | `canPlayNope(2)` | Returns `false`: it is not Cy's turn to answer. | :white_check_mark: |
 | NW-18 | No window is open; Bo holds a Nope. | `canPlayNope(1)` | Returns `false`. | :white_check_mark: |
+| NW-28 | Four players; Ada played Skip; Bo holds no Nope; Cy and Dee hold `[NOPE]`. | Read the snapshot, then `respondToNope(2, false)` and read it again. | The snapshot lists the round `[2, 3]`, then `[3]` after Cy passes. | :white_check_mark: |
 
 ## Targeted actions and combos
 

@@ -31,6 +31,10 @@ final class NopeWindow implements PendingAction {
         return cancelled ? PlayResult.cancelledByNope() : action.get();
     }
 
+    List<Integer> getRound() {
+        return responders;
+    }
+
     int getResponder() {
         return responders.get(0);
     }
