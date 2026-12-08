@@ -142,6 +142,30 @@ public class NopeIntegrationTests {
         assertEquals(List.of(cyNope), cy.getHand());
     }
 
+    // W9-IT08e
+    @Test
+    public void IT08e_NopedFavor_DoesNotAskForAGift() {
+        Card favor = new Card(CardType.FAVOR);
+        Card nope = new Card(CardType.NOPE);
+        Card attack = new Card(CardType.ATTACK);
+        Player ada = playerWith("Ada", favor);
+        Player bo = playerWith("Bo", nope, attack);
+        Deck deck = deckOf(new Card(CardType.BEARD_CAT), new Card(CardType.CATTERMELON));
+        GameState state = new GameState(List.of(ada, bo), deck);
+        RecordingView view = startGame(state);
+
+        view.targets.add(OptionalInt.of(1));
+        view.nopes.add(OptionalInt.of(1));
+        view.playCard.accept(0);
+
+        assertEquals(List.of("Ada:FAVOR:[1]"), view.nopeRequests);
+        assertTrue(view.giftRequests.isEmpty());
+        assertEquals(List.of("nope.cancelled"), view.messages);
+        assertEquals(List.of(), ada.getHand());
+        assertEquals(List.of(attack), bo.getHand());
+        assertTurnContinues(view.snapshot, 0, 2);
+    }
+
     private static RecordingView startGame(GameState state) {
         RecordingView view = new RecordingView();
         new GamePlayController(TurnEngineFactory.create(state), view).initialize();
