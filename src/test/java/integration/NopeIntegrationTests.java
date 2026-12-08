@@ -50,6 +50,35 @@ public class NopeIntegrationTests {
         assertTurnContinues(view.snapshot, 0, 2);
     }
 
+    // W9-IT08b
+    @Test
+    public void IT08b_TwoNopes_RestoreSkipAndTheTurnPasses() {
+        Card skip = new Card(CardType.SKIP);
+        Card adaNope = new Card(CardType.NOPE);
+        Card boNope = new Card(CardType.NOPE);
+        Player ada = playerWith("Ada", skip, adaNope);
+        Player bo = playerWith("Bo", boNope);
+        Deck deck = deckOf(new Card(CardType.BEARD_CAT), new Card(CardType.CATTERMELON));
+        GameState state = new GameState(List.of(ada, bo), deck);
+        RecordingView view = startGame(state);
+
+        view.nopes.add(OptionalInt.of(1));
+        view.nopes.add(OptionalInt.of(0));
+        view.playCard.accept(0);
+
+        assertEquals(List.of("Ada:SKIP:[1]", "Bo:NOPE:[0]"), view.nopeRequests);
+        assertTrue(view.messages.stream().noneMatch("nope.cancelled"::equals));
+        assertEquals(List.of("Bo"), view.handoffs);
+        assertEquals(List.of(), ada.getHand());
+        assertEquals(List.of(), bo.getHand());
+        assertEquals(2, deck.size());
+        GameSnapshot snapshot = view.snapshot;
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, snapshot.getPhase());
+        assertEquals(1, snapshot.getCurrentPlayerIndex());
+        assertEquals(3, snapshot.getDiscardPileSize());
+        assertEquals(CardType.NOPE, snapshot.getTopDiscard().orElseThrow());
+    }
+
     private static RecordingView startGame(GameState state) {
         RecordingView view = new RecordingView();
         new GamePlayController(TurnEngineFactory.create(state), view).initialize();
