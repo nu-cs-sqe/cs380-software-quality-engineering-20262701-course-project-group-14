@@ -9,8 +9,12 @@ import domain.CardType;
 import domain.Deck;
 import domain.GameSnapshot;
 import domain.GameState;
+import domain.PlayFailure;
+import domain.PlayResult;
+import domain.PlayStatus;
 import domain.Player;
 import domain.PlayerSummary;
+import domain.TurnEngine;
 import domain.TurnEngineFactory;
 import domain.TurnPhase;
 import java.util.ArrayDeque;
@@ -103,6 +107,39 @@ public class NopeIntegrationTests {
         assertEquals(1, snapshot.getCurrentPlayerIndex());
         assertEquals(1, snapshot.getDiscardPileSize());
         assertEquals(CardType.SKIP, snapshot.getTopDiscard().orElseThrow());
+    }
+
+    // W9-IT08d
+    @Test
+    public void IT08d_WrongResponder_IsRejectedAndChangesNothing() {
+        Card skip = new Card(CardType.SKIP);
+        Card boNope = new Card(CardType.NOPE);
+        Card cyNope = new Card(CardType.NOPE);
+        Player ada = playerWith("Ada", skip);
+        Player bo = playerWith("Bo", boNope);
+        Player cy = playerWith("Cy", cyNope);
+        Deck deck = deckOf(new Card(CardType.BEARD_CAT), new Card(CardType.CATTERMELON));
+        GameState state = new GameState(List.of(ada, bo, cy), deck);
+        TurnEngine engine = TurnEngineFactory.create(state, bound -> 0);
+
+        assertEquals(PlayStatus.AWAITING_NOPE, engine.playCard(0).getStatus());
+        PlayResult wrong = engine.respondToNope(2, true);
+
+        assertEquals(PlayStatus.REJECTED, wrong.getStatus());
+        assertEquals(PlayFailure.INVALID_RESPONDER, wrong.getFailure());
+        assertEquals(List.of(cyNope), cy.getHand());
+        GameSnapshot waiting = engine.getSnapshot();
+        assertEquals(TurnPhase.AWAITING_NOPE, waiting.getPhase());
+        assertEquals(List.of(1, 2), waiting.getNopeRound());
+        assertEquals(1, waiting.getDiscardPileSize());
+
+        engine.respondToNope(1, false);
+        PlayResult resolved = engine.respondToNope(2, false);
+
+        assertEquals(PlayStatus.TURN_ENDED, resolved.getStatus());
+        assertEquals(1, engine.getSnapshot().getCurrentPlayerIndex());
+        assertEquals(List.of(boNope), bo.getHand());
+        assertEquals(List.of(cyNope), cy.getHand());
     }
 
     private static RecordingView startGame(GameState state) {
