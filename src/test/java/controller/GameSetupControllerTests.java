@@ -1,15 +1,22 @@
 package controller;
 
+import domain.Card;
 import domain.CardType;
 import domain.GameState;
 import domain.Player;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class GameSetupControllerTests {
+    // Enough games that a shuffled deck repeats the same order only by an
+    // impossibly small chance, while an unshuffled deck always repeats it.
+    private static final int GAMES = 20;
 
     @Test
     public void StartGame_WithPlayerCountBelowMinimum_ThrowsIllegalArgumentException() {
@@ -463,5 +470,37 @@ public class GameSetupControllerTests {
                 gameState.getCurrentPlayer()
         );
     }
-}
 
+    // GSC-37
+    @Test
+    public void StartGame_ManyTimes_DealsDifferentStartingHands() {
+        GameSetupController controller = new GameSetupController();
+        Set<List<CardType>> firstHands = new HashSet<>();
+
+        for (int game = 0; game < GAMES; game++) {
+            Player first = controller.startGame("2").getPlayers().get(0);
+            firstHands.add(cardTypes(first.getHand()));
+        }
+
+        assertTrue(firstHands.size() > 1);
+    }
+
+    // GSC-38
+    @Test
+    public void StartGame_ManyTimes_PutsDifferentCardsAtTheBottomOfTheDrawPile() {
+        GameSetupController controller = new GameSetupController();
+        Set<CardType> bottomCards = new HashSet<>();
+
+        for (int game = 0; game < GAMES; game++) {
+            GameState gameState = controller.startGame("2");
+            List<Card> drawPile = gameState.getDeck().peekTop(gameState.getDeck().size());
+            bottomCards.add(drawPile.get(drawPile.size() - 1).getType());
+        }
+
+        assertTrue(bottomCards.size() > 1);
+    }
+
+    private static List<CardType> cardTypes(List<Card> cards) {
+        return cards.stream().map(Card::getType).collect(Collectors.toList());
+    }
+}

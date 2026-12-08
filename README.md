@@ -122,22 +122,9 @@ English (default) and Simplified Chinese, chosen on the setup screen. See
 - `ui` package: JavaFX views are not unit tested. They are exercised by
   the opt-in smoke tests (`CS380_RUN_JAVAFX_SMOKE=1 ./gradlew test`) and
   checked by hand; controller logic is tested through view ports.
-- `GamePlayController`: the `default` branch of the Defuse result switch
-  is unreachable, because every `DefuseResult` value has its own case. It
-  throws `IllegalStateException` as a guard for new enum values.
-- `GamePlayController`: the play failure switch does not handle
-  `PlayFailure.NOPE_NOT_FOUND`. For this value the `default` branch is
-  reachable and throws `IllegalStateException`, but the engine never returns
-  it: only players who hold a Nope are asked, so the tests do not cover this
-  branch. The draw status switch's `default` branch is unreachable,
-  because every `DrawStatus` value has its own case.
 ### Mutation Testing
 - PIT targets `domain`, `controller` and `localization`; enums without
   behavior are excluded (see `build.gradle.kts`).
-- `GameSetupController`: the two "removed call to `Deck::shuffle`"
-  mutants in game setup survive. The controller creates its own `Deck`,
-  so a test cannot control the random order; the tests check card counts,
-  hands and Defuse placement instead, which shuffling does not change.
 - `GameState.advanceCurrentPlayer`: one mutant times out (the negated loop
   condition never finds the next player). PIT counts a timeout as detected.
 ### Others

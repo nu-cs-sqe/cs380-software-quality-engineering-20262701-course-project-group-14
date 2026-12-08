@@ -278,3 +278,16 @@ shown is the newest discard: the played card first, then the latest Nope.
 | GPC-NP-17 | Three players; Ada holds `[CAT_TAX, SKIP]`; Bo holds `[NOPE, ATTACK]`; Cy holds `[NOPE]`; the view picks Bo, then Cy. | `handlePlayCard(0)` | After two Nopes Bo has no more cards than Ada, so nobody pays: shows `cattax.no-payer`, not `cattax.collected`. | :white_check_mark: |
 | GPC-NP-18 | Ada holds `[FAVOR, NOPE]` and picks Bo, whose only card is a Nope; the view picks Bo, then Ada. | `handlePlayCard(0)` | The Favor runs after two Nopes, but Bo has no cards left: shows `favor.no-cards` and asks for no gift. | :white_check_mark: |
 | GPC-NP-19 | Ada holds `[CAT_TAX, NOPE, SKIP]`; Bo holds `[NOPE, ATTACK, SHUFFLE, FAVOR]`; the view picks Bo, then Ada. | `handlePlayCard(0)` | Ada spends her own Nope, and Bo still has more cards, so Cat Tax collects one: shows `cattax.collected`. | :white_check_mark: |
+
+## Message keys
+
+The controller looks up the message for a draw status, a play failure and a
+Defuse result in three maps. These cases check that no value is left without
+a message, so a new enum value fails a test instead of showing nothing.
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GPC-MSG-01 | The draw message map is built. | Every `DrawStatus` value | Each value has a message key. | :white_check_mark: |
+| GPC-MSG-02 | The play failure message map is built. | Every `PlayFailure` value except `NONE` | Each value has a message key. | :white_check_mark: |
+| GPC-MSG-03 | The play failure message map is built. | `PlayFailure.NONE` | No message key: nothing failed, so nothing is shown. | :white_check_mark: |
+| GPC-MSG-04 | The Defuse message map is built. | Every `DefuseResult` value | Each value has a message key. | :white_check_mark: |

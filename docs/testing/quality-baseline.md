@@ -80,11 +80,11 @@ This initial scope is not a claim of final course-wide compliance.
 2.`GameSetupController.startGame()` at line 37
     - Mutation: removed the first call to `Deck.shuffle()`
     - Owner: Xiaoyi Wang / team design decision
-    - Decision: documented limitation. Following the Week 6 instructor feedback, `GameSetupController` does not get a constructor or fields only for testing and is covered by integration tests only, so this mutant survives. See README "Exceptions".
+    - Resolved: GSC-37 starts 20 games and checks that Player 1's starting hand is not the same every time. No constructor or field was added only for testing, following the Week 6 instructor feedback.
 3.`GameSetupController.startGame()` at line 47
     - Mutation: removed the final call to `Deck.shuffle()`
     - Owner: Xiaoyi Wang / team design decision
-    - Decision: documented limitation, for the same reason as finding 2.
+    - Resolved: GSC-38 starts 20 games and checks that the bottom card of the draw pile is not the same type every time (without this shuffle it is always the Exploding Kitten).
 
 ## Limitations
 
@@ -92,5 +92,4 @@ This initial scope is not a claim of final course-wide compliance.
 - PIT currently excludes all `ui` production classes and the listed enums.
 - JaCoCo’s complete-project percentage includes the JavaFX view and pixel-rendering classes, which currently have no automated execution coverage.
 - No surviving mutation is currently classified as equivalent.
-- The two shuffle mutations are behaviorally meaningful but are not reliably observable through the current `GameSetupController` interface.
 - Coverage and mutation results must be regenerated after subsequent feature branches are merged.

@@ -18,6 +18,7 @@ import domain.TurnPhase;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -26,6 +27,38 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 public final class GamePlayController {
+    static final Map<DrawStatus, String> DRAW_MESSAGE_KEYS = Map.of(
+            DrawStatus.GAME_OVER, "game.over",
+            DrawStatus.EMPTY_DECK, "draw.empty-deck",
+            DrawStatus.REJECTED_PENDING_DEFUSE, "draw.pending-defuse",
+            DrawStatus.REJECTED_PENDING_ACTION, "draw.pending-action",
+            DrawStatus.PLAYER_ELIMINATED, "draw.player-eliminated",
+            DrawStatus.DEFUSE_POSITION_REQUIRED, "draw.defuse-position-required",
+            DrawStatus.NORMAL_CARD_DRAWN, "draw.normal-card"
+    );
+
+    // NONE has no message: nothing failed.
+    static final Map<PlayFailure, String> PLAY_FAILURE_MESSAGE_KEYS = Map.ofEntries(
+            Map.entry(PlayFailure.GAME_OVER, "game.over"),
+            Map.entry(PlayFailure.INVALID_HAND_INDEX, "play.invalid-hand-index"),
+            Map.entry(PlayFailure.CARD_NOT_PLAYABLE, "play.card-not-playable"),
+            Map.entry(PlayFailure.INVALID_SELECTION, "play.card-not-playable"),
+            Map.entry(PlayFailure.INVALID_TARGET, "play.card-not-playable"),
+            Map.entry(PlayFailure.TARGET_HAND_EMPTY, "play.card-not-playable"),
+            Map.entry(PlayFailure.NO_PENDING_ACTION, "play.card-not-playable"),
+            Map.entry(PlayFailure.INVALID_RESPONDER, "play.card-not-playable"),
+            Map.entry(PlayFailure.PRECONDITION_NOT_MET, "play.precondition-not-met"),
+            Map.entry(PlayFailure.DEFUSE_RESOLUTION_REQUIRED, "play.defuse-required"),
+            Map.entry(PlayFailure.ACTION_PENDING, "play.action-pending")
+    );
+
+    static final Map<DefuseResult, String> DEFUSE_MESSAGE_KEYS = Map.of(
+            DefuseResult.DEFUSED, "defuse.success",
+            DefuseResult.INVALID_POSITION, "defuse.invalid-position",
+            DefuseResult.NOT_AWAITING_DEFUSE, "defuse.not-awaiting",
+            DefuseResult.DEFUSE_NOT_FOUND, "defuse.not-found"
+    );
+
     private final TurnActions actions;
     private final GamePlayViewPort view;
     private Runnable onReturnToSetup = () -> { };
@@ -67,7 +100,7 @@ public final class GamePlayController {
     public void handleDraw() {
         int previousSeat = actions.getSnapshot().getCurrentPlayerIndex();
         DrawResult result = actions.draw();
-        view.showMessage(drawMessageKey(result));
+        view.showMessage(DRAW_MESSAGE_KEYS.get(result.getStatus()));
         GameSnapshot snapshot = actions.getSnapshot();
         view.render(snapshot);
         showHandoffIfTurnPassed(previousSeat, snapshot);
@@ -448,7 +481,7 @@ public final class GamePlayController {
     }
 
     private void showPlayFailure(PlayFailure failure) {
-        String messageKey = playFailureMessageKey(failure);
+        String messageKey = PLAY_FAILURE_MESSAGE_KEYS.get(failure);
         if (messageKey != null) {
             view.showMessage(messageKey);
         }
@@ -464,71 +497,9 @@ public final class GamePlayController {
             return;
         }
         DefuseResult result = actions.resolveDefuse(position.getAsInt());
-        view.showMessage(defuseMessageKey(result));
+        view.showMessage(DEFUSE_MESSAGE_KEYS.get(result));
         GameSnapshot after = actions.getSnapshot();
         view.render(after);
         showHandoffIfTurnPassed(previousSeat, after);
-    }
-
-    private String drawMessageKey(DrawResult result) {
-        switch (result.getStatus()) {
-            case GAME_OVER:
-                return "game.over";
-            case EMPTY_DECK:
-                return "draw.empty-deck";
-            case REJECTED_PENDING_DEFUSE:
-                return "draw.pending-defuse";
-            case REJECTED_PENDING_ACTION:
-                return "draw.pending-action";
-            case PLAYER_ELIMINATED:
-                return "draw.player-eliminated";
-            case DEFUSE_POSITION_REQUIRED:
-                return "draw.defuse-position-required";
-            case NORMAL_CARD_DRAWN:
-                return "draw.normal-card";
-            default:
-                throw new IllegalStateException("Unknown draw status.");
-        }
-    }
-
-    private String playFailureMessageKey(PlayFailure failure) {
-        switch (failure) {
-            case GAME_OVER:
-                return "game.over";
-            case INVALID_HAND_INDEX:
-                return "play.invalid-hand-index";
-            case CARD_NOT_PLAYABLE:
-            case INVALID_SELECTION:
-            case INVALID_TARGET:
-            case TARGET_HAND_EMPTY:
-            case NO_PENDING_ACTION:
-            case INVALID_RESPONDER:
-                return "play.card-not-playable";
-            case PRECONDITION_NOT_MET:
-                return "play.precondition-not-met";
-            case DEFUSE_RESOLUTION_REQUIRED:
-                return "play.defuse-required";
-            case ACTION_PENDING:
-                return "play.action-pending";
-            case NONE:
-                return null;
-            default:
-                throw new IllegalStateException("Unknown play failure.");
-        }
-    }
-
-    private String defuseMessageKey(DefuseResult result) {
-        switch (result) {
-            case DEFUSED:
-                return "defuse.success";
-            case INVALID_POSITION:
-                return "defuse.invalid-position";
-            case NOT_AWAITING_DEFUSE:
-                return "defuse.not-awaiting";
-            case DEFUSE_NOT_FOUND:
-                return "defuse.not-found";
-            default:
-                throw new IllegalStateException("Unknown defuse result.");
-        }
     }
 }

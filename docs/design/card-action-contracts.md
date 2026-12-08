@@ -170,7 +170,6 @@ TARGET_HAND_EMPTY,
 ACTION_PENDING,
 NO_PENDING_ACTION,
 INVALID_RESPONDER,
-NOPE_NOT_FOUND,
 GAME_OVER
 ```
 
@@ -232,8 +231,9 @@ so that a shared screen stays playable:
   holder still to answer (`GameSnapshot.getNopeRound()`) and returns the seat
   that plays a Nope, or empty for nobody. The controller passes for the holders
   ahead of that seat. Closing the question counts as nobody, so a play is never
-  left half finished, `respondToNope` never returns `NOPE_NOT_FOUND`, and the
-  `NopeDecision` enum was removed.
+  left half finished, and the `NopeDecision` enum was removed. Only holders
+  are asked, so the planned `NOPE_NOT_FOUND` failure was never needed and was
+  removed.
 - The played cards are discarded when the window opens; the effect runs, with
   the hands as they are then, only after every responder has answered and the
   number of Nopes is even.
