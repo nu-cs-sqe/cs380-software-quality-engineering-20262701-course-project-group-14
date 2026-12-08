@@ -88,23 +88,41 @@ public final class GamePlayController {
                 || requestCatPair(handIndex)) {
             return;
         }
+
         GameSnapshot before = actions.getSnapshot();
         PlayResult result = settleNope(actions.playCard(handIndex));
+
         if (isCardAt(before, handIndex, CardType.SNIFF_TEST)
                 && !result.getRevealedCards().isEmpty()) {
             presentSniffResult(result);
             return;
         }
+
         if (isCardAt(before, handIndex, CardType.CAT_TAX)) {
             presentCatTaxResult(result);
             return;
         }
+
         if (isCardAt(before, handIndex, CardType.NOPE)
                 && result.getFailure() == PlayFailure.CARD_NOT_PLAYABLE) {
             view.showMessage("nope.not-now");
             view.render(actions.getSnapshot());
             return;
         }
+
+        if ((isCardAt(before, handIndex, CardType.SEE_THE_FUTURE)
+                || isCardAt(before, handIndex, CardType.TIME_REVERSAL))
+                && result.getStatus() == PlayStatus.CONTINUE_TURN
+                && result.getRevealedCards().isEmpty()) {
+            view.showMessage("draw.empty-deck");
+        }
+
+        if (isCardAt(before, handIndex, CardType.SHUFFLE)
+                && result.getStatus() == PlayStatus.CONTINUE_TURN) {
+            view.showFutureCards(List.of());
+            view.showMessage("shuffle.success");
+        }
+
         presentPlayResult(before.getCurrentPlayerIndex(), result);
     }
 

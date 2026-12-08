@@ -504,6 +504,88 @@ class TurnEngineNopeTests {
         assertEquals(List.of(CardType.ATTACK), typesOf(bo));
     }
 
+    // NW-TR-01
+    @Test
+    void RespondToNope_WhenTimeReversalIsNoped_PreservesDeckAndTurn() {
+        Player ada = playerWith("Ada", CardType.TIME_REVERSAL);
+        Player bo = playerWith("Bo", CardType.NOPE);
+
+        Card attack = new Card(CardType.ATTACK);
+        Card skip = new Card(CardType.SKIP);
+        Card favor = new Card(CardType.FAVOR);
+        Card defuse = new Card(CardType.DEFUSE);
+        Deck deck = new Deck();
+        for (CardType type : CardType.values()) {
+            deck.removeCards(type, deck.countOf(type));
+        }
+        deck.addCards(List.of(attack, skip, favor, defuse));
+
+        GameState state = new GameState(List.of(ada, bo), deck);
+        TurnEngine engine = TurnEngineFactory.create(state, bound -> 0);
+
+        PlayResult opened = engine.playCard(0);
+
+        assertEquals(PlayStatus.AWAITING_NOPE, opened.getStatus());
+        assertEquals(List.of(attack, skip, favor, defuse), deck.peekTop(4));
+
+        PlayResult result = engine.respondToNope(1, true);
+
+        assertEquals(PlayStatus.CANCELLED_BY_NOPE, result.getStatus());
+        assertEquals(List.of(), result.getRevealedCards());
+        assertEquals(List.of(attack, skip, favor, defuse), deck.peekTop(4));
+        assertEquals(4, deck.size());
+        assertEquals(2, engine.getSnapshot().getDiscardPileSize());
+        assertEquals(Optional.of(CardType.NOPE), engine.getSnapshot().getTopDiscard());
+        assertSame(ada, state.getCurrentPlayer());
+        assertEquals(1, engine.getSnapshot().getRemainingTurns());
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
+    }
+
+    // NW-TR-02
+    @Test
+    void RespondToNope_WhenTimeReversalNopeIsNoped_ReversesDeckOnce() {
+        Player ada = playerWith("Ada", CardType.TIME_REVERSAL, CardType.NOPE);
+        Player bo = playerWith("Bo", CardType.NOPE);
+
+        Card attack = new Card(CardType.ATTACK);
+        Card skip = new Card(CardType.SKIP);
+        Card favor = new Card(CardType.FAVOR);
+        Card defuse = new Card(CardType.DEFUSE);
+        Deck deck = new Deck();
+        for (CardType type : CardType.values()) {
+            deck.removeCards(type, deck.countOf(type));
+        }
+        deck.addCards(List.of(attack, skip, favor, defuse));
+
+        GameState state = new GameState(List.of(ada, bo), deck);
+        TurnEngine engine = TurnEngineFactory.create(state, bound -> 0);
+
+        PlayResult opened = engine.playCard(0);
+
+        assertEquals(PlayStatus.AWAITING_NOPE, opened.getStatus());
+        assertEquals(List.of(attack, skip, favor, defuse), deck.peekTop(4));
+
+        PlayResult firstNope = engine.respondToNope(1, true);
+
+        assertEquals(PlayStatus.AWAITING_NOPE, firstNope.getStatus());
+        assertEquals(List.of(attack, skip, favor, defuse), deck.peekTop(4));
+
+        PlayResult result = engine.respondToNope(0, true);
+
+        assertEquals(PlayStatus.CONTINUE_TURN, result.getStatus());
+        assertEquals(
+                List.of(CardType.FAVOR, CardType.SKIP, CardType.ATTACK),
+                result.getRevealedCards()
+        );
+        assertEquals(List.of(favor, skip, attack, defuse), deck.peekTop(4));
+        assertEquals(4, deck.size());
+        assertEquals(3, engine.getSnapshot().getDiscardPileSize());
+        assertEquals(Optional.of(CardType.NOPE), engine.getSnapshot().getTopDiscard());
+        assertSame(ada, state.getCurrentPlayer());
+        assertEquals(1, engine.getSnapshot().getRemainingTurns());
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, engine.getPhase());
+    }
+
     private static Player playerWith(String name, CardType... types) {
         Player player = new Player(name);
         for (CardType type : types) {

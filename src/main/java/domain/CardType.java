@@ -11,6 +11,7 @@ public enum CardType {
     NOPE,
     CAT_TAX,
     SNIFF_TEST,
+    TIME_REVERSAL,
     TACOCAT(true),
     CATTERMELON(true),
     HAIRY_POTATO_CAT(true),

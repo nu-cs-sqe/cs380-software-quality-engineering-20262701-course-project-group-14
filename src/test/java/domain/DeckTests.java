@@ -77,6 +77,14 @@ public class DeckTests {
     }
 
     @Test
+    public void Create_NewDeck_ExcludesTimeReversal() {
+        Deck deck = new Deck();
+
+        assertEquals(0, deck.countOf(CardType.TIME_REVERSAL));
+        assertEquals(56, deck.size());
+    }
+
+    @Test
     public void RemoveCards_WithZero_ReturnsEmptyListAndKeepsDeckUnchanged() {
         Deck deck = new Deck();
 

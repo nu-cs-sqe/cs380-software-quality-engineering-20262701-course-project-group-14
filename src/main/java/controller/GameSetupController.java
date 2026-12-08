@@ -21,6 +21,7 @@ public class GameSetupController {
     private static final int TOTAL_EXPLODING_KITTENS = 4;
     private static final int TOTAL_DEFUSES = 6;
     private static final int EXTRA_DEFUSES_FOR_SMALL_GAME = 2;
+    private static final int TIME_REVERSAL_COPIES = 4;
     private static final int SNIFF_TEST_COPIES = 4;
     private static final int CAT_TAX_COPIES = 4;
     /** Message key; the view shows the text in the player's language. */
@@ -89,6 +90,7 @@ public class GameSetupController {
         List<Card> playerDefuses = new ArrayList<>(
                 defuses.subList(0, playerCount)
         );
+
         addExtraDefusesToDeck(deck, defuses, playerCount);
         deck.shuffle();
 
@@ -110,6 +112,7 @@ public class GameSetupController {
         List<Card> originalCards = new ArrayList<>();
         addCopies(originalCards, CardType.SNIFF_TEST, SNIFF_TEST_COPIES);
         addCopies(originalCards, CardType.CAT_TAX, CAT_TAX_COPIES);
+        addCopies(originalCards, CardType.TIME_REVERSAL, TIME_REVERSAL_COPIES);
         deck.addCards(originalCards);
     }
 

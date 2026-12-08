@@ -5,6 +5,7 @@
 | F1 | Game Setup | GameSetupIntegrationTest |
 | F2 | One Complete Turn | F2Tests — F2-01 and F2-02 implemented |
 | F3 | Exploding Kitten and Defuse | KittenDefuseIntegrationTests — W9-IT02 and W9-IT03 implemented |
+| F4 | Time Reversal Original Card | TimeReversalGameplayIntegrationTests — TR-IT01 implemented |
 
 ## F2 — One Complete Turn
 
@@ -83,3 +84,18 @@ The IDs come from the Integration Testing Plan (#62).
 - Then the Defuse leaves Player 1's hand and enters the discard pile, the
   Kitten is the only card in the deck, Player 1 keeps SKIP, and Player 2
   becomes current in the ACTIONS_ALLOWED phase.
+
+## F4 — Time Reversal Original Card
+
+Integrates GamePlayController, TurnEngineFactory, TurnEngine,
+TimeReversalEffect, Deck, DiscardPile, GameState and a recording view.
+
+### TR-IT01 — Play Time Reversal through the gameplay controller
+
+- Given Player 1 holds Time Reversal followed by Shuffle, Player 2 holds Attack,
+  and the deck contains `[ATTACK, SKIP, FAVOR, DEFUSE]` from top to bottom.
+- When Player 1 plays Time Reversal through the gameplay controller.
+- Then the deck becomes `[FAVOR, SKIP, ATTACK, DEFUSE]`.
+- And the private preview shows `[FAVOR, SKIP, ATTACK]`.
+- And Time Reversal leaves Player 1's hand and becomes the top discard.
+- And Player 1 remains current with one remaining turn in `ACTIONS_ALLOWED`.

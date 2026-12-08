@@ -28,7 +28,15 @@
 
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
-| GPC-10 | `playCard` returns `CONTINUE_TURN` without revealed cards. | Valid index | Delegates the exact index, does not show future cards, and renders the latest snapshot. | :white_check_mark: |
+| GPC-10 | The current card is neither See the Future, Time Reversal nor Shuffle; `playCard` returns `CONTINUE_TURN` without revealed cards. | Valid index | Delegates the exact index, does not show future cards, and renders the latest snapshot. | :white_check_mark: |
+| GPC-STF-01 | The current hand contains See the Future; the deck is empty and `playCard` returns `CONTINUE_TURN` without revealed cards. | The See the Future hand index | Shows `draw.empty-deck`, does not show future cards, and renders the latest snapshot. | :white_check_mark: |
+| GPC-TR-01 | The current hand contains Time Reversal; the deck is empty and `playCard` returns `CONTINUE_TURN` without revealed cards. | The Time Reversal hand index | Shows `draw.empty-deck`, does not show future cards, and renders the latest snapshot. | :white_check_mark: |
+| GPC-TR-02 | Ada holds Time Reversal; Bo holds Nope. The deck is `[SHUFFLE, FAVOR, ATTACK, SKIP]`. | Ada plays Time Reversal; Bo plays Nope. | Shows the cancellation message, reveals no cards, and renders Ada as the current player. | :white_check_mark: |
+| GPC-TR-03 | Ada holds Time Reversal and Nope; Bo holds Nope. The deck is `[SHUFFLE, FAVOR, ATTACK, SKIP]`. | Ada plays Time Reversal; Bo plays Nope; Ada plays Nope. | After both Nope responses, reveals `[ATTACK, FAVOR, SHUFFLE]` and renders Ada as the current player. | :white_check_mark: |
+| GPC-SH-01 | A See the Future preview is visible; the current player holds Shuffle. | Play Shuffle successfully. | Clears the previous preview, shows `shuffle.success`, and renders the latest snapshot. | :white_check_mark: |
+| GPC-SH-02 | A See the Future preview is visible; the current player holds Shuffle. | Shuffle is rejected. | Does not clear the previous preview; shows the appropriate failure message and renders. | :white_check_mark: |
+| GPC-SH-03 | A See the Future preview is visible; the current player holds Shuffle. | Shuffle is cancelled by Nope. | Does not clear the previous preview and renders the latest snapshot. | :white_check_mark: |
+| GPC-SH-04 | Player 1 has viewed the top cards and holds Shuffle; Player 2 holds Nope. | Player 1 plays Shuffle and Player 2 plays Nope. | Shows the Nope cancellation message and keeps the previous preview; Shuffle does not succeed. | :white_check_mark: |
 | GPC-11 | `playCard` returns `CONTINUE_TURN` with revealed cards. | Valid index | Shows the revealed cards in order and renders the latest snapshot. | :white_check_mark: |
 | GPC-12 | `playCard` returns `TURN_ENDED`. | Valid index | Renders the latest snapshot without showing a failure message. | :white_check_mark: |
 | GPC-13 | `playCard` rejects with `INVALID_HAND_INDEX`. | Any index | Shows `play.invalid-hand-index` and renders. | :white_check_mark: |
