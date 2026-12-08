@@ -485,6 +485,21 @@ public class GameSetupControllerTests {
         assertTrue(firstHands.size() > 1);
     }
 
+    // GSC-38
+    @Test
+    public void StartGame_ManyTimes_PutsDifferentCardsAtTheBottomOfTheDrawPile() {
+        GameSetupController controller = new GameSetupController();
+        Set<CardType> bottomCards = new HashSet<>();
+
+        for (int game = 0; game < GAMES; game++) {
+            GameState gameState = controller.startGame("2");
+            List<Card> drawPile = gameState.getDeck().peekTop(gameState.getDeck().size());
+            bottomCards.add(drawPile.get(drawPile.size() - 1).getType());
+        }
+
+        assertTrue(bottomCards.size() > 1);
+    }
+
     private static List<CardType> cardTypes(List<Card> cards) {
         return cards.stream().map(Card::getType).collect(Collectors.toList());
     }

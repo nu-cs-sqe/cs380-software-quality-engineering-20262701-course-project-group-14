@@ -79,3 +79,4 @@ same; with it, 20 equal results have a chance far below one in a billion.
 | ID | State of the system | Input | Expected output | Implemented? |
 |---|---|---|---|---|
 | GSC-37 | No ready game exists; setup dependencies contain sufficient cards. | Start 20 games with `"2"`. | Player 1's starting hand is not the same in all 20 games. | :white_check_mark: |
+| GSC-38 | No ready game exists; setup dependencies contain sufficient cards. | Start 20 games with `"2"`. | The bottom card of the draw pile is not the same type in all 20 games (without the final shuffle it is always the Exploding Kitten). | :white_check_mark: |
