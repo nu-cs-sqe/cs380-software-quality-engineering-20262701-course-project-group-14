@@ -12,6 +12,5 @@ public enum PlayFailure {
     ACTION_PENDING,
     NO_PENDING_ACTION,
     INVALID_RESPONDER,
-    NOPE_NOT_FOUND,
     GAME_OVER
 }
