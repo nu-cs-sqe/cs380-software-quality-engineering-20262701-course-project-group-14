@@ -320,6 +320,71 @@ public class GamePlayControllerNopeTests {
         assertEquals(List.of(CardType.SKIP, CardType.ATTACK), typesOf(ada));
     }
 
+    // GPC-SH-04
+    @Test
+    public void HandlePlay_WhenShuffleIsNoped_KeepsSeeTheFuturePreview() {
+        NopeView view = new NopeView(NOBODY, 1);
+        Player ada = player("Ada", CardType.SEE_THE_FUTURE, CardType.SHUFFLE);
+        Player bo = player("Bo", CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of(
+                "render:Ada",
+                "nope:[Bo]:Ada:SEE_THE_FUTURE",
+                "future:[SHUFFLE, FAVOR, ATTACK]",
+                "render:Ada",
+                "nope:[Bo]:Ada:SHUFFLE",
+                "message:nope.cancelled",
+                "render:Ada"
+        ), view.events);
+        assertEquals(List.of(), typesOf(ada));
+        assertEquals(List.of(), typesOf(bo));
+    }
+
+    // GPC-TR-02
+    @Test
+    public void HandlePlay_WhenTimeReversalIsNoped_DoesNotRevealCards() {
+        NopeView view = new NopeView(1);
+        Player ada = player("Ada", CardType.TIME_REVERSAL);
+        Player bo = player("Bo", CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of(
+                "render:Ada",
+                "nope:[Bo]:Ada:TIME_REVERSAL",
+                "message:nope.cancelled",
+                "render:Ada"
+        ), view.events);
+        assertEquals(List.of(), typesOf(ada));
+        assertEquals(List.of(), typesOf(bo));
+    }
+
+    // GPC-TR-03
+    @Test
+    public void HandlePlay_WhenTimeReversalNopeIsNoped_RevealsReversedCards() {
+        NopeView view = new NopeView(1, 0);
+        Player ada = player("Ada", CardType.TIME_REVERSAL, CardType.NOPE);
+        Player bo = player("Bo", CardType.NOPE);
+        GamePlayController controller = start(view, ada, bo);
+
+        controller.handlePlayCard(0);
+
+        assertEquals(List.of(
+                "render:Ada",
+                "nope:[Bo]:Ada:TIME_REVERSAL",
+                "nope:[Ada]:Bo:NOPE",
+                "future:[ATTACK, FAVOR, SHUFFLE]",
+                "render:Ada"
+        ), view.events);
+        assertEquals(List.of(), typesOf(ada));
+        assertEquals(List.of(), typesOf(bo));
+    }
+
     private static GamePlayController start(GamePlayViewPort view, Player... players) {
         Deck deck = new Deck();
         for (CardType type : CardType.values()) {

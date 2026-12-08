@@ -49,8 +49,9 @@ JavaFX is downloaded by the Gradle plugin; only JDK 11 needs to be installed.
 | Cat Cards (5 kinds) | Play two matching Cat Cards to take a random card from another player. | Done |
 | Sniff Test (original) | See below. | Done; 4 copies are added to the draw pile at setup |
 | Cat Tax (original) | The other active player with the most cards gives you one random card; see `docs/design/original-card-cat-tax.md`. | Done; 4 copies are added to the draw pile at setup |
-| See the Future | Privately look at the top three cards of the draw pile. | Card effect done; not playable in the game yet (shown as SOON) |
-| Shuffle | Shuffle the draw pile. | Card effect done; not playable in the game yet (shown as SOON) |
+| Time Reversal (original) | Reverse and privately reveal up to the top three cards of the draw pile; the turn continues. | Done; four copies are added after dealing |
+| See the Future | Privately look at the top three cards of the draw pile. | Done |
+| Shuffle | Shuffle the draw pile. | Done |
 | Favor | Choose another player; they give you one card of their choice. | Done |
 | Nope | Cancel another player's action card or combo; a Nope can cancel a Nope. Not for Exploding Kittens or Defuse. | Done; see "Playing a Nope" below |
 

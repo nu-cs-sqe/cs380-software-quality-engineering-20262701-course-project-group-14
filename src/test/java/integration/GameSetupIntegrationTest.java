@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class GameSetupIntegrationTest {
 
     @ParameterizedTest(name = "{0} players")
-    @CsvSource({"2, 43", "3, 37", "4, 31", "5, 24"})
+    @CsvSource({"2, 47", "3, 41", "4, 35", "5, 28"})
     public void StartGame_WithValidPlayerCount_GameIsReadyForFirstTurn(
             int playerCount, int expectedDeckSize) {
         GameSetupController controller = new GameSetupController();
@@ -25,9 +25,11 @@ public class GameSetupIntegrationTest {
             assertEquals(8, player.getHand().size());
             assertTrue(countOfType(player, CardType.DEFUSE) >= 1);
             assertEquals(0, countOfType(player, CardType.EXPLODING_KITTEN));
+            assertEquals(0, countOfType(player, CardType.TIME_REVERSAL));
         }
         assertEquals(playerCount - 1,
                 gameState.getDeck().countOf(CardType.EXPLODING_KITTEN));
+        assertEquals(4, gameState.getDeck().countOf(CardType.TIME_REVERSAL));
         assertEquals(expectedDeckSize, gameState.getDeck().size());
         assertEquals("Player 1", gameState.getCurrentPlayer().getName());
     }

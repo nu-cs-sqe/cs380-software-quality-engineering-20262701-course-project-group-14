@@ -119,3 +119,20 @@ Peeking preserves the deck's size, card objects and draw order.
 | Deck48 | Empty deck; peek 1                                  | Returns an empty list; size remains 0                        | Yes          |
 | Deck49 | Peek 1, then try to replace the first returned card | Throws UnsupportedOperationException; deck remains unchanged | Yes          |
 | Deck50 | Peek 2, then draw the top card                      | Previously returned list still contains [Skip, Attack]       | Yes          |
+
+### Method under test: reverseTop(int count)
+
+Reverses up to `count` cards at the top of the deck. Cards below that range
+remain in their original order. The operation preserves deck size and card
+identities. Invalid input leaves the entire deck unchanged.
+
+| ID     | State of the system / Input                                           | Expected output                                                      | Implemented? |
+|--------|-----------------------------------------------------------------------|----------------------------------------------------------------------|--------------|
+| Deck51 | Deck `[ATTACK, SKIP, FAVOR]`; reverse `-1`                            | Throws `IllegalArgumentException`; size and order remain unchanged   | Yes          |
+| Deck52 | Deck `[ATTACK, SKIP, FAVOR]`; reverse `0`                             | Size and order remain unchanged                                      | Yes          |
+| Deck53 | Deck `[ATTACK, SKIP, FAVOR]`; reverse `1`                             | Size and order remain unchanged                                      | Yes          |
+| Deck54 | Deck `[ATTACK, SKIP, FAVOR]`; reverse `2`                             | Deck becomes `[SKIP, ATTACK, FAVOR]` with the same card objects      | Yes          |
+| Deck55 | Deck `[ATTACK, SKIP, FAVOR]`; reverse `3`                             | Deck becomes `[FAVOR, SKIP, ATTACK]` with the same card objects      | Yes          |
+| Deck56 | Deck `[ATTACK, SKIP, FAVOR]`; reverse `4`                             | Reverses all available cards to `[FAVOR, SKIP, ATTACK]`              | Yes          |
+| Deck57 | Empty deck; reverse `3`                                               | Completes normally and the deck remains empty                        | Yes          |
+| Deck58 | Create a standard Deck and call `countOf(TIME_REVERSAL)` and `size()` | Returns `0` and `56`; Time Reversal is not part of the standard deck | Yes          |

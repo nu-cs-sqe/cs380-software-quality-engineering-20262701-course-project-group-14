@@ -16,10 +16,11 @@
 | GSC-10 | No ready game exists. | `"abc"` | Validation fails with the message key `setup.error.player-count`, which the view translates (a whole-number player count from 2 through 5 is required); no ready `GameState` is produced. | :white_check_mark: |
 | GSC-11 | No ready game exists. | `"2.5"` | Validation fails with the message key `setup.error.player-count`, which the view translates (a whole-number player count from 2 through 5 is required); no ready `GameState` is produced. | :white_check_mark: |
 | GSC-12 | No ready game exists; setup dependencies contain sufficient cards. | `" 3 "` | Surrounding whitespace is ignored and the same ready state as input `"3"` is returned. | :white_check_mark: |
-| GSC-32 | No ready game exists; setup dependencies contain sufficient cards. | `"2"` | After the starting hands are dealt, 4 Sniff Test cards are added to the draw pile: the pile has 4 Sniff Tests and 43 cards (including the 4 Cat Tax cards from GSC-34), and no starting hand holds a Sniff Test. | :white_check_mark: |
-| GSC-33 | No ready game exists; setup dependencies contain sufficient cards. | `"5"` | The draw pile has 4 Sniff Tests and 24 cards (including the 4 Cat Tax cards), and no starting hand holds a Sniff Test. | :white_check_mark: |
-| GSC-34 | No ready game exists; setup dependencies contain sufficient cards. | `"2"` | After the starting hands are dealt, 4 Cat Tax cards are added to the draw pile together with the 4 Sniff Tests: the pile has 4 Cat Tax cards and 43 cards, and no starting hand holds a Cat Tax. | :white_check_mark: |
-| GSC-35 | No ready game exists; setup dependencies contain sufficient cards. | `"5"` | The draw pile has 4 Cat Tax cards and 24 cards, and no starting hand holds a Cat Tax. | :white_check_mark: |
+| GSC-32 | No ready game exists; setup dependencies contain sufficient cards. | `"2"` | After the starting hands are dealt, 4 Sniff Test cards are added to the draw pile: the pile has 4 Sniff Tests and 47 cards (including 4 Cat Tax and 4 Time Reversal cards), and no starting hand holds a Sniff Test. | :white_check_mark: |
+| GSC-33 | No ready game exists; setup dependencies contain sufficient cards. | `"5"` | The draw pile has 4 Sniff Tests and 28 cards (including 4 Cat Tax and 4 Time Reversal cards), and no starting hand holds a Sniff Test. | :white_check_mark: |
+| GSC-34 | No ready game exists; setup dependencies contain sufficient cards. | `"2"` | After the starting hands are dealt, 4 Cat Tax cards are added to the draw pile: the pile has 4 Cat Tax cards and 47 cards (including 4 Sniff Test and 4 Time Reversal cards), and no starting hand holds a Cat Tax. | :white_check_mark: |
+| GSC-35 | No ready game exists; setup dependencies contain sufficient cards. | `"5"` | The draw pile has 4 Cat Tax cards and 28 cards (including 4 Sniff Test and 4 Time Reversal cards), and no starting hand holds a Cat Tax. | :white_check_mark: |
+
 ## Method under test: `startNamedGame(List<String> playerNames)`
 
 Players enter their names on the setup screen. The view fills an empty field
@@ -60,3 +61,9 @@ blocks characters missing from the bundled pixel font while typing.
 | GSC-29 | No ready game exists. | `["Ada", null]` | Throws `NullPointerException` with `"Player name must not be null."`. | :white_check_mark: |
 | GSC-30 | No ready game exists. | `["Ada", "Ada\u3000"]` (Ada + full-width space) | Validation fails with the message key `setup.error.name-duplicate`; the full-width space is removed like other surrounding whitespace. | :white_check_mark: |
 | GSC-31 | No ready game exists. | `["Ada", "\u00A0"]` (non-breaking space only) | Validation fails with the message key `setup.error.name-blank`. | :white_check_mark: |
+
+## Original-card composition
+
+| ID     | State of the system                                                          | Input                                                                        | Expected output                                                                                                                                                                         | Implemented? |
+|--------|------------------------------------------------------------------------------|------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
+| GSC-36 | A standard 56-card deck is available, and no starting hands have been dealt. | Start games with each supported player count: `"2"`, `"3"`, `"4"` and `"5"`. | Starting hands contain no Time Reversal cards. After dealing, exactly four Time Reversal cards are added to the draw pile. The remaining deck sizes are respectively 47, 41, 35 and 28. | Yes          |
