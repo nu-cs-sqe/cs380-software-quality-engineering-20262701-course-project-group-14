@@ -79,6 +79,32 @@ public class NopeIntegrationTests {
         assertEquals(CardType.NOPE, snapshot.getTopDiscard().orElseThrow());
     }
 
+    // W9-IT08c
+    @Test
+    public void IT08c_ClosingTheQuestion_CountsAsNobodyAndSkipTakesEffect() {
+        Card skip = new Card(CardType.SKIP);
+        Card nope = new Card(CardType.NOPE);
+        Player ada = playerWith("Ada", skip);
+        Player bo = playerWith("Bo", nope);
+        Deck deck = deckOf(new Card(CardType.BEARD_CAT), new Card(CardType.CATTERMELON));
+        GameState state = new GameState(List.of(ada, bo), deck);
+        RecordingView view = startGame(state);
+
+        view.nopes.add(OptionalInt.empty());
+        view.playCard.accept(0);
+
+        assertEquals(List.of("Ada:SKIP:[1]"), view.nopeRequests);
+        assertEquals(List.of("Bo"), view.handoffs);
+        assertEquals(List.of(), ada.getHand());
+        assertEquals(List.of(nope), bo.getHand());
+        assertEquals(2, deck.size());
+        GameSnapshot snapshot = view.snapshot;
+        assertEquals(TurnPhase.ACTIONS_ALLOWED, snapshot.getPhase());
+        assertEquals(1, snapshot.getCurrentPlayerIndex());
+        assertEquals(1, snapshot.getDiscardPileSize());
+        assertEquals(CardType.SKIP, snapshot.getTopDiscard().orElseThrow());
+    }
+
     private static RecordingView startGame(GameState state) {
         RecordingView view = new RecordingView();
         new GamePlayController(TurnEngineFactory.create(state), view).initialize();
