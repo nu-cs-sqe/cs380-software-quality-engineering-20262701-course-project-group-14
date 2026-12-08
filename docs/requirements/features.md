@@ -6,6 +6,8 @@
 | F2 | One Complete Turn | F2Tests — F2-01 and F2-02 implemented |
 | F3 | Exploding Kitten and Defuse | KittenDefuseIntegrationTests — W9-IT02 and W9-IT03 implemented |
 | F4 | Time Reversal Original Card | TimeReversalGameplayIntegrationTests — TR-IT01 implemented |
+| F5 | Shuffle and See the Future | ShuffleSeeTheFutureIntegrationTests — W9-IT06 implemented; see `docs/testing/shuffle-see-the-future-integration.md` |
+| F6 | Nope | NopeIntegrationTests — W9-IT08 implemented; see `docs/testing/nope-integration.md` |
 
 ## F2 — One Complete Turn
 
