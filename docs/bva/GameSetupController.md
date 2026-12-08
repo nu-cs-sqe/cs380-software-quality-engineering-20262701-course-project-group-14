@@ -67,3 +67,15 @@ blocks characters missing from the bundled pixel font while typing.
 | ID     | State of the system                                                          | Input                                                                        | Expected output                                                                                                                                                                         | Implemented? |
 |--------|------------------------------------------------------------------------------|------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
 | GSC-36 | A standard 56-card deck is available, and no starting hands have been dealt. | Start games with each supported player count: `"2"`, `"3"`, `"4"` and `"5"`. | Starting hands contain no Time Reversal cards. After dealing, exactly four Time Reversal cards are added to the draw pile. The remaining deck sizes are respectively 47, 41, 35 and 28. | Yes          |
+## Shuffling
+
+Setup shuffles twice: before dealing, so the starting hands are random, and
+after the Exploding Kittens and original cards are added, so they are not
+left at the bottom of the draw pile. The controller creates its own `Deck`,
+so the tests do not fix the order. Each test starts 20 games and checks that
+the result is not the same every time. Without the shuffle it is always the
+same; with it, 20 equal results have a chance far below one in a billion.
+
+| ID | State of the system | Input | Expected output | Implemented? |
+|---|---|---|---|---|
+| GSC-37 | No ready game exists; setup dependencies contain sufficient cards. | Start 20 games with `"2"`. | Player 1's starting hand is not the same in all 20 games. | :white_check_mark: |
